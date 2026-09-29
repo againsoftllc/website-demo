@@ -1,4 +1,5 @@
 import type { IconKey } from "./data";
+import { PRODUCT_IMAGES } from "./productImages";
 
 export type Condition = "New" | "Open Box" | "Refurbished";
 export type Stock = "In stock" | "Pre-order" | "Out of stock";
@@ -20,6 +21,8 @@ export type Product = {
   group: string;
   /** variant label within the group, e.g. "1TB" or "16GB RAM 512GB SSD" ("" when there's one) */
   variant: string;
+  /** real product photo in /public/products (shared by every variant of the group) */
+  image?: string;
 };
 
 export const CATEGORIES: Category[] = [
@@ -243,7 +246,7 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
       ["Deepcool", "AK400 Digital CPU Air Cooler", 4200, "Air · 120mm · AM5/LGA1700"],
       ["Deepcool", "LS720 SE 360mm AIO Liquid Cooler", 11500, "AIO · 360mm · ARGB"],
       ["Cooler Master", "Hyper 212 Halo Black CPU Cooler", 3900, "Air · 120mm ARGB"],
-      ["Thermaltake", "Assassin X 120 Refined SE CPU Cooler", 2400, "Air · 120mm"],
+      ["Thermalright", "Assassin X 120 Refined SE CPU Cooler", 2400, "Air · 120mm"],
       ["Lian Li", "Galahad II Trinity 360 AIO Cooler", 17500, "AIO · 360mm · ARGB"],
       ["NZXT", "Kraken 240 RGB AIO Cooler", 15800, "AIO · 240mm · LCD"],
       ["Corsair", "Nautilus 240 RS ARGB AIO Cooler", 10800, "AIO · 240mm"],
@@ -335,7 +338,7 @@ const rnd = (n: number) => {
   return x - Math.floor(x);
 };
 
-const slugify = (s: string) => s.toLowerCase().replace(/["']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const slugify = (s: string) => s.toLowerCase().replace(/["']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const round = (n: number) => Math.round(n / 100) * 100;
 
 function build(): Product[] {
@@ -344,6 +347,7 @@ function build(): Product[] {
   for (const c of CATEGORIES) {
     const { models, variants = [["", "", 1] as Variant] } = SEED[c.slug];
     for (const [brand, model, base, spec] of models) {
+      const img = slugify(`${brand} ${model}`);
       for (const [vName, vSpec, mul] of variants) {
         const r = rnd(id);
         const name = `${brand} ${model}${vName ? " " + vName : ""}`;
@@ -361,6 +365,7 @@ function build(): Product[] {
           stock: rnd(id + 3) > 0.9 ? "Out of stock" : rnd(id + 3) > 0.78 ? "Pre-order" : "In stock",
           group: `${c.slug}|${brand} ${model}`,
           variant: vName,
+          image: PRODUCT_IMAGES.has(img) ? `/products/${img}.webp` : undefined,
         });
         id++;
       }

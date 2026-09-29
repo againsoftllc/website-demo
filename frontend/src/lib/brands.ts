@@ -26,7 +26,7 @@ const COLORS: Record<string, [string, string]> = {
   Maxgreen: ["#15803D", "#fff"], Apollo: ["#1D4ED8", "#fff"], Prolink: ["#0EA5E9", "#fff"], Razer: ["#0b0b0b", "#44D62C"],
   Fantech: ["#E11D48", "#fff"], Redragon: ["#B91C1C", "#fff"], HyperX: ["#E31837", "#fff"], A4Tech: ["#0b0b0b", "#E3121B"],
   Rapoo: ["#0EA5E9", "#fff"], SteelSeries: ["#FF5200", "#0b0b0b"], Havit: ["#111", "#FFB020"], Zotac: ["#FFD200", "#0b0b0b"],
-  Sapphire: ["#1E40AF", "#fff"],
+  Sapphire: ["#1E40AF", "#fff"], Thermalright: ["#0b0b0b", "#38BDF8"],
 };
 
 export const brandSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

@@ -4,10 +4,15 @@ import { useState } from "react";
 import { ic } from "@/lib/data";
 import { catBySlug, type Product } from "@/lib/products";
 
-const VIEWS = ["Front", "Angle", "Detail", "In the box", "Specs"];
+const SHOTS = ["Front", "Angle", "Detail", "In the box", "Specs"];
+/* with a real photo: the photo plus the drawn spec card */
+const PHOTO = ["Photo", "Specs"];
 
-/** Stand-in product photos: five "shots" drawn from the category icon until real images exist. */
+/** One gallery shot: the real photo, or stand-ins drawn from the category icon when there is none. */
 function Shot({ p, view }: { p: Product; view: number }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  if (p.image && view === 0) return <img className="art photo" src={p.image} alt={p.name} />;
+  if (p.image) view = 4;
   const c = catBySlug(p.cat)!;
   const id = `g${p.id}v${view}`;
   const icon = { __html: ic[c.icon] };
@@ -49,6 +54,7 @@ function Shot({ p, view }: { p: Product; view: number }) {
 export default function Gallery({ p }: { p: Product }) {
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState(false);
+  const VIEWS = p.image ? PHOTO : SHOTS;
   const go = (d: number) => setI((v) => (v + d + VIEWS.length) % VIEWS.length);
 
   return (
