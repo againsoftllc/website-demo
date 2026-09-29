@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { tk } from "@/lib/data";
-import ProductArt from "../shop/ProductArt";
+import LineArt from "./LineArt";
 import { useCart } from "./CartProvider";
 import Qty from "./Qty";
 
@@ -33,15 +33,15 @@ export default function CartDrawer() {
         {lines.length ? (
           <>
             <ul className="dr-list">
-              {lines.map(({ product: p, qty }) => (
-                <li key={p.id}>
-                  <div className="thumb"><ProductArt p={p} /></div>
+              {lines.map((p) => (
+                <li key={p.key}>
+                  <Link href={p.href} className="thumb" onClick={close}><LineArt line={p} /></Link>
                   <div className="dr-info">
-                    <span className="nm">{p.name}</span>
+                    <span className="nm">{p.bundle && <em className="btag">Bundle</em>}{p.name}</span>
                     <span className="each">{tk(p.price)} each</span>
-                    <div className="dr-row"><Qty id={p.id} qty={qty} /><b>{tk(p.price * qty)}</b></div>
+                    <div className="dr-row"><Qty id={p.key} qty={p.qty} /><b>{tk(p.price * p.qty)}</b></div>
                   </div>
-                  <button className="rm" aria-label={`Remove ${p.name}`} onClick={() => remove(p.id)}><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg></button>
+                  <button className="rm" aria-label={`Remove ${p.name}`} onClick={() => remove(p.key)}><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg></button>
                 </li>
               ))}
             </ul>

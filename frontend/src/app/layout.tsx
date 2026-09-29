@@ -8,6 +8,8 @@ import Header from "@/components/Header";
 import "./globals.css";
 import "./shop.css";
 import "./auth.css";
+import "./bundles.css";
+import "./footer.css";
 
 export const metadata: Metadata = {
   title: "Ultra Technology — Computer, Laptop & PC Components Price in Bangladesh",

@@ -2,7 +2,7 @@
 
 import { useCart } from "./CartProvider";
 
-export default function Qty({ id, qty }: { id: number; qty: number }) {
+export default function Qty({ id, qty }: { id: string; qty: number }) {
   const { setQty } = useCart();
   return (
     <div className="qty">

@@ -2,11 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { tk } from "@/lib/data";
-import type { Product } from "@/lib/products";
+import { stockClass, type Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
 import ProductArt from "./ProductArt";
-
-export const stockClass = (s: Product["stock"]) => (s === "In stock" ? "ok" : s === "Pre-order" ? "pre" : "no");
 
 export default function ProductCard({ p }: { p: Product }) {
   const { add } = useCart();

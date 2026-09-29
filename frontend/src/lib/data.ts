@@ -60,11 +60,6 @@ export const PROMOS: [string, string, string, string, string, IconKey, number][]
 ];
 
 
-export const COMBOS: [string, [IconKey, string][], string[], number, number][] = [
-  ["AMD Ryzen 5 Gaming Combo", [["cpu", "#E3121B"], ["mb", "#111827"], ["ram", "#7C3AED"]], ["AMD Ryzen 5 9600X Processor", "ASUS TUF Gaming B650-Plus WiFi", "Team T-Force Delta 32GB DDR5"], 56800, 65300],
-  ["Intel Core i5 Office Combo", [["cpu", "#1D4ED8"], ["mb", "#111827"], ["ssd", "#0EA5E9"]], ["Intel Core i5-14400F Processor", "MSI PRO B760M-A WiFi", "Kingston NV3 1TB NVMe SSD"], 42300, 48500],
-  ["Gamer's Peripheral Combo", [["mon", "#111827"], ["kb", "#16A34A"], ["head", "#E3121B"]], ["ASUS TUF VG249Q3A 180Hz Monitor", "Razer Huntsman Mini Keyboard", "HyperX Cloud III Headset"], 38900, 44400],
-];
 
 export const BUILDS: [string, string[], number, number, string, string, string][] = [
   ["Ultra Gaming PC — Ryzen 5 9600X + RTX 5060", ["AMD Ryzen 5 9600X", "RTX 5060 8GB", "16GB DDR5-6000", "1TB NVMe Gen4"], 152000, 167000, "#E3121B", "#7C3AED", "Best seller"],

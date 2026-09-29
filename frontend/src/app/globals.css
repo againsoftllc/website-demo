@@ -188,14 +188,6 @@ nav.cat{position:relative;z-index:2;border-bottom:1px solid var(--line);backgrou
 /* ===== FOOTER ===== */
 footer{margin-top:var(--s9);background:#08080A;color:#E4E4E7;border-top:3px solid var(--red)}
 [data-theme=light] footer{background:#111114}
-.f-cred{padding-block:var(--s7);display:grid;grid-template-columns:1fr 1fr;gap:var(--s5);border-bottom:1px solid #1F1F24}
-.cred{background:#111114;border:1px solid #232329;border-radius:var(--r-lg);padding:var(--s5)}
-.cred h4{font-size:12px;letter-spacing:.16em;font-weight:800;color:var(--amber);margin-bottom:var(--s4);display:flex;align-items:center;gap:8px}
-.cred h4 svg{width:16px;height:16px}
-.badges{display:flex;flex-wrap:wrap;gap:var(--s3)}
-.bdg{display:flex;align-items:center;gap:10px;background:#18181C;border:1px solid #2A2A31;border-radius:var(--r);padding:10px 14px}
-.bdg i{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:11px;color:#fff;flex:none}
-.bdg b{display:block;font-size:13px}.bdg span{font-size:11px;color:#8A8A93}
 .f-main{display:grid;grid-template-columns:1.3fr 1.2fr 1fr 1fr 1fr;gap:var(--s6);padding-block:var(--s7)}
 .f-main h5{font-size:12px;letter-spacing:.16em;font-weight:800;color:#fff;margin-bottom:var(--s4)}
 .f-main a.l{display:block;color:#A1A1AA;font-size:14px;padding:5px 0}.f-main a.l:hover{color:#fff}
@@ -226,7 +218,7 @@ footer{margin-top:var(--s9);background:#08080A;color:#E4E4E7;border-top:3px soli
 
 /* ===== RESPONSIVE ===== */
 @media(max-width:1200px){.act small{display:none}.promos .promo{flex-basis:calc((100% - 72px)/4)}.cats{grid-template-columns:repeat(4,1fr)}.brands{grid-template-columns:repeat(4,1fr)}.builds .pc{flex-basis:calc((100% - 48px)/3)}.stories .story{flex-basis:calc((100% - 72px)/4)}.f-main{grid-template-columns:1fr 1fr 1fr}.about{grid-template-columns:1fr}}
-@media(max-width:900px){.promos .promo{flex-basis:calc((100% - 48px)/3)}.combos{grid-template-columns:1fr}.f-cred{grid-template-columns:1fr}.builds .pc{flex-basis:calc((100% - 24px)/2)}}
+@media(max-width:900px){.promos .promo{flex-basis:calc((100% - 48px)/3)}.combos{grid-template-columns:1fr}.builds .pc{flex-basis:calc((100% - 24px)/2)}}
 @media(max-width:680px){
  :root{--gut:16px}.sec{padding-top:var(--s8)}.mega{display:none}body{overflow-x:hidden}
  .hdr .wrap{flex-wrap:wrap;height:auto;padding-block:12px;gap:10px}

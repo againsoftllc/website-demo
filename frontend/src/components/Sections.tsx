@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { BRANDS, BUILDS, COMBOS, tk, type IconKey } from "@/lib/data";
+import { BRANDS, BUILDS, tk, type IconKey } from "@/lib/data";
+import { BUNDLES } from "@/lib/bundles";
 import { CATEGORIES, countIn } from "@/lib/products";
+import BundleCard from "./bundles/BundleCard";
 import { Arrow, Cart, Icon } from "./Icon";
 import RailNav from "./RailNav";
 
@@ -17,28 +19,12 @@ export function Categories() {
   );
 }
 
-const Th = ({ k, c }: { k: IconKey; c: string }) => (
-  <div className="th"><Icon k={k} style={{ color: c }} /></div>
-);
-
 export function Combos() {
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Bundle &amp; save</span><h2>Combo Deals</h2><p>একসাথে কিনুন, বেশি সেভ করুন</p></div><a className="more-link">All bundles <Arrow /></a></div>
+      <div className="head"><div><span className="eyebrow">Bundle &amp; save</span><h2>Combo Deals</h2><p>একসাথে কিনুন, বেশি সেভ করুন</p></div><Link href="/bundles" className="more-link">All bundles <Arrow /></Link></div>
       <div className="combos" id="combos">
-        {COMBOS.map((c) => (
-          <a key={c[0]} className="combo">
-            <div className="tag"><span className="eyebrow">Bundle · 3 items</span><span className="pill">Save {tk(c[4] - c[3])}</span></div>
-            <h3>{c[0]}</h3>
-            <div className="stack">
-              <Th k={c[1][0][0]} c={c[1][0][1]} /><span className="plus">+</span>
-              <Th k={c[1][1][0]} c={c[1][1][1]} /><span className="plus">+</span>
-              <Th k={c[1][2][0]} c={c[1][2][1]} />
-            </div>
-            <ul>{c[2].map((x) => <li key={x}>{x}</li>)}</ul>
-            <div className="foot"><div className="price"><b>{tk(c[3])}</b><s>{tk(c[4])}</s></div><span className="btn btn-red">View Bundle</span></div>
-          </a>
-        ))}
+        {BUNDLES.slice(0, 3).map((b) => <BundleCard key={b.slug} b={b} />)}
       </div>
     </section>
   );

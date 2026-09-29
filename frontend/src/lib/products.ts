@@ -268,3 +268,4 @@ function build(): Product[] {
 export const PRODUCTS = build();
 export const productById = new Map(PRODUCTS.map((p) => [p.id, p]));
 export const countIn = (slug: string) => PRODUCTS.filter((p) => p.cat === slug).length;
+export const stockClass = (s: Stock) => (s === "In stock" ? "ok" : s === "Pre-order" ? "pre" : "no");

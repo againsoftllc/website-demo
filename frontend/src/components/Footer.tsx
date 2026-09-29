@@ -1,24 +1,44 @@
 import Link from "next/link";
+import { Newsletter, ToTop } from "./FooterExtras";
 import { WhatsApp } from "./Icon";
+
+/* [name, role, logo bg, logo text] */
+const PARTNERS: [string, string, string, string][] = [
+  ["AMD", "Authorized Reseller", "#0b0b0b", "#fff"],
+  ["Intel", "Technology Provider", "#0068B5", "#fff"],
+  ["NVIDIA", "GeForce Partner", "#76B900", "#0b0b0b"],
+  ["ASUS", "Channel Partner", "#0B5ED7", "#fff"],
+  ["MSI", "Official Dealer", "#C1121F", "#fff"],
+  ["GIGABYTE", "Authorized Dealer", "#F58220", "#0b0b0b"],
+  ["Corsair", "Official Partner", "#FFD100", "#0b0b0b"],
+  ["Kingston", "Authorized Reseller", "#D71920", "#fff"],
+  ["Samsung", "Memory Partner", "#1428A0", "#fff"],
+  ["Logitech", "Gaming Partner", "#00B8FC", "#0b0b0b"],
+  ["Lenovo", "Business Partner", "#E2231A", "#fff"],
+  ["HP", "Authorized Partner", "#0096D6", "#fff"],
+];
 
 export default function Footer() {
   return (
     <>
       <footer>
         <div className="wrap">
-          <div className="f-cred">
-            <div className="cred"><h4><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6" /><path d="M8.2 13.2 7 22l5-3 5 3-1.2-8.8" /></svg>MEMBERSHIP</h4>
-              <div className="badges">
-                <div className="bdg"><i style={{ background: "#1D4ED8" }}>ECS</i><div><b>ECS Member</b><span>ECS Computer City</span></div></div>
-                <div className="bdg"><i style={{ background: "#15803D" }}>BCS</i><div><b>BCS Member</b><span>Bangladesh Computer Samity</span></div></div>
-                <div className="bdg"><i style={{ background: "#B45309" }}>eCAB</i><div><b>e-CAB Member</b><span>e-Commerce Association</span></div></div>
-              </div></div>
-            <div className="cred"><h4><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></svg>AUTHORIZED PARTNER</h4>
-              <div className="badges">
-                <div className="bdg"><i style={{ background: "#111", border: "1px solid #333" }}>AMD</i><div><b>AMD</b><span>Authorized Reseller</span></div></div>
-                <div className="bdg"><i style={{ background: "#0B5ED7" }}>ASUS</i><div><b>ASUS</b><span>Channel Partner</span></div></div>
-                <div className="bdg"><i style={{ background: "#C1121F" }}>MSI</i><div><b>MSI</b><span>Official Dealer</span></div></div>
-              </div></div>
+          <Newsletter />
+
+          <div className="f-partners">
+            <div className="fp-label">
+              <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" /><path d="m9 12 2 2 4-4" /></svg>
+              <span><b>Authorized</b>Partner</span>
+            </div>
+            <div className="fp-track" aria-label="Authorized partners">
+              {[0, 1].map((dup) => (
+                <ul key={dup} aria-hidden={dup === 1}>
+                  {PARTNERS.map(([name, role, bg, fg]) => (
+                    <li key={name}><i style={{ background: bg, color: fg }}>{name}</i><p><b>{name}</b><span>{role}</span></p></li>
+                  ))}
+                </ul>
+              ))}
+            </div>
           </div>
 
           <div className="f-main">
@@ -58,7 +78,8 @@ export default function Footer() {
             <div className="ssl"><span className="lbl"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Secured payment by</span><span className="sslbox">SSL<span>COMMERZ</span></span></div>
             <div className="pays"><i style={{ color: "#E2136E" }}>bKash</i><i style={{ color: "#EC1C24" }}>Nagad</i><i style={{ color: "#8C3494" }}>Rocket</i><i style={{ color: "#1A1F71" }}>VISA</i><i style={{ color: "#EB001B" }}>Mastercard</i><i style={{ color: "#2E77BC" }}>AMEX</i><i>DBBL Nexus</i><i style={{ background: "var(--amber)" }}>EMI · 29 Banks</i></div>
           </div>
-          <div className="f-bot"><span>© 2026 Ultra Technology. All rights reserved. All prices include VAT.</span><span><a>Sitemap</a> · <a>Privacy</a> · <a>Terms</a></span></div>
+          <div className="f-bot"><span>© 2026 Ultra Technology. All rights reserved. All prices include VAT.</span><span><a>Sitemap</a> · <a>Privacy</a> · <a>Terms</a></span><ToTop /></div>
+          <div className="f-mark" aria-hidden>ULTRA<span>TECH</span></div>
         </div>
       </footer>
 

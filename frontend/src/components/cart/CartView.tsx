@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { tk } from "@/lib/data";
-import { catBySlug } from "@/lib/products";
-import ProductArt from "../shop/ProductArt";
-import { stockClass } from "../shop/ProductCard";
+import LineArt from "./LineArt";
+import { stockClass } from "@/lib/products";
 import { useCart } from "./CartProvider";
 import Qty from "./Qty";
 
@@ -67,19 +66,20 @@ export default function CartView() {
         <div className="cart-grid">
           <div>
             <ul className="cart-list">
-              {lines.map(({ product: p, qty }) => (
-                <li key={p.id}>
-                  <Link href={`/category/${p.cat}`} className="thumb"><ProductArt p={p} /></Link>
+              {lines.map((p) => (
+                <li key={p.key}>
+                  <Link href={p.href} className="thumb"><LineArt line={p} /></Link>
                   <div className="ci">
-                    <span className="cat-tag">{catBySlug(p.cat)?.name}</span>
+                    <span className="cat-tag">{p.label}</span>
                     <span className="nm">{p.name}</span>
-                    <span className="each">{tk(p.price)} each</span>
+                    <span className="each">{tk(p.price)} each{p.bundle && <> · <s>{tk(p.bundle.total)}</s> <em className="save-tag">Save {tk(p.bundle.save)}</em></>}</span>
+                    {p.bundle && <span className="b-items">{p.bundle.items.map((i) => i.name).join(" + ")}</span>}
                     <span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>
-                    <Qty id={p.id} qty={qty} />
+                    <Qty id={p.key} qty={p.qty} />
                   </div>
                   <div className="cr">
-                    <b>{tk(p.price * qty)}</b>
-                    <button className="rm-link" onClick={() => remove(p.id)}>Remove</button>
+                    <b>{tk(p.price * p.qty)}</b>
+                    <button className="rm-link" onClick={() => remove(p.key)}>Remove</button>
                   </div>
                 </li>
               ))}

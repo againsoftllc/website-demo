@@ -1,20 +1,33 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { productById, type Product } from "@/lib/products";
+import { bundleBySlug, type Bundle } from "@/lib/bundles";
+import { catBySlug, productById, type Product, type Stock } from "@/lib/products";
 
-type Line = { id: number; qty: number };
-export type CartLine = { product: Product; qty: number };
+/** Stored line. key is "p:<productId>" or "b:<bundleSlug>". */
+type Line = { key: string; qty: number };
+
+export type CartLine = {
+  key: string;
+  qty: number;
+  name: string;
+  price: number;
+  stock: Stock;
+  href: string;
+  label: string;
+  product?: Product;
+  bundle?: Bundle;
+};
 
 type Cart = {
   lines: CartLine[];
   count: number;
   subtotal: number;
   add: (id: number, qty?: number) => void;
-  setQty: (id: number, qty: number) => void;
-  remove: (id: number) => void;
+  addBundle: (slug: string, qty?: number) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
-  has: (id: number) => boolean;
   ready: boolean;
   drawer: boolean;
   setDrawer: (open: boolean) => void;
@@ -22,6 +35,16 @@ type Cart = {
 
 const KEY = "ultratech-cart";
 const Ctx = createContext<Cart | null>(null);
+
+function resolve(l: Line): CartLine | null {
+  const [kind, id] = [l.key.slice(0, 1), l.key.slice(2)];
+  if (kind === "p") {
+    const p = productById.get(+id);
+    return p ? { key: l.key, qty: l.qty, name: p.name, price: p.price, stock: p.stock, href: `/category/${p.cat}`, label: catBySlug(p.cat)!.name, product: p } : null;
+  }
+  const b = bundleBySlug.get(id);
+  return b ? { key: l.key, qty: l.qty, name: b.name, price: b.price, stock: b.stock, href: `/bundles/${b.slug}`, label: `Bundle · ${b.items.length} items`, bundle: b } : null;
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Line[]>([]);
@@ -32,8 +55,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (raw) setItems((JSON.parse(raw) as Line[]).filter((l) => productById.has(l.id)));
+      if (raw) {
+        // older saves stored { id, qty } for products only
+        const saved = (JSON.parse(raw) as (Line | { id: number; qty: number })[])
+          .map((l) => ("key" in l ? l : { key: `p:${l.id}`, qty: l.qty }))
+          .filter((l) => resolve(l));
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setItems(saved);
+      }
     } catch {}
     setLoaded(true);
   }, []);
@@ -47,30 +76,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
     document.body.style.overflow = drawer ? "hidden" : "";
   }, [drawer]);
 
-  const add = useCallback((id: number, qty = 1) => {
+  const addKey = useCallback((key: string, qty: number) => {
     setItems((cur) => {
-      const hit = cur.find((l) => l.id === id);
-      return hit ? cur.map((l) => (l.id === id ? { ...l, qty: l.qty + qty } : l)) : [...cur, { id, qty }];
+      const hit = cur.find((l) => l.key === key);
+      return hit ? cur.map((l) => (l.key === key ? { ...l, qty: Math.min(l.qty + qty, 99) } : l)) : [...cur, { key, qty }];
     });
   }, []);
-  const setQty = useCallback((id: number, qty: number) => {
-    setItems((cur) => (qty < 1 ? cur.filter((l) => l.id !== id) : cur.map((l) => (l.id === id ? { ...l, qty } : l))));
+  const add = useCallback((id: number, qty = 1) => addKey(`p:${id}`, qty), [addKey]);
+  const addBundle = useCallback((slug: string, qty = 1) => addKey(`b:${slug}`, qty), [addKey]);
+  const setQty = useCallback((key: string, qty: number) => {
+    setItems((cur) => (qty < 1 ? cur.filter((l) => l.key !== key) : cur.map((l) => (l.key === key ? { ...l, qty } : l))));
   }, []);
-  const remove = useCallback((id: number) => setItems((cur) => cur.filter((l) => l.id !== id)), []);
+  const remove = useCallback((key: string) => setItems((cur) => cur.filter((l) => l.key !== key)), []);
   const clear = useCallback(() => setItems([]), []);
 
   const value = useMemo<Cart>(() => {
-    const lines = items.map((l) => ({ product: productById.get(l.id)!, qty: l.qty }));
+    const lines = items.map(resolve).filter((l): l is CartLine => !!l);
     return {
       lines,
       count: lines.reduce((s, l) => s + l.qty, 0),
-      subtotal: lines.reduce((s, l) => s + l.qty * l.product.price, 0),
-      add, setQty, remove, clear,
-      has: (id) => items.some((l) => l.id === id),
+      subtotal: lines.reduce((s, l) => s + l.qty * l.price, 0),
+      add, addBundle, setQty, remove, clear,
       ready: loaded,
       drawer, setDrawer,
     };
-  }, [items, loaded, drawer, add, setQty, remove, clear]);
+  }, [items, loaded, drawer, add, addBundle, setQty, remove, clear]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
