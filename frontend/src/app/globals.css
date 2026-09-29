@@ -242,3 +242,66 @@ footer{margin-top:var(--s8);background:#08080A;color:#E4E4E7;border-top:3px soli
 /* the wordmark's dark "technology" text needs a light backing on dark theme */
 [data-theme=dark] .logo{background:#fff;border-radius:12px;padding:4px 10px}
 @media(max-width:680px){.logo img{height:40px}}
+
+/* ===== RESPONSIVE FIXES (homepage) ===== */
+/* grid/flex children default to min-width:auto and push cards past the screen edge */
+.combos>*,.combo,.combo ul,.combo li{min-width:0}
+.combo h3{overflow-wrap:anywhere}
+@media(max-width:1200px){.home-posts{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1024px){
+ /* not enough room for logo + search + icons + two buttons: search gets its own row */
+ .hdr .wrap{flex-wrap:wrap;height:auto;padding-block:12px;row-gap:10px}
+ .search{order:9;flex-basis:100%}
+ .logo{margin-right:auto}
+}
+/* the category bar shares the .cat class with category cards; drop the card styling */
+nav.cat{padding:0;border-width:0 0 1px;border-radius:0;text-align:left;transform:none}
+nav.cat:hover{transform:none;border-color:var(--line)}
+@media(max-width:900px){.home-posts{grid-template-columns:1fr}}
+@media(max-width:680px){
+ .brands{grid-template-columns:repeat(2,1fr)}
+ .combo{padding:var(--s4)}
+ .combo .foot{flex-wrap:wrap}
+ .stack .th{width:72px;height:72px}
+}
+
+/* ===== MOBILE MENU ===== */
+.burger{display:none}
+.bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
+.mm-scrim{z-index:150}
+.mm{position:fixed;top:0;left:0;bottom:0;z-index:160;width:min(360px,88vw);display:flex;flex-direction:column;background:var(--s-1);border-right:1px solid var(--line);box-shadow:24px 0 48px rgba(0,0,0,.35);transform:translateX(-100%);visibility:hidden;transition:transform .25s ease,visibility .25s}
+.mm.on{transform:none;visibility:visible}
+.mm-head{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s3) var(--s3) var(--s4);border-bottom:1px solid var(--line)}
+.mm-auth{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.mm-auth .btn{height:40px}
+.mm-user{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.mm-user>span:last-child{display:grid;min-width:0}
+.mm-user small{font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-body{flex:1;overflow-y:auto;padding:var(--s4);display:grid;gap:var(--s4);align-content:start}
+.mm-body .side-h{margin:var(--s2) 0 0}
+.mm-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.mm-quick a{display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);font-size:12px;font-weight:700;text-align:center}
+.mm-quick a svg{width:22px;height:22px;color:var(--red)}
+.mm-quick a:hover{border-color:var(--red)}
+.mm-cats{list-style:none;display:grid}
+.mm-cats>li{border-bottom:1px solid var(--line)}
+.mm-cats>li>a,.mm-cats>li>button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 2px;font-size:15px;font-weight:600;text-align:left}
+.mm-cats>li>button svg{width:18px;height:18px;color:var(--dim);transition:transform .2s}
+.mm-cats>li.open>button{color:var(--red)}.mm-cats>li.open>button svg{transform:rotate(180deg);color:var(--red)}
+.mm-sub{display:grid;gap:var(--s3);padding:0 0 var(--s4) var(--s3);border-left:2px solid var(--red-soft);margin-left:2px}
+.mm-all{font-size:13px;font-weight:800;color:var(--red)}
+.mm-sub .eyebrow{display:block;margin-bottom:6px}
+.mm-links{display:flex;flex-wrap:wrap;gap:6px}
+.mm-links a{padding:6px 10px;border-radius:999px;background:var(--s-2);font-size:13px;color:var(--muted)}
+.mm-links a:hover{color:var(--text);background:var(--red-soft)}
+.mm-rows{display:grid}
+.mm-rows>*{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;text-align:left;width:100%}
+.mm-rows em{font-style:normal;font-size:11px;font-weight:800;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;display:grid;place-items:center}
+.mm-out{color:var(--red)}
+.mm-contact{padding:var(--s4);border-radius:var(--r);background:var(--red-soft);font-size:12px;color:var(--muted);line-height:1.6}
+.mm-contact a{display:grid;margin-bottom:6px}.mm-contact b{font-size:18px;color:var(--text)}
+@media(max-width:900px){
+ .burger{display:grid;margin-left:-8px}
+ nav.cat{display:none}
+}
+@media(max-width:900px){.act.deal{display:none}}

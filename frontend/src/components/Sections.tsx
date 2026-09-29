@@ -85,7 +85,7 @@ export function LatestPosts() {
   return (
     <section className="wrap sec">
       <div className="head"><div><span className="eyebrow">From our blog</span><h2>Guides &amp; Buying Advice</h2></div><Link href="/blog" className="more-link">All articles <Arrow /></Link></div>
-      <div className="post-grid">{POSTS.slice(0, 3).map((p) => <PostCard key={p.slug} post={p} />)}</div>
+      <div className="post-grid home-posts">{POSTS.slice(0, 3).map((p) => <PostCard key={p.slug} post={p} />)}</div>
     </section>
   );
 }

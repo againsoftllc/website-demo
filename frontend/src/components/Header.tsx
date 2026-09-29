@@ -2,31 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import { MENU, pad2 } from "@/lib/data";
-import { CATEGORIES } from "@/lib/products";
+import { OPEN_MENU_EVENT, megaHref, topHref } from "@/lib/nav";
 import AccountMenu from "./auth/AccountMenu";
 import { useCart } from "./cart/CartProvider";
 import { useCompare } from "./compare/CompareProvider";
 import { Cart } from "./Icon";
-
-/* top-level menu item → category page */
-const TOP: Record<string, string> = {
-  Laptop: "laptop", "PC Components": "processor", Desktop: "desktop", Monitor: "monitor",
-  UPS: "ups", Accessories: "keyboard-mouse", "Gaming Gear": "headset",
-};
-/* mega-menu link text → category it belongs to */
-const ITEM: Record<string, string> = {
-  "Desktop RAM": "ram", "NVMe SSD": "ssd", "SATA SSD": "ssd", "External SSD": "ssd",
-  ...Object.fromEntries(CATEGORIES.map((c) => [c.name, c.slug])),
-};
-const topHref = (name: string) => `/category/${TOP[name] ?? "all"}`;
-function megaHref(top: string, col: string, item: string) {
-  if (ITEM[item]) return `/category/${ITEM[item]}`;
-  if (col === "Brand" || col === "Top Brands") return `${topHref(top === "PC Components" ? "" : top)}?brand=${encodeURIComponent(item)}`;
-  return topHref(top);
-}
+import MobileMenu from "./MobileMenu";
 
 const DEAL_START = 16 * 3600 + 16 * 60 + 27;
 
@@ -36,6 +20,18 @@ export default function Header() {
   const router = useRouter();
   const { count, setDrawer } = useCart();
   const { ids: compareIds, ready: compareReady } = useCompare();
+  const [menu, setMenu] = useState(false);
+  const path = usePathname();
+  const closeMenu = useCallback(() => setMenu(false), []);
+
+  // close the mobile menu whenever the page changes
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setMenu(false), [path]);
+  useEffect(() => {
+    const open = () => setMenu(true);
+    window.addEventListener(OPEN_MENU_EVENT, open);
+    return () => window.removeEventListener(OPEN_MENU_EVENT, open);
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setT((v) => v - 1), 1000);
@@ -52,6 +48,9 @@ export default function Header() {
   return (
     <header>
       <div className="hdr"><div className="wrap">
+        <button className="ib burger" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}>
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+        </button>
         <Link href="/" className="logo" aria-label="Ultra Technology home"><Image src="/ultra-technology-header-logo-2-250x83.png.webp" alt="Ultra Technology" width={250} height={83} priority unoptimized /></Link>
         <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/category/all?q=${encodeURIComponent(q.trim())}` : "/category/all"); }}>
           <input aria-label="Search" placeholder="Search products, brands, models…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -95,6 +94,7 @@ export default function Header() {
           </li>
         ))}
       </ul></div></nav>
+      <MobileMenu open={menu} onClose={closeMenu} onTheme={toggleTheme} />
     </header>
   );
 }
