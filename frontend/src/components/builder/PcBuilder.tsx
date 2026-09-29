@@ -6,6 +6,8 @@ import { ASSEMBLY_FEE, SLOTS, allPicked, checks, decodeBuild, encodeBuild, power
 import { tk } from "@/lib/data";
 import type { Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
+import ConfirmDialog from "../ConfirmDialog";
+import ProductArt from "../shop/ProductArt";
 import Overview from "./Overview";
 import Picker from "./Picker";
 
@@ -29,6 +31,8 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
   const [tab, setTab] = useState<Tab>(initialTab);
   const [slot, setSlot] = useState<SlotKey>(initialSlot ?? (initialTab === "extras" ? "fans" : initialTab === "peripherals" ? "monitor" : "chassis"));
   const [toast, setToast] = useState("");
+  const [confirmReset, setConfirmReset] = useState(false);
+  const cancelReset = useCallback(() => setConfirmReset(false), []);
 
   // restore: a shared ?b= link wins over the build saved in this browser
   useEffect(() => {
@@ -105,10 +109,11 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
     try { await navigator.clipboard.writeText(url); setToast("Build link copied — share it with anyone"); }
     catch { window.prompt("Copy this link to share your build:", url); }
   };
-  const reset = () => {
-    if (picked.length && !window.confirm("Clear every part from this build?")) return;
+  const clearBuild = () => {
+    setConfirmReset(false);
     setBuild({}); setAssembly(false); setTab("overview"); setToast("Build cleared");
   };
+  const reset = () => (picked.length ? setConfirmReset(true) : clearBuild());
   const toCart = () => {
     picked.filter((x) => x.product.stock !== "Out of stock").forEach((x) => add(x.product.id, x.qty));
     if (assembly) addService("assembly");
@@ -172,6 +177,25 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
       </div>
 
       {toast && <div className="pcb-toast" role="status">{toast}</div>}
+
+      <ConfirmDialog
+        open={confirmReset}
+        tone="danger"
+        title="Reset this build?"
+        message={<>All <b>{picked.length} part{picked.length > 1 ? "s" : ""}</b> will be removed from your build{assembly ? " and the assembly service turned off" : ""}. This can&apos;t be undone.</>}
+        confirmLabel="Yes, reset build"
+        cancelLabel="Keep my build"
+        onConfirm={clearBuild}
+        onCancel={cancelReset}
+      >
+        <div className="cf-sum">
+          <div className="cf-thumbs">
+            {picked.slice(0, 6).map((x) => <span key={`${x.slot.key}-${x.product.id}`} title={x.product.name}><ProductArt p={x.product} /></span>)}
+            {picked.length > 6 && <span className="more">+{picked.length - 6}</span>}
+          </div>
+          <div className="cf-total"><small>Build total</small><b>{tk(total)}</b></div>
+        </div>
+      </ConfirmDialog>
     </div>
   );
 }

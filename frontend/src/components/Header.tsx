@@ -41,6 +41,7 @@ export default function Header() {
   const toggleTheme = () => {
     const d = document.documentElement;
     d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("ut-theme", d.dataset.theme); } catch {}
   };
 
   const dz = [(t / 3600) | 0, ((t % 3600) / 60) | 0, t % 60].map(pad2).join(":");

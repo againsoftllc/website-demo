@@ -39,7 +39,12 @@ type Cart = {
   ready: boolean;
   drawer: boolean;
   setDrawer: (open: boolean) => void;
+  /** last "added to cart" notice; adds in quick succession merge into one */
+  notice: Notice | null;
+  dismissNotice: () => void;
 };
+
+export type Notice = { id: number; line: CartLine; n: number };
 
 const KEY = "ultratech-cart";
 const Ctx = createContext<Cart | null>(null);
@@ -62,6 +67,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Line[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const dismissNotice = useCallback(() => setNotice(null), []);
 
   // load after mount so server and first client render match (empty cart)
   useEffect(() => {
@@ -89,6 +96,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [drawer]);
 
   const addKey = useCallback((key: string, qty: number) => {
+    const line = resolve({ key, qty });
+    if (line) setNotice((cur) => ({ id: Date.now(), line, n: cur && Date.now() - cur.id < 1500 ? cur.n + qty : qty }));
     setItems((cur) => {
       const hit = cur.find((l) => l.key === key);
       return hit ? cur.map((l) => (l.key === key ? { ...l, qty: Math.min(l.qty + qty, 99) } : l)) : [...cur, { key, qty }];
@@ -113,8 +122,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       add, addBundle, addService, setQty, remove, clear,
       ready: loaded,
       drawer, setDrawer,
+      notice, dismissNotice,
     };
-  }, [items, loaded, drawer, add, addBundle, addService, setQty, remove, clear]);
+  }, [items, loaded, drawer, notice, dismissNotice, add, addBundle, addService, setQty, remove, clear]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

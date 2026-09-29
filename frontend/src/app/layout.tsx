@@ -5,6 +5,7 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import CompareDock from "@/components/compare/CompareDock";
 import { CompareProvider } from "@/components/compare/CompareProvider";
 import { CartProvider } from "@/components/cart/CartProvider";
+import CartToast from "@/components/cart/CartToast";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import "./globals.css";
@@ -34,8 +35,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="bn" data-theme="dark" data-scroll-behavior="smooth">
+    <html lang="bn" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        {/* dark by default; re-apply a saved light/dark choice before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("ut-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}` }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -52,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main>{children}</main>
           <Footer />
           <CartDrawer />
+          <CartToast />
           <AuthModal />
           <CompareDock />
         </CompareProvider>
