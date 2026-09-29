@@ -1,0 +1,59 @@
+/* ===== BRAND LOGO TILE ===== */
+.blogo{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;font-weight:800;font-size:11px;letter-spacing:.02em;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.blogo.lg{width:64px;height:64px;border-radius:16px;font-size:15px}
+.blogo.xl{width:110px;height:110px;border-radius:24px;font-size:24px;box-shadow:0 20px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.1)}
+
+/* homepage "Brands We Supply" tiles */
+.brand{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 14px;letter-spacing:0;font-size:14px;position:relative;overflow:hidden}
+.brand span{min-width:0;display:grid}
+.brand b{font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand em{font-style:normal;font-size:11px;font-weight:600;color:var(--dim)}
+.brand::after{content:"→";position:absolute;right:14px;color:var(--red);opacity:0;transform:translateX(-6px);transition:.2s}
+.brand:hover{transform:translateY(-2px)}
+.brand:hover::after{opacity:1;transform:none}
+
+/* brand page heading */
+.brand-title{display:flex;align-items:center;gap:var(--s4)}
+
+/* sidebar category list as buttons (brand page) */
+.cat-list button{display:flex;justify-content:space-between;width:calc(100% + 16px);padding:6px 8px;margin:0 -8px;border-radius:var(--r-sm);font-size:14px;color:var(--muted);text-align:left}
+.cat-list button span{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.cat-list button:hover{color:var(--text);background:var(--s-2)}
+.cat-list button.on{color:var(--red);background:var(--red-soft);font-weight:700}.cat-list button.on span{color:var(--red)}
+.cat-list .all-brands{margin-top:var(--s2);padding-top:var(--s2);border-top:1px solid var(--line)}
+.cat-list .all-brands a{font-weight:700;color:var(--red)}
+
+/* ===== /brands directory ===== */
+.br-tools{display:grid;gap:var(--s3);margin-bottom:var(--s4)}
+.br-search{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--s-1);max-width:520px}
+.br-search:focus-within{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+.br-search svg{color:var(--dim)}
+.br-search input{flex:1;min-width:0;height:100%;background:none;border:0;outline:none;color:var(--text);font:inherit;font-size:15px}
+.br-search button{color:var(--dim);font-size:14px}.br-search button:hover{color:var(--red)}
+.br-tools .seg{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding-bottom:2px}
+.br-tools .seg button{white-space:nowrap;border-color:var(--line);background:var(--s-1)}
+.br-tools .seg button.on{border-color:var(--red)}
+.az{position:sticky;top:124px;z-index:5;display:flex;flex-wrap:wrap;gap:4px;padding:10px;margin-bottom:var(--s5);border-radius:var(--r-lg);border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.az a,.az span{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800}
+.az a{color:var(--text)}.az a:hover{background:var(--red);color:#fff}
+.az span{color:var(--dim);opacity:.4}
+.br-group{scroll-margin-top:190px;margin-bottom:var(--s6)}
+.br-group h2{display:flex;align-items:center;gap:var(--s3);font-size:28px;font-weight:800;color:var(--red);margin-bottom:var(--s3)}
+.br-group h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.br-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3)}
+.br-card{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4) var(--s3) var(--s3);border-radius:var(--r-lg);border:1px solid var(--line);background:var(--s-1);transition:.2s}
+.br-card:hover{border-color:var(--red);transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.br-card>div{flex:1;min-width:0;display:grid}
+.br-card b{font-size:15px}
+.br-card span{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-card em{font-style:normal;font-size:12px;font-weight:800;min-width:30px;height:26px;padding:0 8px;border-radius:999px;display:grid;place-items:center;background:var(--s-2);color:var(--muted)}
+.br-card:hover em{background:var(--red);color:#fff}
+
+@media(max-width:1200px){.br-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.br-grid{grid-template-columns:repeat(2,1fr)}.az{position:static}}
+@media(max-width:680px){
+ .br-grid{grid-template-columns:1fr}
+ .az a,.az span{width:28px;height:28px}
+ .brand{padding:0 10px;gap:8px}.brand .blogo{width:32px;height:32px;font-size:9px}.brand em{display:none}
+ .brand-title .blogo{width:48px;height:48px;font-size:12px}
+}

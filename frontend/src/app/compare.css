@@ -1,0 +1,108 @@
+/* ===== COMPARE TOGGLE BUTTONS ===== */
+.cmp-btn{display:inline-flex;align-items:center;gap:6px;color:var(--dim);transition:.15s}
+.cmp-btn svg{width:16px;height:16px}
+.cmp-btn.icon{position:absolute;top:52px;right:14px;z-index:1;width:34px;height:34px;border-radius:50%;justify-content:center}
+.cmp-btn.icon:hover{color:var(--red);background:var(--red-soft)}
+.cmp-btn.icon.on{color:#fff;background:var(--red)}
+.cmp-btn.text{font-size:12px;font-weight:700;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);margin-left:auto}
+.cmp-btn.text:hover{border-color:var(--red);color:var(--red)}
+.cmp-btn.text.on{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.bd-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bd-meta .cmp-btn.text{margin-left:0}
+
+/* ===== PRODUCT SEARCH COMBOBOX ===== */
+.psearch{position:relative;width:100%}
+.psearch input{width:100%;height:46px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;padding:0 40px 0 14px;outline:none}
+.psearch input:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+.psearch>svg{position:absolute;right:12px;top:14px;width:18px;height:18px;color:var(--dim);pointer-events:none}
+.psearch-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;list-style:none;max-height:340px;overflow:auto;padding:6px;border-radius:var(--r);border:1px solid var(--line);background:var(--s-1);box-shadow:0 20px 40px rgba(0,0,0,.35);text-align:left}
+.psearch-list button{display:flex;gap:10px;align-items:center;width:100%;padding:6px;border-radius:var(--r-sm);text-align:left}
+.psearch-list button.hi{background:var(--s-2)}
+.psearch-list .thumb{width:40px;height:40px;flex:none}
+.ps-t{min-width:0;display:grid}
+.ps-t b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-t em{font-style:normal;font-size:12px;color:var(--dim)}
+.ps-none{padding:10px;font-size:13px;color:var(--dim)}
+
+/* ===== EMPTY STATE ===== */
+.cmp-page{padding-top:var(--s5);min-height:60vh}
+.cmp-empty{margin-top:var(--s4);padding:var(--s7) var(--s4);border-radius:18px;background:var(--s-1);border:1px solid var(--line);text-align:center}
+.cmp-empty h2{font-size:24px;font-weight:800}
+.cmp-empty>p{color:var(--muted);margin:6px 0 var(--s6)}
+.cmp-start{position:relative;max-width:380px;margin:0 auto;display:grid;gap:var(--s3);padding:var(--s6) var(--s5);border-radius:var(--r-lg);background:linear-gradient(160deg,var(--amber-soft),var(--red-soft));border:1px solid color-mix(in srgb,var(--amber) 35%,var(--line))}
+.cmp-start>b{font-size:16px}
+.cmp-start>span{font-size:13px;color:var(--muted);margin-bottom:var(--s2)}
+.cmp-chosen{display:flex;align-items:center;gap:10px;height:56px;padding:0 8px;border-radius:var(--r-sm);border:1px solid var(--red);background:var(--s-1);text-align:left}
+.cmp-chosen .thumb{width:42px;height:42px;flex:none}
+.cmp-chosen>span:nth-child(2){flex:1;min-width:0;display:grid}
+.cmp-chosen b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-chosen em{font-style:normal;font-size:12px;color:var(--red);font-weight:700}
+.cmp-chosen button{color:var(--dim);width:28px;height:28px}.cmp-chosen button:hover{color:var(--red)}
+.cmp-go{margin-top:var(--s2);height:46px;border-color:var(--red);color:var(--red);text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.cmp-go svg{width:18px;height:18px}
+.cmp-go:disabled{opacity:.45;cursor:not-allowed}
+.cmp-start small{font-size:12px;color:var(--muted)}
+
+/* ===== COMPARISON TABLE ===== */
+.cmp-card{margin-top:var(--s4);border-radius:18px;background:var(--s-1);border:1px solid var(--line);overflow:hidden}
+.cmp-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s4);padding:var(--s5);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cmp-head h1{font-size:22px;font-weight:800}
+.cmp-head p{font-size:13px;color:var(--muted)}
+.cmp-actions{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.cmp-actions .btn{height:40px;padding:0 16px;font-size:13px}
+.cmp-actions .btn svg{width:16px;height:16px}
+.cmp-scroll{overflow-x:auto}
+.cmp-table{width:100%;min-width:880px;border-collapse:collapse;table-layout:fixed}
+.cmp-table th,.cmp-table td{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:12px 14px;vertical-align:top;text-align:left;font-size:14px}
+.cmp-table .lbl{width:170px;border-left:0;font-size:12px;font-weight:700;color:var(--muted);position:sticky;left:0;background:var(--s-1);z-index:1}
+.cmp-table thead .lbl{vertical-align:middle;font-weight:600;color:var(--dim)}
+.cmp-table th.col{font-weight:400}
+.cmp-table th .psearch input{height:38px;font-size:13px}
+.cmp-table th .psearch>svg{top:10px}
+.cmp-prod{position:relative;display:grid;justify-items:center;gap:8px;text-align:center;padding-top:var(--s3)}
+.cmp-img{width:140px;height:140px;display:block;color:var(--text)}
+.cmp-prod b{font-size:13px;line-height:1.4;font-weight:700;min-height:3.8em}
+.cmp-price{font-size:18px;font-weight:800;color:var(--red);display:grid}
+.cmp-price s{font-size:12px;font-weight:500;color:var(--dim)}
+.cmp-x{position:absolute;top:10px;right:0;width:28px;height:28px;border-radius:50%;color:var(--dim)}
+.cmp-x:hover{background:var(--red-soft);color:var(--red)}
+.cmp-blank{display:grid;justify-items:center;align-content:center;gap:8px;height:230px;color:var(--dim);font-size:13px;text-align:center}
+.cmp-blank svg{width:30px;height:30px}
+.cmp-table tbody tr:hover td{background:color-mix(in srgb,var(--s-2) 60%,transparent)}
+.cmp-table tbody tr:hover td.lbl{background:var(--s-2)}
+.cmp-table tr.diff td:not(.lbl){background:color-mix(in srgb,var(--amber-soft) 40%,transparent)}
+.cmp-table .sum-cell{font-size:13px;color:var(--muted)}
+.cmp-table .na{color:var(--dim)}
+.grp-row td{padding:0;background:var(--s-2) !important;border-left:0}
+.grp-row button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.grp-row button span{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--red-soft);letter-spacing:0}
+.grp-row button svg{width:16px;height:16px;margin-left:auto;transition:transform .2s}
+.grp-row button svg.up{transform:rotate(180deg)}
+.act-row .btn{width:100%;height:42px}
+.act-row .btn:disabled{background:var(--s-3);color:var(--dim);cursor:not-allowed}
+
+/* ===== DOCK + TOAST ===== */
+.cmp-dock{position:fixed;left:20px;bottom:20px;z-index:89;display:flex;align-items:center;gap:var(--s3);padding:8px 8px 8px 16px;border-radius:14px;background:var(--s-1);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.4);animation:pop .25s ease}
+.cmp-dock-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;white-space:nowrap}
+.cmp-dock-t svg{width:18px;height:18px;color:var(--red)}
+.cmp-dock-t b{color:var(--red)}
+.cmp-dock-items{display:flex;gap:6px}
+.cmp-dock-items .thumb{position:relative;width:40px;height:40px;overflow:visible}
+.cmp-dock-items button{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font-size:9px;display:grid;place-items:center;opacity:0;transition:.15s}
+.cmp-dock-items .thumb:hover button,.cmp-dock-items button:focus-visible{opacity:1}
+.cmp-dock .btn{height:40px;padding:0 14px;font-size:13px}
+.cmp-toast{position:fixed;left:50%;top:140px;transform:translateX(-50%);z-index:310;padding:10px 16px;border-radius:var(--r);background:var(--text);color:var(--bg);font-size:13px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:pop .2s ease}
+
+@media(max-width:680px){
+ .cmp-btn.icon{top:44px;right:6px}
+ .cmp-dock{left:12px;right:12px;bottom:76px}.cmp-dock-items{display:none}.cmp-dock .btn{margin-left:auto}
+ .cmp-table .lbl{width:110px}
+ .cmp-head{padding:var(--s4)}
+}
+
+@media print{
+ header,footer,.fab,.bnav,.cmp-dock,.cmp-actions,.crumb,.psearch,.cmp-x,.act-row{display:none !important}
+ body{background:#fff;color:#000}
+ .cmp-card{border:0}.cmp-scroll{overflow:visible}.cmp-table{min-width:0}
+ .cmp-table .lbl{position:static}
+}

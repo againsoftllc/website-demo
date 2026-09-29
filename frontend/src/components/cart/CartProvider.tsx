@@ -1,0 +1,136 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { ASSEMBLY_FEE } from "@/lib/builder";
+import { bundleBySlug, type Bundle } from "@/lib/bundles";
+import { catBySlug, productById, productHref, type Product, type Stock } from "@/lib/products";
+
+/** Stored line. key is "p:<productId>", "b:<bundleSlug>" or "s:<service>". */
+type Line = { key: string; qty: number };
+
+export type CartLine = {
+  key: string;
+  qty: number;
+  name: string;
+  price: number;
+  stock: Stock;
+  href: string;
+  label: string;
+  product?: Product;
+  bundle?: Bundle;
+  service?: boolean;
+};
+
+/* services that can sit in the cart next to products */
+const SERVICES: Record<string, { name: string; price: number }> = {
+  assembly: { name: "PC Assembly, Cable Management & Stress Test", price: ASSEMBLY_FEE },
+};
+
+type Cart = {
+  lines: CartLine[];
+  count: number;
+  subtotal: number;
+  add: (id: number, qty?: number) => void;
+  addBundle: (slug: string, qty?: number) => void;
+  addService: (key: string) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
+  clear: () => void;
+  ready: boolean;
+  drawer: boolean;
+  setDrawer: (open: boolean) => void;
+  /** last "added to cart" notice; adds in quick succession merge into one */
+  notice: Notice | null;
+  dismissNotice: () => void;
+};
+
+export type Notice = { id: number; line: CartLine; n: number };
+
+const KEY = "ultratech-cart";
+const Ctx = createContext<Cart | null>(null);
+
+function resolve(l: Line): CartLine | null {
+  const [kind, id] = [l.key.slice(0, 1), l.key.slice(2)];
+  if (kind === "p") {
+    const p = productById.get(+id);
+    return p ? { key: l.key, qty: l.qty, name: p.name, price: p.price, stock: p.stock, href: productHref(p), label: catBySlug(p.cat)!.name, product: p } : null;
+  }
+  if (kind === "s") {
+    const s = SERVICES[id];
+    return s ? { key: l.key, qty: l.qty, name: s.name, price: s.price, stock: "In stock", href: "/pc-builder", label: "Service", service: true } : null;
+  }
+  const b = bundleBySlug.get(id);
+  return b ? { key: l.key, qty: l.qty, name: b.name, price: b.price, stock: b.stock, href: `/bundles/${b.slug}`, label: `Bundle · ${b.items.length} items`, bundle: b } : null;
+}
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<Line[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const dismissNotice = useCallback(() => setNotice(null), []);
+
+  // load after mount so server and first client render match (empty cart)
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        // older saves stored { id, qty } for products only
+        const saved = (JSON.parse(raw) as (Line | { id: number; qty: number })[])
+          .map((l) => ("key" in l ? l : { key: `p:${l.id}`, qty: l.qty }))
+          .filter((l) => resolve(l));
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setItems(saved);
+      }
+    } catch {}
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+  }, [items, loaded]);
+
+  useEffect(() => {
+    document.body.style.overflow = drawer ? "hidden" : "";
+  }, [drawer]);
+
+  const addKey = useCallback((key: string, qty: number) => {
+    const line = resolve({ key, qty });
+    if (line) setNotice((cur) => ({ id: Date.now(), line, n: cur && Date.now() - cur.id < 1500 ? cur.n + qty : qty }));
+    setItems((cur) => {
+      const hit = cur.find((l) => l.key === key);
+      return hit ? cur.map((l) => (l.key === key ? { ...l, qty: Math.min(l.qty + qty, 99) } : l)) : [...cur, { key, qty }];
+    });
+  }, []);
+  const add = useCallback((id: number, qty = 1) => addKey(`p:${id}`, qty), [addKey]);
+  const addBundle = useCallback((slug: string, qty = 1) => addKey(`b:${slug}`, qty), [addKey]);
+  // a service is never needed twice, so re-adding keeps quantity at 1
+  const addService = useCallback((key: string) => setItems((cur) => (cur.some((l) => l.key === `s:${key}`) ? cur : [...cur, { key: `s:${key}`, qty: 1 }])), []);
+  const setQty = useCallback((key: string, qty: number) => {
+    setItems((cur) => (qty < 1 ? cur.filter((l) => l.key !== key) : cur.map((l) => (l.key === key ? { ...l, qty } : l))));
+  }, []);
+  const remove = useCallback((key: string) => setItems((cur) => cur.filter((l) => l.key !== key)), []);
+  const clear = useCallback(() => setItems([]), []);
+
+  const value = useMemo<Cart>(() => {
+    const lines = items.map(resolve).filter((l): l is CartLine => !!l);
+    return {
+      lines,
+      count: lines.reduce((s, l) => s + l.qty, 0),
+      subtotal: lines.reduce((s, l) => s + l.qty * l.price, 0),
+      add, addBundle, addService, setQty, remove, clear,
+      ready: loaded,
+      drawer, setDrawer,
+      notice, dismissNotice,
+    };
+  }, [items, loaded, drawer, notice, dismissNotice, add, addBundle, addService, setQty, remove, clear]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useCart() {
+  const c = useContext(Ctx);
+  if (!c) throw new Error("useCart must be used inside <CartProvider>");
+  return c;
+}

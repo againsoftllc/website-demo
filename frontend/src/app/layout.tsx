@@ -1,0 +1,67 @@
+import type { Metadata } from "next";
+import AuthModal from "@/components/auth/AuthModal";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import CartDrawer from "@/components/cart/CartDrawer";
+import CompareDock from "@/components/compare/CompareDock";
+import { CompareProvider } from "@/components/compare/CompareProvider";
+import { CartProvider } from "@/components/cart/CartProvider";
+import CartToast from "@/components/cart/CartToast";
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import "./globals.css";
+import "./shop.css";
+import "./auth.css";
+import "./bundles.css";
+import "./footer.css";
+import "./brands.css";
+import "./builder.css";
+import "./compare.css";
+import "./checkout.css";
+import "./product.css";
+import "./info.css";
+import "./blog.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://www.ultratech.com.bd"),
+  title: {
+    default: "Ultra Technology — Computer, Laptop & PC Components Price in Bangladesh",
+    template: "%s | Ultra Technology",
+  },
+  applicationName: "Ultra Technology",
+  openGraph: { siteName: "Ultra Technology", type: "website", locale: "en_BD" },
+  description:
+    "Buy genuine laptops, gaming PCs, processors, graphics cards, SSD, RAM and monitors at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="bn" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        {/* dark by default; re-apply a saved light/dark choice before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("ut-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}` }} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;600&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body>
+        <AuthProvider>
+        <CartProvider>
+        <CompareProvider>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+          <CartDrawer />
+          <CartToast />
+          <AuthModal />
+          <CompareDock />
+        </CompareProvider>
+        </CartProvider>
+        </AuthProvider>
+      </body>
+    </html>
+  );
+}

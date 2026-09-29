@@ -1,0 +1,101 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { MENU, pad2 } from "@/lib/data";
+import { OPEN_MENU_EVENT, megaHref, topHref } from "@/lib/nav";
+import AccountMenu from "./auth/AccountMenu";
+import { useCart } from "./cart/CartProvider";
+import { useCompare } from "./compare/CompareProvider";
+import { Cart } from "./Icon";
+import MobileMenu from "./MobileMenu";
+
+const DEAL_START = 16 * 3600 + 16 * 60 + 27;
+
+export default function Header() {
+  const [t, setT] = useState(DEAL_START);
+  const [q, setQ] = useState("");
+  const router = useRouter();
+  const { count, setDrawer } = useCart();
+  const { ids: compareIds, ready: compareReady } = useCompare();
+  const [menu, setMenu] = useState(false);
+  const path = usePathname();
+  const closeMenu = useCallback(() => setMenu(false), []);
+
+  // close the mobile menu whenever the page changes
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setMenu(false), [path]);
+  useEffect(() => {
+    const open = () => setMenu(true);
+    window.addEventListener(OPEN_MENU_EVENT, open);
+    return () => window.removeEventListener(OPEN_MENU_EVENT, open);
+  }, []);
+
+  useEffect(() => {
+    const id = setInterval(() => setT((v) => v - 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const toggleTheme = () => {
+    const d = document.documentElement;
+    d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("ut-theme", d.dataset.theme); } catch {}
+  };
+
+  const dz = [(t / 3600) | 0, ((t % 3600) / 60) | 0, t % 60].map(pad2).join(":");
+
+  return (
+    <header>
+      <div className="hdr"><div className="wrap">
+        <button className="ib burger" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}>
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+        </button>
+        <Link href="/" className="logo" aria-label="Ultra Technology home"><Image src="/ultra-technology-header-logo-2-250x83.png.webp" alt="Ultra Technology" width={250} height={83} priority unoptimized /></Link>
+        <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/category/all?q=${encodeURIComponent(q.trim())}` : "/category/all"); }}>
+          <input aria-label="Search" placeholder="Search products, brands, models…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <button aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
+        </form>
+        <div className="icons">
+          <button className="ib hide-m" id="theme" aria-label="Dark / Light" onClick={toggleTheme}><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg></button>
+          <Link href="/compare" className="ib hide-m" aria-label={`Compare, ${compareIds.length} products`} title="Product comparison"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" /></svg>{compareReady && compareIds.length > 0 && <i>{compareIds.length}</i>}</Link>
+          <AccountMenu />
+          <button className="ib" aria-label={`Cart, ${count} items`} onClick={() => setDrawer(true)}><Cart />{count > 0 && <i>{count > 99 ? "99+" : count}</i>}</button>
+          <div className="more"><button className="ib" aria-label="More menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" /></svg></button>
+            <div className="drop">
+              <Link href="/bundles"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="1" /><path d="M12 8v13M3 12h18" /></svg>Bundles &amp; Combos</Link>
+              <Link href="/#deals"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /></svg>Promotions</Link>
+              <Link href="/category/all?sort=discount"><svg viewBox="0 0 24 24"><path d="m23 18-9.5-9.5-5 5L1 6" /><path d="M17 18h6v-6" /></svg>Price Drops</Link>
+              <a><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg>EMI Details</a>
+              <a><svg viewBox="0 0 24 24"><rect x="1" y="6" width="14" height="11" /><path d="M15 10h4l3 3v4h-7" /></svg>Track Order</a>
+              <hr />
+              <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" /></svg>Help Center</a>
+              <a><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" /></svg>Warranty / RMA</a>
+              <a><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>Store Location</a>
+              <Link href="/blog"><svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" /></svg>Blog</Link>
+            </div></div>
+        </div>
+        <div className="actions">
+          <Link className="act deal" href="/#deals"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg><span><small>Ends in <b id="dz" suppressHydrationWarning>{dz}</b></small><strong>Deal Zone</strong></span></Link>
+          <Link href="/pc-builder" className="act pcb"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></svg><span><small>Build your own</small><strong>PC Builder</strong></span></Link>
+        </div>
+      </div></div>
+      <nav className="cat" aria-label="Categories"><div className="wrap"><ul className="menu" id="menu">
+        {MENU.map(([name, cols]) => (
+          <li key={name}>
+            <Link href={topHref(name)}>{name}{cols && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
+            {cols && (
+              <div className="mega"><div className="wrap">
+                {cols.map(([h, links]) => (
+                  <div key={h}><h6 className="eyebrow">{h}</h6>{links.map((x) => <Link key={x} href={megaHref(name, h, x)}>{x}</Link>)}</div>
+                ))}
+              </div></div>
+            )}
+          </li>
+        ))}
+      </ul></div></nav>
+      <MobileMenu open={menu} onClose={closeMenu} onTheme={toggleTheme} />
+    </header>
+  );
+}
