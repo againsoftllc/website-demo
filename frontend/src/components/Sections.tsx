@@ -1,14 +1,16 @@
-import { BRANDS, BUILDS, CATS, COMBOS, tk, type IconKey } from "@/lib/data";
+import Link from "next/link";
+import { BRANDS, BUILDS, COMBOS, tk, type IconKey } from "@/lib/data";
+import { CATEGORIES, countIn } from "@/lib/products";
 import { Arrow, Cart, Icon } from "./Icon";
 import RailNav from "./RailNav";
 
 export function Categories() {
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Browse</span><h2>Shop by Category</h2></div><a className="more-link">All categories <Arrow /></a></div>
+      <div className="head"><div><span className="eyebrow">Browse</span><h2>Shop by Category</h2></div><Link href="/category/all" className="more-link">All categories <Arrow /></Link></div>
       <div className="cats" id="cats">
-        {CATS.map((c) => (
-          <a key={c[1]} className="cat"><div className="ic"><Icon k={c[0]} /></div><b>{c[1]}</b><span>{c[2]} products</span></a>
+        {CATEGORIES.slice(0, 12).map((c) => (
+          <Link key={c.slug} href={`/category/${c.slug}`} className="cat"><div className="ic"><Icon k={c.icon} /></div><b>{c.name}</b><span>{countIn(c.slug)} products</span></Link>
         ))}
       </div>
     </section>

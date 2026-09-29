@@ -1,13 +1,38 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MENU, pad2 } from "@/lib/data";
+import { CATEGORIES } from "@/lib/products";
+import AccountMenu from "./auth/AccountMenu";
+import { useCart } from "./cart/CartProvider";
 import { Cart } from "./Icon";
+
+/* top-level menu item → category page */
+const TOP: Record<string, string> = {
+  Laptop: "laptop", "PC Components": "processor", Desktop: "desktop", Monitor: "monitor",
+  UPS: "ups", Accessories: "keyboard-mouse", "Gaming Gear": "headset",
+};
+/* mega-menu link text → category it belongs to */
+const ITEM: Record<string, string> = {
+  "Desktop RAM": "ram", "NVMe SSD": "ssd", "SATA SSD": "ssd", "External SSD": "ssd",
+  ...Object.fromEntries(CATEGORIES.map((c) => [c.name, c.slug])),
+};
+const topHref = (name: string) => `/category/${TOP[name] ?? "all"}`;
+function megaHref(top: string, col: string, item: string) {
+  if (ITEM[item]) return `/category/${ITEM[item]}`;
+  if (col === "Brand" || col === "Top Brands") return `${topHref(top === "PC Components" ? "" : top)}?brand=${encodeURIComponent(item)}`;
+  return topHref(top);
+}
 
 const DEAL_START = 16 * 3600 + 16 * 60 + 27;
 
 export default function Header() {
   const [t, setT] = useState(DEAL_START);
+  const [q, setQ] = useState("");
+  const router = useRouter();
+  const { count, setDrawer } = useCart();
 
   useEffect(() => {
     const id = setInterval(() => setT((v) => v - 1), 1000);
@@ -24,16 +49,16 @@ export default function Header() {
   return (
     <header>
       <div className="hdr"><div className="wrap">
-        <a className="logo" aria-label="Ultra Technology home"><b>U</b><span>ULTRA<small>TECHNOLOGY</small></span></a>
-        <form className="search" role="search" onSubmit={(e) => e.preventDefault()}>
-          <input aria-label="Search" placeholder="Search products, brands, models…" />
+        <Link href="/" className="logo" aria-label="Ultra Technology home"><b>U</b><span>ULTRA<small>TECHNOLOGY</small></span></Link>
+        <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/category/all?q=${encodeURIComponent(q.trim())}` : "/category/all"); }}>
+          <input aria-label="Search" placeholder="Search products, brands, models…" value={q} onChange={(e) => setQ(e.target.value)} />
           <button aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
         </form>
         <div className="icons">
           <button className="ib hide-m" id="theme" aria-label="Dark / Light" onClick={toggleTheme}><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg></button>
           <a className="ib hide-m" aria-label="Compare"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" /></svg><i>2</i></a>
-          <a className="ib hide-m" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></a>
-          <a className="ib" aria-label="Cart"><Cart /><i>3</i></a>
+          <AccountMenu />
+          <button className="ib" aria-label={`Cart, ${count} items`} onClick={() => setDrawer(true)}><Cart />{count > 0 && <i>{count > 99 ? "99+" : count}</i>}</button>
           <div className="more"><button className="ib" aria-label="More menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" /></svg></button>
             <div className="drop">
               <a><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="1" /><path d="M12 8v13M3 12h18" /></svg>Bundles &amp; Combos</a>
@@ -49,18 +74,18 @@ export default function Header() {
             </div></div>
         </div>
         <div className="actions">
-          <a className="act deal" href="#deals"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg><span><small>Ends in <b id="dz" suppressHydrationWarning>{dz}</b></small><strong>Deal Zone</strong></span></a>
+          <Link className="act deal" href="/#deals"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg><span><small>Ends in <b id="dz" suppressHydrationWarning>{dz}</b></small><strong>Deal Zone</strong></span></Link>
           <a className="act pcb"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></svg><span><small>Build your own</small><strong>PC Builder</strong></span></a>
         </div>
       </div></div>
       <nav className="cat" aria-label="Categories"><div className="wrap"><ul className="menu" id="menu">
         {MENU.map(([name, cols]) => (
           <li key={name}>
-            <a>{name}{cols && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</a>
+            <Link href={topHref(name)}>{name}{cols && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
             {cols && (
               <div className="mega"><div className="wrap">
                 {cols.map(([h, links]) => (
-                  <div key={h}><h6 className="eyebrow">{h}</h6>{links.map((x) => <a key={x}>{x}</a>)}</div>
+                  <div key={h}><h6 className="eyebrow">{h}</h6>{links.map((x) => <Link key={x} href={megaHref(name, h, x)}>{x}</Link>)}</div>
                 ))}
               </div></div>
             )}

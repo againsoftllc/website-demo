@@ -1,0 +1,127 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { tk } from "@/lib/data";
+import { catBySlug } from "@/lib/products";
+import ProductArt from "../shop/ProductArt";
+import { stockClass } from "../shop/ProductCard";
+import { useCart } from "./CartProvider";
+import Qty from "./Qty";
+
+const VAT = 0.15;
+const ZONES = [
+  ["dhaka", "Inside Dhaka", 60, "Within 24 hours"],
+  ["outside", "Outside Dhaka", 150, "2–3 working days"],
+  ["pickup", "Store pickup (Multiplan Center)", 0, "Ready in 2 hours"],
+] as const;
+// demo promo codes: code → % off
+const CODES: Record<string, number> = { ULTRA10: 10, WELCOME5: 5 };
+
+export default function CartView() {
+  const { lines, count, subtotal, remove, clear, ready } = useCart();
+  const [zone, setZone] = useState<string>("");
+  const [delivery, setDelivery] = useState<(typeof ZONES)[number] | null>(null);
+  const [code, setCode] = useState("");
+  const [promo, setPromo] = useState<{ code: string; pct: number } | null>(null);
+  const [promoMsg, setPromoMsg] = useState("");
+  const [placed, setPlaced] = useState(false);
+
+  const discount = promo ? Math.round((subtotal * promo.pct) / 100) : 0;
+  const ship = delivery ? delivery[2] : 0;
+  const total = subtotal - discount + ship;
+  const exVat = Math.round(subtotal / (1 + VAT));
+
+  const applyCode = () => {
+    const c = code.trim().toUpperCase();
+    if (!c) return;
+    if (CODES[c]) { setPromo({ code: c, pct: CODES[c] }); setPromoMsg(`${c} applied — ${CODES[c]}% off`); }
+    else { setPromo(null); setPromoMsg("That code isn't valid. Try ULTRA10."); }
+  };
+
+  if (!ready) return <div className="wrap cart-page" />;
+
+  return (
+    <div className="wrap cart-page">
+      <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Cart</b></nav>
+      <div className="shop-head">
+        <div><span className="eyebrow">Your order so far</span><h1>Shopping Cart</h1></div>
+        <Link href="/category/all" className="cont">Continue shopping</Link>
+      </div>
+
+      {placed ? (
+        <div className="empty big">
+          <svg viewBox="0 0 24 24" style={{ color: "var(--green)" }}><circle cx="12" cy="12" r="10" /><path d="m8 12 3 3 5-6" /></svg>
+          <b>Order request received</b>
+          <p>This is a demo store — no payment was taken. Our team would call you to confirm.</p>
+          <Link href="/" className="btn btn-red">Back to home</Link>
+        </div>
+      ) : !lines.length ? (
+        <div className="empty big">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
+          <b>Your cart is empty</b>
+          <p>Browse our categories and tap the cart icon on any product to add it here.</p>
+          <Link href="/category/all" className="btn btn-red">Browse products</Link>
+        </div>
+      ) : (
+        <div className="cart-grid">
+          <div>
+            <ul className="cart-list">
+              {lines.map(({ product: p, qty }) => (
+                <li key={p.id}>
+                  <Link href={`/category/${p.cat}`} className="thumb"><ProductArt p={p} /></Link>
+                  <div className="ci">
+                    <span className="cat-tag">{catBySlug(p.cat)?.name}</span>
+                    <span className="nm">{p.name}</span>
+                    <span className="each">{tk(p.price)} each</span>
+                    <span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>
+                    <Qty id={p.id} qty={qty} />
+                  </div>
+                  <div className="cr">
+                    <b>{tk(p.price * qty)}</b>
+                    <button className="rm-link" onClick={() => remove(p.id)}>Remove</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <button className="rm-link empty-cart" onClick={clear}>Empty cart</button>
+          </div>
+
+          <aside className="cart-side">
+            <div className="side-card sum">
+              <h6 className="side-h">Summary · {count} item{count > 1 ? "s" : ""}</h6>
+              <div><span>Subtotal (excl. VAT)</span><span>{tk(exVat)}</span></div>
+              <div><span>VAT (15%)</span><span>{tk(subtotal - exVat)}</span></div>
+              {promo && <div className="disc"><span>Promo {promo.code}</span><span>−{tk(discount)}</span></div>}
+              <div><span>Delivery</span><span>{delivery ? (ship ? tk(ship) : "Free") : "Not calculated"}</span></div>
+              <div className="tot"><span>Total</span><b>{tk(total)}</b></div>
+              <button className="btn btn-red" onClick={() => { setPlaced(true); clear(); }}>Proceed to checkout</button>
+              <p className="emi-note">or from <b>{tk(Math.round(total / 12))}/mo</b> with 0% EMI</p>
+            </div>
+
+            <div className="side-card">
+              <h6 className="side-h">Calculate delivery</h6>
+              <div className="inline">
+                <select value={zone} onChange={(e) => setZone(e.target.value)} aria-label="Delivery area">
+                  <option value="">Select area</option>
+                  {ZONES.map((z) => <option key={z[0]} value={z[0]}>{z[1]}</option>)}
+                </select>
+                <button className="btn btn-line" onClick={() => setDelivery(ZONES.find((z) => z[0] === zone) ?? null)} disabled={!zone}>Estimate</button>
+              </div>
+              {delivery && <p className="note">{delivery[1]}: {delivery[2] ? tk(delivery[2]) : "Free"} · {delivery[3]}</p>}
+            </div>
+
+            <div className="side-card">
+              <h6 className="side-h">Gift certificate or promo code</h6>
+              <div className="inline">
+                <input value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && applyCode()} placeholder="Enter code" aria-label="Promo code" />
+                <button className="btn btn-line" onClick={applyCode}>Apply</button>
+              </div>
+              {promoMsg && <p className={`note ${promo ? "good" : "bad"}`}>{promoMsg}</p>}
+            </div>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

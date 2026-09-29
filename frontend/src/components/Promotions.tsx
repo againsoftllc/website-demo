@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FONT, PROMOS, ic, pad2 } from "@/lib/data";
-import { Arrow } from "./Icon";
+import RailNav from "./RailNav";
 
 export default function Promotions() {
   const [left, setLeft] = useState(() => PROMOS.map((p) => p[6] - 1));
@@ -14,8 +14,8 @@ export default function Promotions() {
 
   return (
     <section className="wrap sec" id="deals">
-      <div className="head"><div><span className="eyebrow">Live now</span><h2>Latest Promotions</h2></div><a className="more-link">View all <Arrow /></a></div>
-      <div className="promos" id="promos">
+      <div className="head"><div><span className="eyebrow">Live now</span><h2>Latest Promotions</h2></div><RailNav id="promos" /></div>
+      <div className="rail promos" id="promos">
         {PROMOS.map((p, i) => {
           const t = left[i];
           return (

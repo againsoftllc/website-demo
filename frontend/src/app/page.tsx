@@ -1,6 +1,4 @@
 import About from "@/components/About";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Promotions from "@/components/Promotions";
 import { Brands, Builds, Categories, Combos } from "@/components/Sections";
@@ -31,18 +29,14 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(storeLd)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(faqLd)} />
-      <Header />
-      <main>
-        <Hero />
-        <Promotions />
-        <Categories />
-        <Combos />
-        <Builds />
-        <Brands />
-        <Stories />
-        <About />
-      </main>
-      <Footer />
+      <Hero />
+      <Promotions />
+      <Categories />
+      <Combos />
+      <Builds />
+      <Brands />
+      <Stories />
+      <About />
     </>
   );
 }

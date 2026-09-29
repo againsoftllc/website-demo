@@ -52,12 +52,6 @@ export default function Hero() {
         <div className="counter" id="counter">{pad2(si + 1)} <span>/ {pad2(n)}</span></div>
         <div className="progress run" id="prog" key={run} />
       </div>
-      <div className="trust">
-        <div><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" /><path d="m9 12 2 2 4-4" /></svg><p><b>100% Genuine</b><span>Official brand warranty</span></p></div>
-        <div><svg viewBox="0 0 24 24"><rect x="1" y="6" width="14" height="11" /><path d="M15 10h4l3 3v4h-7" /><circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" /></svg><p><b>Fast Delivery</b><span>ঢাকায় ২৪ ঘণ্টা · সারা দেশে</span></p></div>
-        <div><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg><p><b>0% EMI</b><span>29 banks · up to 36 months</span></p></div>
-        <div><svg viewBox="0 0 24 24"><path d="M3 11h3v7H3zM18 11h3v7h-3z" /><path d="M4 11a8 8 0 0 1 16 0" /></svg><p><b>Expert Support</b><span>Own RMA &amp; service center</span></p></div>
-      </div>
     </section>
   );
 }

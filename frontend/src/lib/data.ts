@@ -54,13 +54,11 @@ export const PROMOS: [string, string, string, string, string, IconKey, number][]
   ["MECHANICAL", "KEYBOARDS", "From ৳1,800", "#1c0a02", "#c2410c", "kb", 5 * 86400],
   ["GRAPHICS", "CARD FEST", "RTX 5060 from ৳45,000", "#1a0305", "#b91c1c", "gpu", 0],
   ["MONITOR", "WEEK", "180Hz gaming monitors", "#020617", "#1d4ed8", "mon", 3 * 86400 + 9 * 3600],
+  ["DDR5", "RAM FEST", "Corsair · G.Skill · TeamGroup", "#1a0b2e", "#7c3aed", "ram", 4 * 86400 + 2 * 3600],
+  ["LAPTOP", "CARNIVAL", "Free bag with every laptop", "#0c0a09", "#0e7490", "lap", 6 * 86400],
+  ["UPS", "POWER DAYS", "Online UPS from ৳8,500", "#1c1917", "#a16207", "ups", 0],
 ];
 
-export const CATS: [IconKey, string, number][] = [
-  ["lap", "Laptop", 210], ["desk", "Desktop PC", 96], ["cpu", "Processor", 86], ["gpu", "Graphics Card", 97],
-  ["mb", "Motherboard", 124], ["ram", "RAM", 142], ["ssd", "SSD", 118], ["mon", "Monitor", 165],
-  ["psu", "Power Supply", 64], ["case", "Casing", 151], ["ups", "UPS", 48], ["kb", "Keyboard & Mouse", 286],
-];
 
 export const COMBOS: [string, [IconKey, string][], string[], number, number][] = [
   ["AMD Ryzen 5 Gaming Combo", [["cpu", "#E3121B"], ["mb", "#111827"], ["ram", "#7C3AED"]], ["AMD Ryzen 5 9600X Processor", "ASUS TUF Gaming B650-Plus WiFi", "Team T-Force Delta 32GB DDR5"], 56800, 65300],

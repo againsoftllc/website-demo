@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
+import AuthModal from "@/components/auth/AuthModal";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import CartDrawer from "@/components/cart/CartDrawer";
+import { CartProvider } from "@/components/cart/CartProvider";
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
 import "./globals.css";
+import "./shop.css";
+import "./auth.css";
 
 export const metadata: Metadata = {
   title: "Ultra Technology — Computer, Laptop & PC Components Price in Bangladesh",
@@ -9,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="bn" data-theme="dark">
+    <html lang="bn" data-theme="dark" data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -19,7 +27,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <AuthProvider>
+        <CartProvider>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+          <CartDrawer />
+          <AuthModal />
+        </CartProvider>
+        </AuthProvider>
+      </body>
     </html>
   );
 }
