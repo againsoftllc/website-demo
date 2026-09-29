@@ -55,7 +55,7 @@ export default function BundlesView() {
         <span className="cb-cta-t">
           <span className="eyebrow">New · Build your own</span>
           <strong>Don&apos;t see the combo you want? Create your own bundle.</strong>
-          <small>Pick any 2–{CUSTOM_MAX} products, save up to {CUSTOM_PLANS[CUSTOM_PLANS.length - 1].pct}% and get a free gift: {CUSTOM_PLANS.map((p) => p.gift.short).join(", ")}.</small>
+          <small>Pick any 2–{CUSTOM_MAX} products, save up to {CUSTOM_PLANS[CUSTOM_PLANS.length - 1].pct}% and choose up to {Math.max(...CUSTOM_PLANS.map((p) => p.picks))} free gifts.</small>
         </span>
         <span className="btn btn-red">Start building <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
       </Link>

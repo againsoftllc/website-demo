@@ -60,7 +60,7 @@ function resolve(l: Line): CartLine | null {
     return s ? { key: l.key, qty: l.qty, name: s.name, price: s.price, stock: "In stock", href: "/pc-builder", label: "Service", service: true } : null;
   }
   const b = findBundle(id);
-  return b ? { key: l.key, qty: l.qty, name: b.name, price: b.price, stock: b.stock, href: b.custom ? customHref(b.items.map((p) => p.id)) : `/bundles/${b.slug}`, label: `Bundle · ${b.items.length} items`, bundle: b } : null;
+  return b ? { key: l.key, qty: l.qty, name: b.name, price: b.price, stock: b.stock, href: b.custom ? customHref(b.items.map((p) => p.id), (b.gifts ?? []).map((g) => g.id)) : `/bundles/${b.slug}`, label: `Bundle · ${b.items.length} items`, bundle: b } : null;
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {

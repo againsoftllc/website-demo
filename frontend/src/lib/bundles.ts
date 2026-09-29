@@ -18,8 +18,8 @@ export type Bundle = {
   stock: Stock;
   /** made by the customer on /bundles/create */
   custom?: boolean;
-  /** free gift that ships with the bundle */
-  gift?: Gift;
+  /** free gifts the customer chose (custom bundles) */
+  gifts?: Gift[];
 };
 
 /* [slug, name, tagline, type, discount %, product-name fragments] */
@@ -64,41 +64,68 @@ export const bundleBySlug = new Map(BUNDLES.map((b) => [b.slug, b]));
 export const BUNDLE_TYPES: BundleType[] = ["Gaming", "Office", "Peripherals", "Upgrade"];
 
 /* ===== customer-made bundles ===== */
-export type Gift = { name: string; short: string; value: number; icon: IconKey };
+export type Gift = { id: string; name: string; value: number; icon: IconKey; premium?: boolean };
 
-/** one plan per bundle size: its discount and the free gift that comes with it */
+/** free gifts customers choose from; premium ones only come with the biggest bundle */
+export const GIFTS: Gift[] = [
+  { id: "jersey", name: "Gaming Jersey", value: 1200, icon: "shirt" },
+  { id: "mousepad", name: "XL Gaming Mouse Pad", value: 900, icon: "pad" },
+  { id: "usbhub", name: "4-Port USB 3.0 Hub", value: 800, icon: "tool" },
+  { id: "backpack", name: "Gaming Backpack", value: 2500, icon: "bag" },
+  { id: "headset", name: "Wired Gaming Headset", value: 2200, icon: "head" },
+  { id: "mouse", name: "RGB Gaming Mouse", value: 1800, icon: "mouse", premium: true },
+  { id: "controller", name: "Wireless Gamepad", value: 3000, icon: "game", premium: true },
+  { id: "keyboard", name: "Mechanical Keyboard", value: 3500, icon: "kb", premium: true },
+];
+export const giftById = new Map(GIFTS.map((g) => [g.id, g]));
+
+/** one plan per bundle size: discount, how many gifts to choose and whether premium gifts are allowed */
 export const CUSTOM_PLANS = [
-  { size: 2, pct: 3, gift: { name: "Ultra Technology Gaming Jersey", short: "Gaming Jersey", value: 1200, icon: "shirt" } },
-  { size: 3, pct: 5, gift: { name: "Ultra Technology Gaming Backpack", short: "Gaming Backpack", value: 2500, icon: "bag" } },
-  { size: 4, pct: 8, gift: { name: "Ultra Technology RGB Gaming Mouse", short: "RGB Gaming Mouse", value: 1800, icon: "mouse" } },
-] as const satisfies readonly { size: number; pct: number; gift: Gift }[];
+  { size: 2, pct: 3, picks: 1, premium: false },
+  { size: 3, pct: 5, picks: 2, premium: false },
+  { size: 4, pct: 8, picks: 2, premium: true },
+] as const;
 export type CustomPlan = (typeof CUSTOM_PLANS)[number];
 export const CUSTOM_MIN = CUSTOM_PLANS[0].size;
 export const CUSTOM_MAX = CUSTOM_PLANS[CUSTOM_PLANS.length - 1].size;
 export const planFor = (size: number) => CUSTOM_PLANS.find((p) => p.size === size);
-const CUSTOM_PREFIX = "c-";
+export const giftsFor = (plan: CustomPlan) => GIFTS.filter((g) => plan.premium || !g.premium);
 
-export const customCode = (ids: number[]) => CUSTOM_PREFIX + ids.join(".");
-export const customHref = (ids: number[]) => `/bundles/create?items=${ids.join(",")}`;
+/** keep the chosen gifts that the plan allows, then top up with the first available ones */
+export function fitGifts(chosen: string[], plan: CustomPlan): string[] {
+  const pool = giftsFor(plan).map((g) => g.id);
+  const kept = [...new Set(chosen)].filter((id) => pool.includes(id)).slice(0, plan.picks);
+  return [...kept, ...pool.filter((id) => !kept.includes(id))].slice(0, plan.picks);
+}
+
+const CUSTOM_PREFIX = "c-";
+/* cart key: c-<id.id.id>~<gift.gift> */
+export const customCode = (ids: number[], gifts: string[]) => `${CUSTOM_PREFIX}${ids.join(".")}~${gifts.join(".")}`;
+export const customHref = (ids: number[], gifts: string[]) => `/bundles/create?size=${ids.length}&items=${ids.join(",")}&gifts=${gifts.join(",")}`;
 
 /** "12,45,88" → valid, unique, available product ids (max 4) */
 export function parseCustomIds(raw: string | null | undefined): number[] {
   const ids = (raw ?? "").split(/[.,]/).map(Number).filter((id) => productById.has(id));
   return [...new Set(ids)].filter((id) => productById.get(id)!.stock !== "Out of stock").slice(0, CUSTOM_MAX);
 }
+export const parseGiftIds = (raw: string | null | undefined) => (raw ?? "").split(/[.,]/).filter((id) => giftById.has(id));
 
-export function customBundle(ids: number[]): Bundle | null {
-  if (ids.length < CUSTOM_MIN || ids.length > CUSTOM_MAX) return null;
+export function customBundle(ids: number[], giftIds: string[]): Bundle | null {
+  const plan = planFor(ids.length);
+  if (!plan) return null;
+  const gifts = fitGifts(giftIds, plan);
   const items = ids.map((id) => productById.get(id)!);
-  const { pct, gift } = planFor(items.length)!;
   const total = items.reduce((s, p) => s + p.price, 0);
-  const price = Math.round((total * (1 - pct / 100)) / 100) * 100;
-  return { slug: customCode(ids), name: `My Custom Bundle · ${items.length} items`, tagline: "Built by you", type: "Upgrade", items, total, price, save: total - price, pct, stock: stockOf(items), custom: true, gift };
+  const price = Math.round((total * (1 - plan.pct / 100)) / 100) * 100;
+  return {
+    slug: customCode(ids, gifts), name: `My Custom Bundle · ${items.length} items`, tagline: "Built by you", type: "Upgrade",
+    items, total, price, save: total - price, pct: plan.pct, stock: stockOf(items), custom: true, gifts: gifts.map((id) => giftById.get(id)!),
+  };
 }
 
-/** curated bundle by slug, or a custom one from its "c-<ids>" code */
+/** curated bundle by slug, or a custom one from its "c-<ids>~<gifts>" code */
 export function findBundle(slug: string): Bundle | undefined {
   if (!slug.startsWith(CUSTOM_PREFIX)) return bundleBySlug.get(slug);
-  const ids = parseCustomIds(slug.slice(CUSTOM_PREFIX.length));
-  return customBundle(ids) ?? undefined;
+  const [items, gifts] = slug.slice(CUSTOM_PREFIX.length).split("~");
+  return customBundle(parseCustomIds(items), parseGiftIds(gifts)) ?? undefined;
 }
