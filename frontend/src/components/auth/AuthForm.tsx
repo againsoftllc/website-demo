@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useAuth, type Mode } from "./AuthProvider";
 
@@ -125,7 +126,7 @@ export default function AuthForm({ mode, onSwitch, onDone }: { mode: Mode; onSwi
           <label className={`agree ${errs.terms ? "err" : ""}`}>
             <input type="checkbox" checked={f.terms} onChange={(e) => set("terms")(e.target.checked)} />
             <span className="box" />
-            <span>I agree to the <a>Terms &amp; Conditions</a> and <a>Privacy Policy</a></span>
+            <span>I agree to the <Link href="/terms" target="_blank">Terms &amp; Conditions</Link> and <Link href="/privacy" target="_blank">Privacy Policy</Link></span>
           </label>
         </>
       ) : (

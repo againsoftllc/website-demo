@@ -48,7 +48,7 @@ export default function AddBundle({ slug, icon, disabled }: { slug: string; icon
           {added ? <><Tick />Added to cart</> : <><CartSvg />Add bundle to cart</>}
         </button>
       </div>
-      <button className="btn btn-line" disabled={disabled} onClick={() => { addBundle(slug, qty); router.push("/cart"); }}>Buy now</button>
+      <button className="btn btn-line" disabled={disabled} onClick={() => { addBundle(slug, qty); router.push("/checkout"); }}>Buy now</button>
       {inCart && <p className="in-cart">In your cart: {inCart.qty} × this bundle · <span><Qty id={inCart.key} qty={inCart.qty} /></span></p>}
     </div>
   );

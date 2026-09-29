@@ -70,15 +70,15 @@ export default function Footer() {
                 <a style={{ background: "#222" }} aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V2c1 3 3 4 6 4" /></svg></a>
               </div>
             </div>
-            <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><a className="l">Shipping &amp; Delivery</a><a className="l">Payment Terms</a><a className="l">EMI Details</a><a className="l">Warranty Terms</a><a className="l">Refund &amp; Returns</a></nav>
-            <nav aria-label="Company"><h5>COMPANY</h5><a className="l">About Ultratech</a><a className="l">Contact Us</a><Link href="/brands" className="l">All Brands</Link><a className="l">Blog</a><a className="l">Terms &amp; Conditions</a><a className="l">Privacy Policy</a></nav>
+            <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><a className="l">Shipping &amp; Delivery</a><Link href="/terms#payment" className="l">Payment Terms</Link><a className="l">EMI Details</a><Link href="/terms#warranty" className="l">Warranty Terms</Link><a className="l">Refund &amp; Returns</a></nav>
+            <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about" className="l">About Ultratech</Link><a className="l">Contact Us</a><Link href="/brands" className="l">All Brands</Link><Link href="/blog" className="l">Blog</Link><Link href="/terms" className="l">Terms &amp; Conditions</Link><Link href="/privacy" className="l">Privacy Policy</Link></nav>
           </div>
 
           <div className="f-pay">
             <div className="ssl"><span className="lbl"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Secured payment by</span><span className="sslbox">SSL<span>COMMERZ</span></span></div>
             <div className="pays"><i style={{ color: "#E2136E" }}>bKash</i><i style={{ color: "#EC1C24" }}>Nagad</i><i style={{ color: "#8C3494" }}>Rocket</i><i style={{ color: "#1A1F71" }}>VISA</i><i style={{ color: "#EB001B" }}>Mastercard</i><i style={{ color: "#2E77BC" }}>AMEX</i><i>DBBL Nexus</i><i style={{ background: "var(--amber)" }}>EMI · 29 Banks</i></div>
           </div>
-          <div className="f-bot"><span>© 2026 Ultra Technology. All rights reserved. All prices include VAT.</span><span><a>Sitemap</a> · <a>Privacy</a> · <a>Terms</a></span><ToTop /></div>
+          <div className="f-bot"><span>© 2026 Ultra Technology. All rights reserved. All prices include VAT.</span><span><a>Sitemap</a> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span><ToTop /></div>
           <div className="f-mark" aria-hidden>ULTRA<span>TECH</span></div>
         </div>
       </footer>

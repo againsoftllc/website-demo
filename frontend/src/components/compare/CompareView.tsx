@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { sections } from "@/lib/compare";
 import { tk } from "@/lib/data";
-import { stockClass, type Product } from "@/lib/products";
+import { productHref, stockClass, type Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
 import ProductArt from "../shop/ProductArt";
 import { CompareIcon } from "./CompareButton";
@@ -101,7 +101,7 @@ export default function CompareView() {
                       {p ? (
                         <div className="cmp-prod">
                           <button className="cmp-x" onClick={() => remove(p.id)} aria-label={`Remove ${p.name}`}>✕</button>
-                          <Link href={`/category/${p.cat}`} className="cmp-img"><ProductArt p={p} /></Link>
+                          <Link href={productHref(p)} className="cmp-img"><ProductArt p={p} /></Link>
                           <b>{p.name}</b>
                           <span className="cmp-price">{tk(p.price)}{p.old && <s>{tk(p.old)}</s>}</span>
                         </div>

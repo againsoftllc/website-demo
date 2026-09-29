@@ -16,6 +16,10 @@ export type Product = {
   old?: number;
   condition: Condition;
   stock: Stock;
+  /** products that differ only by variant (capacity / configuration) share a group */
+  group: string;
+  /** variant label within the group, e.g. "1TB" or "16GB RAM 512GB SSD" ("" when there's one) */
+  variant: string;
 };
 
 export const CATEGORIES: Category[] = [
@@ -355,6 +359,8 @@ function build(): Product[] {
           old: r < 0.45 ? round(price * (1.06 + rnd(id + 7) * 0.14)) : undefined,
           condition: r > 0.93 ? "Refurbished" : r > 0.86 ? "Open Box" : "New",
           stock: rnd(id + 3) > 0.9 ? "Out of stock" : rnd(id + 3) > 0.78 ? "Pre-order" : "In stock",
+          group: `${c.slug}|${brand} ${model}`,
+          variant: vName,
         });
         id++;
       }
@@ -365,5 +371,7 @@ function build(): Product[] {
 
 export const PRODUCTS = build();
 export const productById = new Map(PRODUCTS.map((p) => [p.id, p]));
+export const productBySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));
+export const productHref = (p: Product) => `/product/${p.slug}`;
 export const countIn = (slug: string) => PRODUCTS.filter((p) => p.cat === slug).length;
 export const stockClass = (s: Stock) => (s === "In stock" ? "ok" : s === "Pre-order" ? "pre" : "no");

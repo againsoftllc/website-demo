@@ -8,7 +8,7 @@ import CompareButton from "@/components/compare/CompareButton";
 import ProductArt from "@/components/shop/ProductArt";
 import { BUNDLES, bundleBySlug } from "@/lib/bundles";
 import { tk } from "@/lib/data";
-import { catBySlug, stockClass } from "@/lib/products";
+import { catBySlug, productHref, stockClass } from "@/lib/products";
 
 export function generateStaticParams() {
   return BUNDLES.map((b) => ({ slug: b.slug }));
@@ -38,7 +38,7 @@ export default async function BundlePage({ params }: PageProps<"/bundles/[slug]"
             {b.items.map((p, i) => (
               <Fragment key={p.id}>
                 {i > 0 && <span className="plus">+</span>}
-                <Link href={`/category/${p.cat}`} className="bd-img" title={p.name}><ProductArt p={p} /><span>{catBySlug(p.cat)!.name}</span></Link>
+                <Link href={productHref(p)} className="bd-img" title={p.name}><ProductArt p={p} /><span>{catBySlug(p.cat)!.name}</span></Link>
               </Fragment>
             ))}
           </div>
@@ -75,7 +75,7 @@ export default async function BundlePage({ params }: PageProps<"/bundles/[slug]"
             {b.items.map((p, i) => (
               <li key={p.id}>
                 <span className="bd-n">{i + 1}</span>
-                <Link href={`/category/${p.cat}`} className="thumb"><ProductArt p={p} /></Link>
+                <Link href={productHref(p)} className="thumb"><ProductArt p={p} /></Link>
                 <div>
                   <span className="cat-tag">{catBySlug(p.cat)!.name} · {p.brand}</span>
                   <b>{p.name}</b>

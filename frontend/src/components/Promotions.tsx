@@ -1,8 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FONT, PROMOS, ic, pad2 } from "@/lib/data";
+import { FONT, PROMOS, ic, pad2, tk } from "@/lib/data";
+import { PRODUCTS } from "@/lib/products";
 import RailNav from "./RailNav";
+
+/* fill {off:cat} / {from:cat:search} so promo text always matches the catalogue */
+const fill = (s: string) =>
+  s.replace(/\{off:([\w-]+)\}/g, (_, c) => String(Math.max(0, ...PRODUCTS.filter((p) => p.cat === c && p.old).map((p) => Math.round((1 - p.price / p.old!) * 100)))))
+   .replace(/\{from:([\w-]+):([^}]+)\}/g, (_, c, q) => tk(Math.min(...PRODUCTS.filter((p) => p.cat === c && p.name.toLowerCase().includes(q.toLowerCase())).map((p) => p.price))));
 
 export default function Promotions() {
   const [left, setLeft] = useState(() => PROMOS.map((p) => p[6] - 1));
@@ -19,13 +26,13 @@ export default function Promotions() {
         {PROMOS.map((p, i) => {
           const t = left[i];
           return (
-            <a key={i} className="promo" aria-label={`${p[0]} ${p[1]}`}>
+            <Link key={i} href={p[7]} className="promo" aria-label={`${p[0]} ${p[1]} — ${fill(p[2])}`}>
               <svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice">
                 <defs><linearGradient id={`p${i}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={p[3]} /><stop offset="1" stopColor={p[4]} /></linearGradient></defs>
                 <rect width="320" height="400" fill={`url(#p${i})`} />
                 <text x="24" y="56" fontFamily={FONT} fontWeight="800" fontSize="26" fill="#fff">{p[0]}</text>
                 <text x="24" y="88" fontFamily={FONT} fontWeight="800" fontSize="26" fill="#fff">{p[1]}</text>
-                <text x="24" y="116" fontFamily={FONT} fontSize="13" fill="#e4e4e7">{p[2]}</text>
+                <text x="24" y="116" fontFamily={FONT} fontSize="13" fill="#e4e4e7">{fill(p[2])}</text>
                 <g transform="translate(70 170) scale(7.5)" stroke="#fff" strokeOpacity=".9" fill="none" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ic[p[5]] }} />
               </svg>
               <div className="time">
@@ -42,7 +49,7 @@ export default function Promotions() {
                   <><small>ONGOING</small><b>No end date</b><span className="ongoing">While stock lasts</span></>
                 )}
               </div>
-            </a>
+            </Link>
           );
         })}
       </div>

@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { tk } from "@/lib/data";
-import { stockClass, type Product } from "@/lib/products";
+import { productHref, stockClass, type Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
 import CompareButton from "../compare/CompareButton";
 import ProductArt from "./ProductArt";
@@ -27,8 +28,8 @@ export default function ProductCard({ p }: { p: Product }) {
       <CompareButton id={p.id} />
       {p.old && <span className="off">-{Math.round((1 - p.price / p.old) * 100)}%</span>}
       {p.condition !== "New" && <span className="cond">{p.condition}</span>}
-      <div className="pimg"><ProductArt p={p} /></div>
-      <h3 title={p.name}>{p.name}</h3>
+      <Link href={productHref(p)} className="pimg" tabIndex={-1} aria-hidden><ProductArt p={p} /></Link>
+      <h3 title={p.name}><Link href={productHref(p)}>{p.name}</Link></h3>
       <p className="pspec">{p.spec}</p>
       <div className="pfoot">
         <div>

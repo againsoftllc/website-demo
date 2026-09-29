@@ -236,3 +236,9 @@ footer{margin-top:var(--s9);background:#08080A;color:#E4E4E7;border-top:3px soli
  .bnav a.on,.bnav a.hl{color:var(--red)}
  .fab{bottom:84px}body{padding-bottom:64px}
 }
+
+/* ===== LOGO IMAGE ===== */
+.logo img{display:block;width:auto;height:52px}
+/* the wordmark's dark "technology" text needs a light backing on dark theme */
+[data-theme=dark] .logo{background:#fff;border-radius:12px;padding:4px 10px}
+@media(max-width:680px){.logo img{height:40px}}

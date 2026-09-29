@@ -126,7 +126,7 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
     ...(max ? [[`Max ${tk(+max)}`, () => reset(setMax)("")] as [string, () => void]] : []),
   ];
 
-  const title = brand ? `${brand.name}${cat ? " " + cat.name : ""}` : q ? `Results for “${q}”` : cat ? cat.name : "All Products";
+  const title = brand ? `${brand.name}${cat ? " " + cat.name : ""}` : q ? (cat ? `${cat.name}: “${q}”` : `Results for “${q}”`) : cat ? cat.name : "All Products";
   const accent = brand ? (brand.bg === "#0b0b0b" || brand.bg === "#111" ? brand.fg : brand.bg) : cat?.color ?? "#E3121B";
   const brandCount = (c: string) => PRODUCTS.filter((p) => p.brand === brand?.name && p.cat === c).length;
   const from = filtered.length ? (cur - 1) * per + 1 : 0;

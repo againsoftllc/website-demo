@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { BUILDS, tk, type IconKey } from "@/lib/data";
 import { BRAND_LIST, TOP_BRANDS } from "@/lib/brands";
+import { POSTS } from "@/lib/blog";
 import { BUNDLES } from "@/lib/bundles";
 import { CATEGORIES, countIn } from "@/lib/products";
 import BrandLogo from "./brands/BrandLogo";
+import { PostCard } from "./blog/BlogList";
 import BundleCard from "./bundles/BundleCard";
 import { Arrow, Cart, Icon } from "./Icon";
 import RailNav from "./RailNav";
@@ -75,6 +77,15 @@ export function Brands() {
           </Link>
         ))}
       </div>
+    </section>
+  );
+}
+
+export function LatestPosts() {
+  return (
+    <section className="wrap sec">
+      <div className="head"><div><span className="eyebrow">From our blog</span><h2>Guides &amp; Buying Advice</h2></div><Link href="/blog" className="more-link">All articles <Arrow /></Link></div>
+      <div className="post-grid">{POSTS.slice(0, 3).map((p) => <PostCard key={p.slug} post={p} />)}</div>
     </section>
   );
 }

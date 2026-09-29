@@ -15,6 +15,10 @@ import "./footer.css";
 import "./brands.css";
 import "./builder.css";
 import "./compare.css";
+import "./checkout.css";
+import "./product.css";
+import "./info.css";
+import "./blog.css";
 
 export const metadata: Metadata = {
   title: "Ultra Technology — Computer, Laptop & PC Components Price in Bangladesh",

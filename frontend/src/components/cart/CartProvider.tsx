@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ASSEMBLY_FEE } from "@/lib/builder";
 import { bundleBySlug, type Bundle } from "@/lib/bundles";
-import { catBySlug, productById, type Product, type Stock } from "@/lib/products";
+import { catBySlug, productById, productHref, type Product, type Stock } from "@/lib/products";
 
 /** Stored line. key is "p:<productId>", "b:<bundleSlug>" or "s:<service>". */
 type Line = { key: string; qty: number };
@@ -48,7 +48,7 @@ function resolve(l: Line): CartLine | null {
   const [kind, id] = [l.key.slice(0, 1), l.key.slice(2)];
   if (kind === "p") {
     const p = productById.get(+id);
-    return p ? { key: l.key, qty: l.qty, name: p.name, price: p.price, stock: p.stock, href: `/category/${p.cat}`, label: catBySlug(p.cat)!.name, product: p } : null;
+    return p ? { key: l.key, qty: l.qty, name: p.name, price: p.price, stock: p.stock, href: productHref(p), label: catBySlug(p.cat)!.name, product: p } : null;
   }
   if (kind === "s") {
     const s = SERVICES[id];

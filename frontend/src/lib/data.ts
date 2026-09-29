@@ -58,15 +58,17 @@ export const BANNERS = [
 ];
 
 /* promotions: [line1, line2, sub, from, to, icon, seconds left (0 = ongoing)] */
-export const PROMOS: [string, string, string, string, string, IconKey, number][] = [
-  ["SSD", "DEALS", "Up to 25% off NVMe", "#1e1b4b", "#6d28d9", "ssd", 2 * 86400 + 5 * 3600],
-  ["GAMING", "HEADSETS", "HyperX · Logitech · Fantech", "#042f2e", "#0f766e", "head", 14 * 3600],
-  ["MECHANICAL", "KEYBOARDS", "From ৳1,800", "#1c0a02", "#c2410c", "kb", 5 * 86400],
-  ["GRAPHICS", "CARD FEST", "RTX 5060 from ৳45,000", "#1a0305", "#b91c1c", "gpu", 0],
-  ["MONITOR", "WEEK", "180Hz gaming monitors", "#020617", "#1d4ed8", "mon", 3 * 86400 + 9 * 3600],
-  ["DDR5", "RAM FEST", "Corsair · G.Skill · TeamGroup", "#1a0b2e", "#7c3aed", "ram", 4 * 86400 + 2 * 3600],
-  ["LAPTOP", "CARNIVAL", "Free bag with every laptop", "#0c0a09", "#0e7490", "lap", 6 * 86400],
-  ["UPS", "POWER DAYS", "Online UPS from ৳8,500", "#1c1917", "#a16207", "ups", 0],
+/* promotions: [line1, line2, sub, from, to, icon, seconds left (0 = ongoing), link]
+   sub may use {off:<category>} (biggest % off there) or {from:<category>:<search>} (lowest matching price) */
+export const PROMOS: [string, string, string, string, string, IconKey, number, string][] = [
+  ["SSD", "DEALS", "Up to {off:ssd}% off NVMe", "#1e1b4b", "#6d28d9", "ssd", 2 * 86400 + 5 * 3600, "/category/ssd?sort=discount"],
+  ["GAMING", "HEADSETS", "HyperX · Logitech · Fantech", "#042f2e", "#0f766e", "head", 14 * 3600, "/category/headset?brand=HyperX,Logitech,Fantech"],
+  ["MECHANICAL", "KEYBOARDS", "From {from:keyboard-mouse:mechanical}", "#1c0a02", "#c2410c", "kb", 5 * 86400, "/category/keyboard-mouse?q=mechanical&sort=price-asc"],
+  ["GRAPHICS", "CARD FEST", "RTX 5060 from {from:graphics-card:5060}", "#1a0305", "#b91c1c", "gpu", 0, "/category/graphics-card?sort=discount"],
+  ["MONITOR", "WEEK", "180Hz gaming monitors", "#020617", "#1d4ed8", "mon", 3 * 86400 + 9 * 3600, "/category/monitor?q=180hz"],
+  ["DDR5", "RAM FEST", "Corsair · G.Skill · TeamGroup", "#1a0b2e", "#7c3aed", "ram", 4 * 86400 + 2 * 3600, "/category/ram?q=ddr5"],
+  ["LAPTOP", "CARNIVAL", "Up to {off:laptop}% off laptops", "#0c0a09", "#0e7490", "lap", 6 * 86400, "/category/laptop?sort=discount"],
+  ["UPS", "POWER DAYS", "Online UPS from {from:ups:online}", "#1c1917", "#a16207", "ups", 0, "/category/ups?q=online"],
 ];
 
 

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { SLOTS, clash, pickedIn, slotByKey, slotProducts, type SlotKey, type Tab } from "@/lib/builder";
 import { ic, tk } from "@/lib/data";
-import { stockClass, type Product } from "@/lib/products";
+import { productHref, stockClass, type Product } from "@/lib/products";
 import CompareButton from "../compare/CompareButton";
 import ProductArt from "../shop/ProductArt";
 import type { BuilderApi } from "./PcBuilder";
@@ -116,7 +116,7 @@ export default function Picker({ api, tab, slot, setSlot }: { api: BuilderApi; t
               <li key={p.id} className={`pk-row ${on ? "on" : ""} ${why ? "bad" : ""}`}>
                 <span className="pk-img"><ProductArt p={p} /></span>
                 <div className="pk-info">
-                  <h3>{p.name}</h3>
+                  <h3><a href={productHref(p)} target="_blank" rel="noreferrer">{p.name}</a></h3>
                   <div className="pk-tags"><span>{p.brand}</span>{p.spec.split(" · ").map((t) => <span key={t}>{t}</span>)}</div>
                   {why && <p className="pk-why"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>{why}</p>}
                   <p className="pk-ship"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.stock === "In stock" ? <em>Ships in 1–2 business days</em> : p.stock === "Pre-order" ? <em>ETA 7–10 days</em> : null}<CompareButton id={p.id} variant="text" /></p>
