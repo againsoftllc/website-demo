@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { tk } from "@/lib/data";
-import { BUNDLES, BUNDLE_TYPES, type BundleType } from "@/lib/bundles";
+import { BUNDLES, BUNDLE_TYPES, CUSTOM_MAX, CUSTOM_PLANS, type BundleType } from "@/lib/bundles";
 import BundleCard from "./BundleCard";
 
 const SORTS = [["save", "Biggest saving"], ["pct", "Highest % off"], ["price-asc", "Price: Low to High"], ["price-desc", "Price: High to Low"]] as const;
@@ -32,7 +32,7 @@ export default function BundlesView() {
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Bundles</b></nav>
       <div className="shop-head">
         <div><span className="eyebrow">Bundle &amp; save</span><h1>Combo Deals &amp; Bundles</h1></div>
-        <span className="total">{BUNDLES.length} <em>bundles</em></span>
+        <Link href="/bundles/create" className="btn btn-red cb-head-btn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Create your own</Link>
       </div>
 
       <div className="b-hero">
@@ -47,6 +47,18 @@ export default function BundlesView() {
           <li><b>0% EMI</b><span>29 banks</span></li>
         </ul>
       </div>
+
+      <Link href="/bundles/create" className="cb-cta">
+        <span className="cb-cta-art" aria-hidden>
+          <i /><b>+</b><i /><b>+</b><i className="q">?</i>
+        </span>
+        <span className="cb-cta-t">
+          <span className="eyebrow">New · Build your own</span>
+          <strong>Don&apos;t see the combo you want? Create your own bundle.</strong>
+          <small>Pick any 2–{CUSTOM_MAX} products, save up to {CUSTOM_PLANS[CUSTOM_PLANS.length - 1].pct}% and choose up to {Math.max(...CUSTOM_PLANS.map((p) => p.picks))} free gifts.</small>
+        </span>
+        <span className="btn btn-red">Start building <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+      </Link>
 
       <div className="toolbar b-tools">
         <div className="seg" role="tablist" aria-label="Bundle type">

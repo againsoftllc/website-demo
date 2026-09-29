@@ -240,7 +240,8 @@ footer{margin-top:var(--s8);background:#08080A;color:#E4E4E7;border-top:3px soli
 /* ===== LOGO IMAGE ===== */
 .logo img{display:block;width:auto;height:52px}
 /* the wordmark's dark "technology" text needs a light backing on dark theme */
-[data-theme=dark] .logo{background:#fff;border-radius:12px;padding:4px 10px}
+/* each theme gets its own logo: dark text on light, white text on dark */
+[data-theme=dark] .logo .logo-light,[data-theme=light] .logo .logo-dark{display:none}
 @media(max-width:680px){.logo img{height:40px}}
 
 /* ===== RESPONSIVE FIXES (homepage) ===== */
@@ -305,3 +306,6 @@ nav.cat:hover{transform:none;border-color:var(--line)}
  nav.cat{display:none}
 }
 @media(max-width:900px){.act.deal{display:none}}
+
+/* visually hidden, still read by screen readers */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
