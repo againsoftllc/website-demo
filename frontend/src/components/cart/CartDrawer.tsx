@@ -38,6 +38,7 @@ export default function CartDrawer() {
                   <Link href={p.href} className="thumb" onClick={close}><LineArt line={p} /></Link>
                   <div className="dr-info">
                     <span className="nm">{p.bundle && <em className="btag">Bundle</em>}{p.name}</span>
+                    {p.bundle?.gift && <span className="b-gift">+ Free {p.bundle.gift.short}</span>}
                     <span className="each">{tk(p.price)} each</span>
                     <div className="dr-row"><Qty id={p.key} qty={p.qty} /><b>{tk(p.price * p.qty)}</b></div>
                   </div>

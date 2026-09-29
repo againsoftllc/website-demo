@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ASSEMBLY_FEE } from "@/lib/builder";
-import { bundleBySlug, type Bundle } from "@/lib/bundles";
+import { customHref, findBundle, type Bundle } from "@/lib/bundles";
 import { catBySlug, productById, productHref, type Product, type Stock } from "@/lib/products";
 
 /** Stored line. key is "p:<productId>", "b:<bundleSlug>" or "s:<service>". */
@@ -59,8 +59,8 @@ function resolve(l: Line): CartLine | null {
     const s = SERVICES[id];
     return s ? { key: l.key, qty: l.qty, name: s.name, price: s.price, stock: "In stock", href: "/pc-builder", label: "Service", service: true } : null;
   }
-  const b = bundleBySlug.get(id);
-  return b ? { key: l.key, qty: l.qty, name: b.name, price: b.price, stock: b.stock, href: `/bundles/${b.slug}`, label: `Bundle · ${b.items.length} items`, bundle: b } : null;
+  const b = findBundle(id);
+  return b ? { key: l.key, qty: l.qty, name: b.name, price: b.price, stock: b.stock, href: b.custom ? customHref(b.items.map((p) => p.id)) : `/bundles/${b.slug}`, label: `Bundle · ${b.items.length} items`, bundle: b } : null;
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {

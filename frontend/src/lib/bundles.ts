@@ -1,4 +1,5 @@
-import { PRODUCTS, type Product, type Stock } from "./products";
+import type { IconKey } from "./data";
+import { PRODUCTS, productById, type Product, type Stock } from "./products";
 
 export type BundleType = "Gaming" | "Office" | "Peripherals" | "Upgrade";
 
@@ -15,6 +16,10 @@ export type Bundle = {
   save: number;
   pct: number;
   stock: Stock;
+  /** made by the customer on /bundles/create */
+  custom?: boolean;
+  /** free gift that ships with the bundle */
+  gift?: Gift;
 };
 
 /* [slug, name, tagline, type, discount %, product-name fragments] */
@@ -57,3 +62,43 @@ export const BUNDLES: Bundle[] = SEED.map(([slug, name, tagline, type, pct, frag
 
 export const bundleBySlug = new Map(BUNDLES.map((b) => [b.slug, b]));
 export const BUNDLE_TYPES: BundleType[] = ["Gaming", "Office", "Peripherals", "Upgrade"];
+
+/* ===== customer-made bundles ===== */
+export type Gift = { name: string; short: string; value: number; icon: IconKey };
+
+/** one plan per bundle size: its discount and the free gift that comes with it */
+export const CUSTOM_PLANS = [
+  { size: 2, pct: 3, gift: { name: "Ultra Technology Gaming Jersey", short: "Gaming Jersey", value: 1200, icon: "shirt" } },
+  { size: 3, pct: 5, gift: { name: "Ultra Technology Gaming Backpack", short: "Gaming Backpack", value: 2500, icon: "bag" } },
+  { size: 4, pct: 8, gift: { name: "Ultra Technology RGB Gaming Mouse", short: "RGB Gaming Mouse", value: 1800, icon: "mouse" } },
+] as const satisfies readonly { size: number; pct: number; gift: Gift }[];
+export type CustomPlan = (typeof CUSTOM_PLANS)[number];
+export const CUSTOM_MIN = CUSTOM_PLANS[0].size;
+export const CUSTOM_MAX = CUSTOM_PLANS[CUSTOM_PLANS.length - 1].size;
+export const planFor = (size: number) => CUSTOM_PLANS.find((p) => p.size === size);
+const CUSTOM_PREFIX = "c-";
+
+export const customCode = (ids: number[]) => CUSTOM_PREFIX + ids.join(".");
+export const customHref = (ids: number[]) => `/bundles/create?items=${ids.join(",")}`;
+
+/** "12,45,88" → valid, unique, available product ids (max 4) */
+export function parseCustomIds(raw: string | null | undefined): number[] {
+  const ids = (raw ?? "").split(/[.,]/).map(Number).filter((id) => productById.has(id));
+  return [...new Set(ids)].filter((id) => productById.get(id)!.stock !== "Out of stock").slice(0, CUSTOM_MAX);
+}
+
+export function customBundle(ids: number[]): Bundle | null {
+  if (ids.length < CUSTOM_MIN || ids.length > CUSTOM_MAX) return null;
+  const items = ids.map((id) => productById.get(id)!);
+  const { pct, gift } = planFor(items.length)!;
+  const total = items.reduce((s, p) => s + p.price, 0);
+  const price = Math.round((total * (1 - pct / 100)) / 100) * 100;
+  return { slug: customCode(ids), name: `My Custom Bundle · ${items.length} items`, tagline: "Built by you", type: "Upgrade", items, total, price, save: total - price, pct, stock: stockOf(items), custom: true, gift };
+}
+
+/** curated bundle by slug, or a custom one from its "c-<ids>" code */
+export function findBundle(slug: string): Bundle | undefined {
+  if (!slug.startsWith(CUSTOM_PREFIX)) return bundleBySlug.get(slug);
+  const ids = parseCustomIds(slug.slice(CUSTOM_PREFIX.length));
+  return customBundle(ids) ?? undefined;
+}

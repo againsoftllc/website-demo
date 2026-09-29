@@ -259,7 +259,8 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
                     <Link href={l.href} className="thumb"><LineArt line={l} /></Link>
                     <span className="co-name"><Link href={l.href}>{l.name}</Link>
                       {l.product?.old && <em>Offer: save {tk((l.product.old - l.price) * l.qty)}</em>}
-                      {l.bundle && <em>Offer: bundle saves {tk(l.bundle.save * l.qty)}</em>}</span>
+                      {l.bundle && <em>Offer: bundle saves {tk(l.bundle.save * l.qty)}</em>}
+                      {l.bundle?.gift && <em>Free gift: {l.qty > 1 ? `${l.qty} × ` : ""}{l.bundle.gift.name}</em>}</span>
                     <span className="co-type">{l.label}</span>
                     <span className="co-qty"><Qty id={l.key} qty={l.qty} /><button className="rm" onClick={() => remove(l.key)} aria-label={`Remove ${l.name}`}><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button></span>
                     <span className="co-unit">{tk(l.price)}</span>

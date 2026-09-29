@@ -22,6 +22,8 @@ export const ic = {
   game: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.3 2l1.3-1.5a2 2 0 0 1 1.5-.7h3.8a2 2 0 0 1 1.5.7l1.3 1.5A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/>',
   mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>',
   mouse: '<rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/>',
+  shirt: '<path d="M8 3 3 6l2 5 3-1v11h8V10l3 1 2-5-5-3c0 2-1.8 3.2-4 3.2S8 5 8 3z"/>',
+  bag: '<path d="M5 9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v12H5z"/><path d="M9 6V4.5a3 3 0 0 1 6 0V6M5 13h14M10 13v2h4v-2"/>',
 } as const;
 
 export type IconKey = keyof typeof ic;

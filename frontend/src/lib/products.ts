@@ -1,5 +1,4 @@
 import type { IconKey } from "./data";
-import { PRODUCT_IMAGES } from "./productImages";
 
 export type Condition = "New" | "Open Box" | "Refurbished";
 export type Stock = "In stock" | "Pre-order" | "Out of stock";
@@ -21,7 +20,7 @@ export type Product = {
   group: string;
   /** variant label within the group, e.g. "1TB" or "16GB RAM 512GB SSD" ("" when there's one) */
   variant: string;
-  /** real product photo in /public/products (shared by every variant of the group) */
+  /** product photo (transparent PNG in /public/products, shared per category) */
   image?: string;
 };
 
@@ -49,6 +48,19 @@ export const CATEGORIES: Category[] = [
   { slug: "controller", name: "Controller", icon: "game", color: "#6366F1" },
   { slug: "microphone", name: "Microphone", icon: "mic", color: "#EC4899" },
 ];
+
+/* 10 transparent photos cover every category: related categories share one */
+const PHOTO: Record<string, string> = {
+  laptop: "laptop", desktop: "desktop", casing: "desktop", "power-supply": "desktop", ups: "desktop", "case-fan": "desktop",
+  processor: "cpu", "cpu-cooler": "cpu", "graphics-card": "gpu",
+  motherboard: "motherboard", "wifi-adapter": "motherboard", "pc-accessory": "motherboard",
+  ram: "ram", ssd: "ssd", hdd: "ssd", monitor: "monitor", software: "monitor",
+  "keyboard-mouse": "keyboard", "mouse-pad": "keyboard", controller: "keyboard",
+  headset: "headset", microphone: "headset",
+};
+
+/* photos that exist in /public/products (credits in public/products/CREDITS.md) */
+const READY = new Set<string>(["laptop", "desktop", "cpu", "gpu", "motherboard", "ram", "ssd", "monitor", "keyboard", "headset"]);
 
 export const catBySlug = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
 
@@ -338,7 +350,7 @@ const rnd = (n: number) => {
   return x - Math.floor(x);
 };
 
-export const slugify = (s: string) => s.toLowerCase().replace(/["']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slugify = (s: string) => s.toLowerCase().replace(/["']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const round = (n: number) => Math.round(n / 100) * 100;
 
 function build(): Product[] {
@@ -347,7 +359,6 @@ function build(): Product[] {
   for (const c of CATEGORIES) {
     const { models, variants = [["", "", 1] as Variant] } = SEED[c.slug];
     for (const [brand, model, base, spec] of models) {
-      const img = slugify(`${brand} ${model}`);
       for (const [vName, vSpec, mul] of variants) {
         const r = rnd(id);
         const name = `${brand} ${model}${vName ? " " + vName : ""}`;
@@ -365,7 +376,7 @@ function build(): Product[] {
           stock: rnd(id + 3) > 0.9 ? "Out of stock" : rnd(id + 3) > 0.78 ? "Pre-order" : "In stock",
           group: `${c.slug}|${brand} ${model}`,
           variant: vName,
-          image: PRODUCT_IMAGES.has(img) ? `/products/${img}.webp` : undefined,
+          image: READY.has(PHOTO[c.slug]) ? `/products/${PHOTO[c.slug]}.png` : undefined,
         });
         id++;
       }

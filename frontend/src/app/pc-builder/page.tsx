@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import ModeNav from "@/components/builder/ModeNav";
 import PcBuilder from "@/components/builder/PcBuilder";
 import { slotByKey, type SlotKey, type Tab } from "@/lib/builder";
 
@@ -16,7 +15,7 @@ export default async function PcBuilderPage({ searchParams }: PageProps<"/pc-bui
   const slot = typeof sp.slot === "string" && slotByKey.has(sp.slot as SlotKey) ? (sp.slot as SlotKey) : undefined;
   return (
     <>
-      <ModeNav active="builder" />
+      <h1 className="sr-only">PC Builder</h1>
       <PcBuilder initialTab={tab} initialSlot={slot && slotByKey.get(slot)!.tab === tab ? slot : undefined} />
     </>
   );

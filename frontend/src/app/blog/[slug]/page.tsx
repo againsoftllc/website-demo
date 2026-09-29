@@ -54,7 +54,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
             <ol>{toc.map((h) => <li key={h}><a href={`#${headingId(h)}`}>{h}</a></li>)}</ol>
             <div className="tc-help">
               <b>Need advice?</b>
-              <p>Talk to our team at <a href="tel:+8801771833944">01771-833944</a> or try the <Link href="/pc-builder/wizard">PC Build Wizard</Link>.</p>
+              <p>Talk to our team at <a href="tel:+8801771833944">01771-833944</a> or plan it yourself in our <Link href="/pc-builder">PC Builder</Link>.</p>
             </div>
           </aside>
           <div className="post-body">
