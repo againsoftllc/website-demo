@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import BlogList from "@/components/blog/BlogList";
 
 export const metadata: Metadata = {
-  title: "Blog — PC Building Guides & Buying Advice | Ultra Technology",
+  title: "Blog — PC Building Guides & Buying Advice",
   description: "PC building guides, buying advice and news from Ultra Technology, Bangladesh.",
 };
 

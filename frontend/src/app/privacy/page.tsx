@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Ultra Technology",
+  title: "Privacy Policy",
   description: "How Ultra Technology collects, uses, stores and shares your personal data, and the rights you have over it.",
 };
 

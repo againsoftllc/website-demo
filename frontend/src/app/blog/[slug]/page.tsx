@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = postBySlug.get((await params).slug);
   if (!post) return {};
-  return { title: `${post.title} | Ultra Technology Blog`, description: post.excerpt };
+  return { title: post.title, description: post.excerpt };
 }
 
 export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {

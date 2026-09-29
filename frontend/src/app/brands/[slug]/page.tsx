@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: PageProps<"/brands/[slug]">):
   const b = brandBySlug.get((await params).slug);
   if (!b) return {};
   return {
-    title: `${b.name} Price in Bangladesh — Ultra Technology`,
+    title: `${b.name} Price in Bangladesh`,
     description: `Buy genuine ${b.name} products with official warranty. ${b.count} products in stock, 0% EMI and fast delivery.`,
   };
 }

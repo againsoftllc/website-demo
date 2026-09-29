@@ -4,7 +4,7 @@ import PcBuilder from "@/components/builder/PcBuilder";
 import { slotByKey, type SlotKey, type Tab } from "@/lib/builder";
 
 export const metadata: Metadata = {
-  title: "PC Builder — Build Your Custom PC | Ultra Technology",
+  title: "PC Builder — Build Your Custom PC",
   description: "Pick compatible CPU, motherboard, RAM, graphics card, storage and more. Live compatibility checks, power estimate and free assembly option.",
 };
 

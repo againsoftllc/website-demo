@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   const p = productBySlug.get((await params).slug);
   if (!p) return {};
   return {
-    title: `${p.name} Price in Bangladesh — Ultra Technology`,
+    title: `${p.name} Price in Bangladesh`,
     description: `Buy ${p.name} at ${tk(p.price)} in Bangladesh. ${p.spec}. ${warranty(p)}, 0% EMI and fast delivery.`,
   };
 }

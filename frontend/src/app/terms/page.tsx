@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions — Ultra Technology",
+  title: "Terms & Conditions",
   description: "Terms and conditions for buying from Ultra Technology: pricing, payment, processing time, RMA claims, physical damage and warranty.",
 };
 

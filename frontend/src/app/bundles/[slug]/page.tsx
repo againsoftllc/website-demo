@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/bundles/[slug]">): Promise<Metadata> {
   const b = bundleBySlug.get((await params).slug);
   if (!b) return {};
-  return { title: `${b.name} — Save ${tk(b.save)} | Ultra Technology`, description: `${b.tagline} Includes ${b.items.map((p) => p.name).join(", ")}.` };
+  return { title: `${b.name} — Save ${tk(b.save)}`, description: `${b.tagline} Includes ${b.items.map((p) => p.name).join(", ")}.` };
 }
 
 export default async function BundlePage({ params }: PageProps<"/bundles/[slug]">) {

@@ -49,12 +49,12 @@ export const MENU: [string, MegaCol[]?][] = [
 ];
 
 /* hero banners (stand-ins for real 1320×440 banner images) */
-export const BANNERS = [
-  ["#1a0305", "#5c0a0e", "#E3121B", "RYZEN 7000", "BUILT FOR THE FUTURE", "DDR5 · PCIe 5.0 READY", "R7"],
-  ["#07051a", "#2e1065", "#A855F7", "GEFORCE RTX 50", "PLAY IN MOTION", "0% EMI · 29 BANKS", "RTX"],
-  ["#02121a", "#0c4a6e", "#38BDF8", "CUSTOM PC", "BUILD IT YOUR WAY", "FREE ASSEMBLY & TESTING", "PC"],
-  ["#1a1003", "#78350f", "#FFB020", "MEGA SALE", "UP TO 30% OFF", "LIMITED TIME · IN STOCK", "%"],
-  ["#031a0d", "#14532d", "#22C55E", "GAMING GEAR", "LEVEL UP YOUR SETUP", "KEYBOARDS · MICE · HEADSETS", "G"],
+/* hero banners: [image in /public, alt text, link] — all 2828×1052 */
+export const BANNERS: [string, string, string][] = [
+  ["/banner1.webp", "Pimax Dream Air — Headset on. Reality off. Micro-OLED VR headset", "/category/headset"],
+  ["/banner2.webp", "Scyrox wireless gaming mice — Light control. Distinct colour.", "/category/keyboard-mouse?q=mouse"],
+  ["/banner3.webp", "Get CONTROL Resonant with select GeForce RTX 50 Series graphics cards", "/category/graphics-card?q=geforce"],
+  ["/banner4.webp", "Get Onimusha: Way of the Sword with select AMD Ryzen and Radeon products", "/category/processor?brand=AMD"],
 ];
 
 /* promotions: [line1, line2, sub, from, to, icon, seconds left (0 = ongoing)] */

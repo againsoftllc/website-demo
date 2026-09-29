@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About Us — Ultra Technology",
+  title: "About Us",
   description: "Ultra Technology (Ultratech BD) — genuine computers, laptops and PC components at ECS Computer City, Multiplan Center, Dhaka. Member of Bangladesh Computer Samity (BCS).",
 };
 

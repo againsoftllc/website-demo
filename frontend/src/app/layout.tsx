@@ -21,7 +21,13 @@ import "./info.css";
 import "./blog.css";
 
 export const metadata: Metadata = {
-  title: "Ultra Technology — Computer, Laptop & PC Components Price in Bangladesh",
+  metadataBase: new URL("https://www.ultratech.com.bd"),
+  title: {
+    default: "Ultra Technology — Computer, Laptop & PC Components Price in Bangladesh",
+    template: "%s | Ultra Technology",
+  },
+  applicationName: "Ultra Technology",
+  openGraph: { siteName: "Ultra Technology", type: "website", locale: "en_BD" },
   description:
     "Buy genuine laptops, gaming PCs, processors, graphics cards, SSD, RAM and monitors at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.",
 };
