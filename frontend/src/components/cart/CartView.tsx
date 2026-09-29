@@ -1,40 +1,36 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { COUPONS, SHIPPING, discountFor, type ShipKey } from "@/lib/checkout";
 import { tk } from "@/lib/data";
+import CompareButton from "../compare/CompareButton";
 import LineArt from "./LineArt";
 import { stockClass } from "@/lib/products";
 import { useCart } from "./CartProvider";
 import Qty from "./Qty";
 
 const VAT = 0.15;
-const ZONES = [
-  ["dhaka", "Inside Dhaka", 60, "Within 24 hours"],
-  ["outside", "Outside Dhaka", 150, "2–3 working days"],
-  ["pickup", "Store pickup (Multiplan Center)", 0, "Ready in 2 hours"],
-] as const;
-// demo promo codes: code → % off
-const CODES: Record<string, number> = { ULTRA10: 10, WELCOME5: 5 };
 
 export default function CartView() {
   const { lines, count, subtotal, remove, clear, ready } = useCart();
-  const [zone, setZone] = useState<string>("");
-  const [delivery, setDelivery] = useState<(typeof ZONES)[number] | null>(null);
+  const router = useRouter();
+  const [zone, setZone] = useState<ShipKey | "">("");
+  const [delivery, setDelivery] = useState<ShipKey | null>(null);
   const [code, setCode] = useState("");
   const [promo, setPromo] = useState<{ code: string; pct: number } | null>(null);
   const [promoMsg, setPromoMsg] = useState("");
-  const [placed, setPlaced] = useState(false);
 
-  const discount = promo ? Math.round((subtotal * promo.pct) / 100) : 0;
-  const ship = delivery ? delivery[2] : 0;
+  const discount = discountFor(subtotal, promo?.code);
+  const ship = delivery ? SHIPPING[delivery].fee : 0;
   const total = subtotal - discount + ship;
   const exVat = Math.round(subtotal / (1 + VAT));
 
   const applyCode = () => {
     const c = code.trim().toUpperCase();
     if (!c) return;
-    if (CODES[c]) { setPromo({ code: c, pct: CODES[c] }); setPromoMsg(`${c} applied — ${CODES[c]}% off`); }
+    if (COUPONS[c]) { setPromo({ code: c, pct: COUPONS[c] }); setPromoMsg(`${c} applied — ${COUPONS[c]}% off`); }
     else { setPromo(null); setPromoMsg("That code isn't valid. Try ULTRA10."); }
   };
 
@@ -48,14 +44,7 @@ export default function CartView() {
         <Link href="/category/all" className="cont">Continue shopping</Link>
       </div>
 
-      {placed ? (
-        <div className="empty big">
-          <svg viewBox="0 0 24 24" style={{ color: "var(--green)" }}><circle cx="12" cy="12" r="10" /><path d="m8 12 3 3 5-6" /></svg>
-          <b>Order request received</b>
-          <p>This is a demo store — no payment was taken. Our team would call you to confirm.</p>
-          <Link href="/" className="btn btn-red">Back to home</Link>
-        </div>
-      ) : !lines.length ? (
+      {!lines.length ? (
         <div className="empty big">
           <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
           <b>Your cart is empty</b>
@@ -74,7 +63,7 @@ export default function CartView() {
                     <span className="nm">{p.name}</span>
                     <span className="each">{tk(p.price)} each{p.bundle && <> · <s>{tk(p.bundle.total)}</s> <em className="save-tag">Save {tk(p.bundle.save)}</em></>}</span>
                     {p.bundle && <span className="b-items">{p.bundle.items.map((i) => i.name).join(" + ")}</span>}
-                    <span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>
+                    <span className="bd-meta"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.product && <CompareButton id={p.product.id} variant="text" />}</span>
                     <Qty id={p.key} qty={p.qty} />
                   </div>
                   <div className="cr">
@@ -95,20 +84,26 @@ export default function CartView() {
               {promo && <div className="disc"><span>Promo {promo.code}</span><span>−{tk(discount)}</span></div>}
               <div><span>Delivery</span><span>{delivery ? (ship ? tk(ship) : "Free") : "Not calculated"}</span></div>
               <div className="tot"><span>Total</span><b>{tk(total)}</b></div>
-              <button className="btn btn-red" onClick={() => { setPlaced(true); clear(); }}>Proceed to checkout</button>
+              <button className="btn btn-red" onClick={() => {
+                const sp = new URLSearchParams();
+                if (promo) sp.set("coupon", promo.code);
+                if (delivery) sp.set("ship", delivery);
+                const s = sp.toString();
+                router.push(s ? `/checkout?${s}` : "/checkout");
+              }}>Proceed to checkout</button>
               <p className="emi-note">or from <b>{tk(Math.round(total / 12))}/mo</b> with 0% EMI</p>
             </div>
 
             <div className="side-card">
               <h6 className="side-h">Calculate delivery</h6>
               <div className="inline">
-                <select value={zone} onChange={(e) => setZone(e.target.value)} aria-label="Delivery area">
+                <select value={zone} onChange={(e) => setZone(e.target.value as ShipKey | "")} aria-label="Delivery area">
                   <option value="">Select area</option>
-                  {ZONES.map((z) => <option key={z[0]} value={z[0]}>{z[1]}</option>)}
+                  {(Object.keys(SHIPPING) as ShipKey[]).map((k) => <option key={k} value={k}>{SHIPPING[k].label}</option>)}
                 </select>
-                <button className="btn btn-line" onClick={() => setDelivery(ZONES.find((z) => z[0] === zone) ?? null)} disabled={!zone}>Estimate</button>
+                <button className="btn btn-line" onClick={() => setDelivery(zone || null)} disabled={!zone}>Estimate</button>
               </div>
-              {delivery && <p className="note">{delivery[1]}: {delivery[2] ? tk(delivery[2]) : "Free"} · {delivery[3]}</p>}
+              {delivery && <p className="note">{SHIPPING[delivery].label}: {ship ? tk(ship) : "Free"} · {SHIPPING[delivery].eta}</p>}
             </div>
 
             <div className="side-card">

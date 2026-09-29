@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ic, tk } from "@/lib/data";
 import { CATEGORIES, PRODUCTS, catBySlug, countIn, type Condition, type Product, type Stock } from "@/lib/products";
+import type { Brand } from "@/lib/brands";
+import BrandLogo from "../brands/BrandLogo";
 import Pagination from "./Pagination";
 import ProductCard from "./ProductCard";
 
@@ -19,7 +21,7 @@ const SORTS = [
 type Sort = (typeof SORTS)[number][0];
 const PER_PAGE = [12, 24, 48];
 
-export type Query = Partial<Record<"q" | "brand" | "cond" | "stock" | "min" | "max" | "sort" | "per" | "page", string>>;
+export type Query = Partial<Record<"q" | "brand" | "cat" | "cond" | "stock" | "min" | "max" | "sort" | "per" | "page", string>>;
 
 const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
 const num = (v?: string) => (v && !isNaN(+v) ? v : "");
@@ -49,8 +51,10 @@ function Check({ label, count, on, toggle }: { label: string; count: number; on:
   );
 }
 
-export default function CategoryView({ slug, query }: { slug: string; query: Query }) {
-  const cat = catBySlug(slug);
+/** slug: category page. brand: brand page — products locked to that brand, categories become a filter. */
+export default function CategoryView({ slug, query, brand }: { slug: string; query: Query; brand?: Brand }) {
+  const [catSel, setCatSel] = useState(brand && brand.cats.includes(query.cat ?? "") ? query.cat! : "");
+  const cat = catBySlug(brand ? catSel : slug);
   const q = (query.q ?? "").trim();
 
   const [cond, setCond] = useState<string[]>(list(query.cond));
@@ -68,9 +72,9 @@ export default function CategoryView({ slug, query }: { slug: string; query: Que
   // products in this category / search, before sidebar filters (drives the counts)
   const base = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return PRODUCTS.filter((p) => (cat ? p.cat === cat.slug : true))
+    return PRODUCTS.filter((p) => (cat ? p.cat === cat.slug : true) && (!brand || p.brand === brand.name))
       .filter((p) => words.every((w) => `${p.name} ${p.brand} ${p.spec}`.toLowerCase().includes(w)));
-  }, [cat, q]);
+  }, [cat, q, brand]);
 
   const counts = useMemo(() => ({
     cond: countBy(base, (p) => p.condition),
@@ -95,6 +99,7 @@ export default function CategoryView({ slug, query }: { slug: string; query: Que
   useEffect(() => {
     const sp = new URLSearchParams();
     if (q) sp.set("q", q);
+    if (brand && catSel) sp.set("cat", catSel);
     if (brands.length) sp.set("brand", brands.join(","));
     if (cond.length) sp.set("cond", cond.join(","));
     if (stock.length) sp.set("stock", stock.join(","));
@@ -105,7 +110,7 @@ export default function CategoryView({ slug, query }: { slug: string; query: Que
     if (cur > 1) sp.set("page", String(cur));
     const s = sp.toString();
     window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
-  }, [q, brands, cond, stock, min, max, sort, per, cur]);
+  }, [q, brand, catSel, brands, cond, stock, min, max, sort, per, cur]);
 
   const reset = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setPage(1); };
   const toggle = (arr: string[], set: (v: string[]) => void, v: string) =>
@@ -121,19 +126,26 @@ export default function CategoryView({ slug, query }: { slug: string; query: Que
     ...(max ? [[`Max ${tk(+max)}`, () => reset(setMax)("")] as [string, () => void]] : []),
   ];
 
-  const title = q ? `Results for “${q}”` : cat ? cat.name : "All Products";
-  const accent = cat?.color ?? "#E3121B";
+  const title = brand ? `${brand.name}${cat ? " " + cat.name : ""}` : q ? `Results for “${q}”` : cat ? cat.name : "All Products";
+  const accent = brand ? (brand.bg === "#0b0b0b" || brand.bg === "#111" ? brand.fg : brand.bg) : cat?.color ?? "#E3121B";
+  const brandCount = (c: string) => PRODUCTS.filter((p) => p.brand === brand?.name && p.cat === c).length;
   const from = filtered.length ? (cur - 1) * per + 1 : 0;
 
   return (
     <div className="wrap shop-page">
       <nav className="crumb" aria-label="Breadcrumb">
         <Link href="/">Home</Link><span>/</span>
-        {cat || q ? <Link href="/category/all">All Products</Link> : <b>All Products</b>}
-        {(cat || q) && <><span>/</span><b>{q ? "Search" : cat!.name}</b></>}
+        {brand ? (
+          <><Link href="/brands">Brands</Link><span>/</span><b>{brand.name}</b></>
+        ) : (
+          <>
+            {cat || q ? <Link href="/category/all">All Products</Link> : <b>All Products</b>}
+            {(cat || q) && <><span>/</span><b>{q ? "Search" : cat!.name}</b></>}
+          </>
+        )}
       </nav>
       <div className="shop-head">
-        <div><span className="eyebrow">{q ? "Search" : "Category"}</span><h1>{title}</h1></div>
+        <div className={brand ? "brand-title" : ""}>{brand && <BrandLogo b={brand} size="lg" />}<div><span className="eyebrow">{brand ? "Official brand store" : q ? "Search" : "Category"}</span><h1>{title}</h1></div></div>
         <span className="total">{base.length.toLocaleString("en-US")} <em>products</em></span>
       </div>
 
@@ -141,12 +153,22 @@ export default function CategoryView({ slug, query }: { slug: string; query: Que
         <aside className={`side ${panel ? "open" : ""}`}>
           <div className="side-card">
             <h6 className="side-h">Categories</h6>
+            {brand ? (
+              <ul className="cat-list">
+                <li><button className={!catSel ? "on" : ""} onClick={() => { setCatSel(""); setPage(1); }}>All {brand.name}<span>{brand.count}</span></button></li>
+                {brand.cats.map((c) => (
+                  <li key={c}><button className={catSel === c ? "on" : ""} onClick={() => { setCatSel(c); setPage(1); }}>{catBySlug(c)!.name}<span>{brandCount(c)}</span></button></li>
+                ))}
+                <li className="all-brands"><Link href="/brands">← All brands</Link></li>
+              </ul>
+            ) : (
             <ul className="cat-list">
               <li><Link href="/category/all" className={!cat ? "on" : ""}>All Products<span>{PRODUCTS.length}</span></Link></li>
               {CATEGORIES.map((c) => (
                 <li key={c.slug}><Link href={`/category/${c.slug}`} className={cat?.slug === c.slug ? "on" : ""}>{c.name}<span>{countIn(c.slug)}</span></Link></li>
               ))}
             </ul>
+            )}
           </div>
 
           <div className="side-card">
@@ -168,12 +190,12 @@ export default function CategoryView({ slug, query }: { slug: string; query: Que
               {STOCKS.map((s) => <Check key={s} label={s} count={counts.stock.get(s) ?? 0} on={stock.includes(s)} toggle={() => toggle(stock, setStock, s)} />)}
             </fieldset>
 
-            <fieldset className="grp"><legend>Brand</legend>
+            {!brand && <fieldset className="grp"><legend>Brand</legend>
               {(allBrands ? brandList : brandList.slice(0, 8)).map(([b, n]) => (
                 <Check key={b} label={b} count={n} on={brands.includes(b)} toggle={() => toggle(brands, setBrands, b)} />
               ))}
               {brandList.length > 8 && <button className="show-more" onClick={() => setAllBrands((v) => !v)}>{allBrands ? "Show less" : `Show all ${brandList.length} brands`}</button>}
-            </fieldset>
+            </fieldset>}
           </div>
           <button className="btn btn-red side-done" onClick={() => setPanel(false)}>Show {filtered.length} products</button>
         </aside>
@@ -181,11 +203,11 @@ export default function CategoryView({ slug, query }: { slug: string; query: Que
         <section className="shop-main" ref={top}>
           <div className="shop-banner" style={{ background: `linear-gradient(100deg,#0e0e11 40%,${accent}55)` }}>
             <div>
-              <span className="eyebrow" style={{ color: accent }}>Ultra deals · {cat ? cat.name : "Everything"}</span>
-              <h2>{cat ? `Upgrade your ${cat.name.toLowerCase()}.` : "Everything for your setup."}</h2>
+              <span className="eyebrow" style={{ color: accent }}>{brand ? `Authorized ${brand.name} seller` : `Ultra deals · ${cat ? cat.name : "Everything"}`}</span>
+              <h2>{brand ? `Genuine ${brand.name}${cat ? " " + cat.name.toLowerCase() : ""}, official warranty.` : cat ? `Upgrade your ${cat.name.toLowerCase()}.` : "Everything for your setup."}</h2>
               <p>Official warranty · 0% EMI on 29 banks · Fast delivery</p>
             </div>
-            <svg viewBox="0 0 24 24" style={{ color: accent }} dangerouslySetInnerHTML={{ __html: ic[cat?.icon ?? "cpu"] }} />
+            {brand && !cat ? <BrandLogo b={brand} size="xl" /> : <svg viewBox="0 0 24 24" style={{ color: accent }} dangerouslySetInnerHTML={{ __html: ic[cat?.icon ?? "cpu"] }} />}
           </div>
 
           <div className="toolbar">

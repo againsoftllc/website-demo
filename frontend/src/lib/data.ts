@@ -12,6 +12,16 @@ export const ic = {
   kb: '<rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
   head: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><rect x="2" y="15" width="5" height="6" rx="1"/><rect x="17" y="15" width="5" height="6" rx="1"/>',
   desk: '<rect x="6" y="2" width="12" height="20" rx="1"/><path d="M10 6h4"/>',
+  cooler: '<rect x="4" y="3" width="16" height="10" rx="1"/><path d="M4 6h16M4 9h16M8 13v4M16 13v4"/><rect x="6" y="17" width="12" height="4" rx="1"/>',
+  hdd: '<rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="4"/><path d="m12 10 3 5"/><path d="M8 18.5h.01"/>',
+  os: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M7 6h.01M10 6h.01M8 21h8"/>',
+  fan: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-6 4-6M14 12c4 0 6 1 6 4M12 14c0 4-1 6-4 6M10 12c-4 0-6-1-6-4"/>',
+  wifi: '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><path d="M12 20h.01"/>',
+  tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+  pad: '<rect x="2" y="4" width="20" height="16" rx="3"/><rect x="10" y="8" width="5" height="8" rx="2.5"/>',
+  game: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.3 2l1.3-1.5a2 2 0 0 1 1.5-.7h3.8a2 2 0 0 1 1.5.7l1.3 1.5A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>',
+  mouse: '<rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/>',
 } as const;
 
 export type IconKey = keyof typeof ic;
@@ -70,7 +80,6 @@ export const BUILDS: [string, string[], number, number, string, string, string][
   ["Ultra Creator PC — Ryzen 9 9900X + RTX 5070", ["AMD Ryzen 9 9900X", "RTX 5070 12GB", "64GB DDR5-6000", "2TB NVMe Gen4"], 315000, 338000, "#FFB020", "#E3121B", ""],
 ];
 
-export const BRANDS = ["AMD", "intel", "ASUS", "msi", "GIGABYTE", "CORSAIR", "Kingston", "ADATA", "Samsung", "Logitech", "Antec", "ASRock", "Dell", "HP", "Lenovo", "AOC"];
 
 export type Story = [string, string, string, string, string];
 export const STORIES: Story[] = [

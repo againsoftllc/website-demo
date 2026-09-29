@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { tk } from "@/lib/data";
 import { stockClass, type Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
+import CompareButton from "../compare/CompareButton";
 import ProductArt from "./ProductArt";
 
 export default function ProductCard({ p }: { p: Product }) {
@@ -23,6 +24,7 @@ export default function ProductCard({ p }: { p: Product }) {
       <button className={`fav ${fav ? "on" : ""}`} aria-label={fav ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={fav} onClick={() => setFav((f) => !f)}>
         <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" /></svg>
       </button>
+      <CompareButton id={p.id} />
       {p.old && <span className="off">-{Math.round((1 - p.price / p.old) * 100)}%</span>}
       {p.condition !== "New" && <span className="cond">{p.condition}</span>}
       <div className="pimg"><ProductArt p={p} /></div>

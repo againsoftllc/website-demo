@@ -48,8 +48,11 @@ export default function CartDrawer() {
             <div className="dr-foot">
               <div className="dr-sub"><span>Subtotal</span><b>{tk(subtotal)}</b></div>
               <p>VAT included. Delivery calculated at checkout.</p>
-              <Link href="/cart" className="btn btn-red" onClick={close}>View full cart</Link>
-              <button className="btn btn-line" onClick={close}>Continue shopping</button>
+              <div className="dr-btns">
+                <Link href="/cart" className="btn btn-line" onClick={close}>View full cart</Link>
+                <Link href="/checkout" className="btn btn-red" onClick={close}>Checkout</Link>
+              </div>
+              <button className="dr-cont" onClick={close}>Continue shopping</button>
             </div>
           </>
         ) : (

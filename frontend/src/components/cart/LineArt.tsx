@@ -1,4 +1,5 @@
 import type { Bundle } from "@/lib/bundles";
+import { ic } from "@/lib/data";
 import ProductArt from "../shop/ProductArt";
 import type { CartLine } from "./CartProvider";
 
@@ -12,5 +13,6 @@ export function BundleArt({ b }: { b: Bundle }) {
 }
 
 export default function LineArt({ line }: { line: CartLine }) {
+  if (line.service) return <svg className="art svc" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ic.tool }} />;
   return line.bundle ? <BundleArt b={line.bundle} /> : <ProductArt p={line.product!} />;
 }

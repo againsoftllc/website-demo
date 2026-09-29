@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import AuthModal from "@/components/auth/AuthModal";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
+import CompareDock from "@/components/compare/CompareDock";
+import { CompareProvider } from "@/components/compare/CompareProvider";
 import { CartProvider } from "@/components/cart/CartProvider";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -10,6 +12,9 @@ import "./shop.css";
 import "./auth.css";
 import "./bundles.css";
 import "./footer.css";
+import "./brands.css";
+import "./builder.css";
+import "./compare.css";
 
 export const metadata: Metadata = {
   title: "Ultra Technology — Computer, Laptop & PC Components Price in Bangladesh",
@@ -32,11 +37,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <AuthProvider>
         <CartProvider>
+        <CompareProvider>
           <Header />
           <main>{children}</main>
           <Footer />
           <CartDrawer />
           <AuthModal />
+          <CompareDock />
+        </CompareProvider>
         </CartProvider>
         </AuthProvider>
       </body>

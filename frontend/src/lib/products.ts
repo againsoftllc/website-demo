@@ -32,6 +32,15 @@ export const CATEGORIES: Category[] = [
   { slug: "ups", name: "UPS", icon: "ups", color: "#EAB308" },
   { slug: "keyboard-mouse", name: "Keyboard & Mouse", icon: "kb", color: "#16A34A" },
   { slug: "headset", name: "Headset", icon: "head", color: "#EC4899" },
+  { slug: "cpu-cooler", name: "CPU Cooler", icon: "cooler", color: "#2DD4BF" },
+  { slug: "hdd", name: "Hard Disk", icon: "hdd", color: "#64748B" },
+  { slug: "software", name: "Software", icon: "os", color: "#0EA5E9" },
+  { slug: "case-fan", name: "Case Fan", icon: "fan", color: "#A855F7" },
+  { slug: "wifi-adapter", name: "WiFi Adapter", icon: "wifi", color: "#22C55E" },
+  { slug: "pc-accessory", name: "PC Accessories", icon: "tool", color: "#F97316" },
+  { slug: "mouse-pad", name: "Mouse Pad", icon: "pad", color: "#E3121B" },
+  { slug: "controller", name: "Controller", icon: "game", color: "#6366F1" },
+  { slug: "microphone", name: "Microphone", icon: "mic", color: "#EC4899" },
 ];
 
 export const catBySlug = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
@@ -152,7 +161,7 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
       ["AOC", '24G4 24" 180Hz', 17200, "FHD · Fast IPS · 1ms"],
       ["MSI", 'MAG 274QRF QD E2 27" 180Hz', 39500, "QHD · Rapid IPS · QD"],
       ["ASUS", 'ProArt PA278QV 27"', 42000, "QHD · IPS · 100% sRGB"],
-      ["Gigabyte", 'G34WQC A 34" Ultrawide 144Hz', 52500, "UWQHD · VA · Curved"],
+      ["GIGABYTE", 'G34WQC A 34" Ultrawide 144Hz', 52500, "UWQHD · VA · Curved"],
     ],
   },
   "power-supply": {
@@ -163,7 +172,7 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
       ["Antec", "NeoECO NE850G M 850W 80+ Gold", 13500, "Fully modular · ATX 3.1"],
       ["MSI", "MAG A650BN 650W 80+ Bronze", 6400, "Non-modular"],
       ["MSI", "MPG A1000G PCIE5 1000W 80+ Gold", 21500, "Fully modular · PCIe 5.0"],
-      ["Gigabyte", "UD750GM 750W 80+ Gold", 11200, "Fully modular"],
+      ["GIGABYTE", "UD750GM 750W 80+ Gold", 11200, "Fully modular"],
       ["Thermaltake", "Toughpower GF A3 850W", 14200, "Fully modular · ATX 3.0"],
       ["Deepcool", "PK650D 650W 80+ Bronze", 6200, "Non-modular"],
       ["Cooler Master", "MWE Gold 850 V2", 13800, "Fully modular"],
@@ -223,6 +232,95 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
       ["Corsair", "HS55 Stereo Headset", 5400, "50mm drivers · Wired"],
       ["SteelSeries", "Arctis Nova 1", 6800, "Multi-platform · Wired"],
       ["Havit", "H2002d Gaming Headset", 2400, "3.5mm · Wired"],
+    ],
+  },
+  "cpu-cooler": {
+    models: [
+      ["Deepcool", "AK400 Digital CPU Air Cooler", 4200, "Air · 120mm · AM5/LGA1700"],
+      ["Deepcool", "LS720 SE 360mm AIO Liquid Cooler", 11500, "AIO · 360mm · ARGB"],
+      ["Cooler Master", "Hyper 212 Halo Black CPU Cooler", 3900, "Air · 120mm ARGB"],
+      ["Thermaltake", "Assassin X 120 Refined SE CPU Cooler", 2400, "Air · 120mm"],
+      ["Lian Li", "Galahad II Trinity 360 AIO Cooler", 17500, "AIO · 360mm · ARGB"],
+      ["NZXT", "Kraken 240 RGB AIO Cooler", 15800, "AIO · 240mm · LCD"],
+      ["Corsair", "Nautilus 240 RS ARGB AIO Cooler", 10800, "AIO · 240mm"],
+      ["ID-Cooling", "SE-214-XT ARGB CPU Cooler", 1900, "Air · 120mm"],
+    ],
+  },
+  hdd: {
+    models: [
+      ["Seagate", 'BarraCuda 3.5" SATA HDD', 5200, "7200RPM · 256MB cache"],
+      ["WD", 'Blue 3.5" SATA HDD', 4800, "5400RPM · 64MB cache"],
+      ["Toshiba", 'P300 3.5" SATA HDD', 4900, "7200RPM · 64MB cache"],
+    ],
+    variants: [["1TB", "1TB", 1], ["2TB", "2TB", 1.35], ["4TB", "4TB", 2.1]],
+  },
+  software: {
+    models: [
+      ["Microsoft", "Windows 11 Home 64-bit OEM", 14500, "Lifetime · 1 PC"],
+      ["Microsoft", "Windows 11 Pro 64-bit OEM", 18500, "Lifetime · 1 PC"],
+      ["Microsoft", "Office Home 2024", 16500, "Lifetime · 1 PC"],
+      ["Microsoft", "365 Personal 1 Year", 7200, "Subscription · 1 user"],
+      ["Kaspersky", "Standard Antivirus 1 User 1 Year", 1200, "Antivirus"],
+      ["ESET", "NOD32 Antivirus 1 User 1 Year", 1100, "Antivirus"],
+    ],
+  },
+  "case-fan": {
+    models: [
+      ["ARCTIC", "P12 PWM PST 120mm Case Fan", 950, "120mm · 1800RPM"],
+      ["ARCTIC", "P12 Pro PST 120mm Case Fan 5 Pack", 4800, "120mm · 5 pack"],
+      ["Lian Li", "UNI FAN SL-INF 120 ARGB 3 Pack", 9800, "120mm · daisy-chain"],
+      ["Montech", "AX120 PRO ARGB Case Fan 3 Pack", 3600, "120mm · ARGB"],
+      ["Montech", "RX120 PRO ARGB Reverse Case Fan", 1100, "120mm · reverse blade"],
+      ["Deepcool", "FC120 ARGB Case Fan 3 in 1", 3200, "120mm · ARGB"],
+      ["Corsair", "iCUE LINK RX140 RGB Case Fan", 4200, "140mm · RGB"],
+      ["ID-Cooling", "AS-140-K 140mm Case Fan", 900, "140mm · Black"],
+    ],
+  },
+  "wifi-adapter": {
+    models: [
+      ["TP-Link", "Archer TX20E AX1800 PCIe WiFi 6 Adapter", 3900, "WiFi 6 · BT 5.2"],
+      ["TP-Link", "Archer T3U Plus AC1300 USB WiFi Adapter", 1900, "Dual band · USB"],
+      ["ASUS", "PCE-AXE58BT WiFi 6E PCIe Adapter", 5800, "WiFi 6E · BT 5.2"],
+      ["Mercusys", "MA30H AC1300 USB WiFi Adapter", 1250, "Dual band · USB"],
+      ["Tenda", "U9 AC650 USB WiFi Adapter", 850, "Dual band · USB"],
+      ["TP-Link", "Archer TBE400E WiFi 7 PCIe Adapter", 7200, "WiFi 7 · BT 5.4"],
+    ],
+  },
+  "pc-accessory": {
+    models: [
+      ["ARCTIC", "MX-6 Thermal Paste 4g", 850, "Thermal compound"],
+      ["Thermal Grizzly", "Kryonaut Thermal Paste 1g", 1200, "Thermal compound"],
+      ["Lian Li", "Strimer Plus V2 24-Pin RGB Cable", 5200, "ARGB extension cable"],
+      ["Cooler Master", "ELV8 GPU Support Bracket", 2100, "Anti-sag bracket"],
+      ["Orico", "M.2 NVMe SSD Enclosure", 1800, "USB-C · 10Gbps"],
+      ["Ugreen", "4-Port USB 3.0 PCIe Card", 1600, "Expansion card"],
+    ],
+  },
+  "mouse-pad": {
+    models: [
+      ["Logitech", "G240 Cloth Gaming Mouse Pad", 1300, "340×280mm"],
+      ["Razer", "Gigantus V2 XXL Mouse Pad", 3200, "940×410mm"],
+      ["SteelSeries", "QcK Heavy XXL Mouse Pad", 4200, "900×400mm"],
+      ["Fantech", "MP905 Vigil RGB Mouse Pad", 1500, "RGB · 900×300mm"],
+      ["HyperX", "Pulsefire Mat XL Mouse Pad", 2600, "900×420mm"],
+    ],
+  },
+  controller: {
+    models: [
+      ["Sony", "DualSense Wireless Controller", 8200, "PS5 · PC"],
+      ["Microsoft", "Xbox Wireless Controller", 6500, "Xbox · PC · Bluetooth"],
+      ["Fantech", "EOS Pro WGP13 Wireless Controller", 2800, "PC · Android"],
+      ["Logitech", "F310 Wired Gamepad", 2400, "PC · USB"],
+      ["8BitDo", "Ultimate 2C Wireless Controller", 3600, "PC · Switch"],
+    ],
+  },
+  microphone: {
+    models: [
+      ["HyperX", "QuadCast S RGB USB Microphone", 14500, "USB · 4 polar patterns"],
+      ["HyperX", "SoloCast USB Microphone", 5200, "USB · Cardioid"],
+      ["Fifine", "AmpliGame A8 RGB Microphone", 3400, "USB · RGB"],
+      ["Razer", "Seiren Mini Microphone", 4800, "USB · Supercardioid"],
+      ["Maono", "PD200X Dynamic Microphone", 6800, "USB / XLR"],
     ],
   },
 };

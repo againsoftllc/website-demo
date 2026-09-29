@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { FAQ } from "@/lib/data";
 
@@ -14,7 +15,7 @@ export default function About() {
           <h2>Ultra Technology — Trusted Computer Shop in Bangladesh</h2>
           <p>Ultra Technology is a computer retailer at ECS Computer City, Multiplan Center, Dhaka. We sell genuine <a>laptops</a>, <a>desktop PCs</a> and <a>PC components</a> — <a>AMD Ryzen</a> and <a>Intel</a> processors, <a>graphics cards</a>, <a>motherboards</a>, <a>RAM</a>, <a>SSD</a>, <a>monitors</a> and <a>UPS</a> — with official warranty and competitive prices.</p>
           <h3>Build a custom PC in Bangladesh</h3>
-          <p>Our <a>PC Builder</a> checks compatibility automatically. Our technicians assemble, test and deliver your PC — from budget office builds around ৳25,000 to RTX 50 series gaming rigs.</p>
+          <p>Our <Link href="/pc-builder">PC Builder</Link> checks compatibility automatically. Our technicians assemble, test and deliver your PC — from budget office builds around ৳25,000 to RTX 50 series gaming rigs.</p>
           <h3>Payment, EMI &amp; delivery</h3>
           <p>Pay with bKash, Nagad, card or cash on delivery (inside Dhaka). 0% EMI on 29 banks. Delivery within 24 hours in Dhaka and nationwide by courier.</p>
         </div>

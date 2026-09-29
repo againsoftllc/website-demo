@@ -71,7 +71,7 @@ export default function Footer() {
               </div>
             </div>
             <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><a className="l">Shipping &amp; Delivery</a><a className="l">Payment Terms</a><a className="l">EMI Details</a><a className="l">Warranty Terms</a><a className="l">Refund &amp; Returns</a></nav>
-            <nav aria-label="Company"><h5>COMPANY</h5><a className="l">About Ultratech</a><a className="l">Contact Us</a><a className="l">All Brands</a><a className="l">Blog</a><a className="l">Terms &amp; Conditions</a><a className="l">Privacy Policy</a></nav>
+            <nav aria-label="Company"><h5>COMPANY</h5><a className="l">About Ultratech</a><a className="l">Contact Us</a><Link href="/brands" className="l">All Brands</Link><a className="l">Blog</a><a className="l">Terms &amp; Conditions</a><a className="l">Privacy Policy</a></nav>
           </div>
 
           <div className="f-pay">
@@ -90,7 +90,7 @@ export default function Footer() {
       <nav className="bnav" aria-label="Mobile">
         <Link href="/" className="on"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>Home</Link>
         <Link href="/category/all"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>Category</Link>
-        <a className="hl"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" /></svg>PC Builder</a>
+        <Link href="/pc-builder" className="hl"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" /></svg>PC Builder</Link>
         <Link href="/#deals"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg>Deal Zone</Link>
         <Link href="/login"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>Account</Link>
       </nav>

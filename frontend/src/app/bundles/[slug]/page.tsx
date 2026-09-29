@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import AddBundle from "@/components/bundles/AddBundle";
 import BundleCard from "@/components/bundles/BundleCard";
+import CompareButton from "@/components/compare/CompareButton";
 import ProductArt from "@/components/shop/ProductArt";
 import { BUNDLES, bundleBySlug } from "@/lib/bundles";
 import { tk } from "@/lib/data";
@@ -79,7 +80,7 @@ export default async function BundlePage({ params }: PageProps<"/bundles/[slug]"
                   <span className="cat-tag">{catBySlug(p.cat)!.name} · {p.brand}</span>
                   <b>{p.name}</b>
                   <span className="each">{p.spec}</span>
-                  <span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>
+                  <span className="bd-meta"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span><CompareButton id={p.id} variant="text" /></span>
                 </div>
                 <strong>{tk(p.price)}</strong>
               </li>

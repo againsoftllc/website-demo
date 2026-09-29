@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { BRANDS, BUILDS, tk, type IconKey } from "@/lib/data";
+import { BUILDS, tk, type IconKey } from "@/lib/data";
+import { BRAND_LIST, TOP_BRANDS } from "@/lib/brands";
 import { BUNDLES } from "@/lib/bundles";
 import { CATEGORIES, countIn } from "@/lib/products";
+import BrandLogo from "./brands/BrandLogo";
 import BundleCard from "./bundles/BundleCard";
 import { Arrow, Cart, Icon } from "./Icon";
 import RailNav from "./RailNav";
@@ -54,7 +56,7 @@ export function Builds() {
             <ul className="spec">{p[1].map((x, j) => <li key={x}><Icon k={SPEC_ICONS[j]} />{x}</li>)}</ul>
             <div className="row"><div className="price"><b>{tk(p[2])}</b><s>{tk(p[3])}</s></div><span className="save">Save {tk(p[3] - p[2])}</span></div>
             <div className="emi">0% EMI from <b>{tk(Math.round(p[2] / 12))}/mo</b></div>
-            <div className="btns"><a className="btn btn-red">Customize</a><a className="icon-btn" aria-label="Add to cart"><Cart /></a></div>
+            <div className="btns"><Link href="/pc-builder" className="btn btn-red">Customize</Link><a className="icon-btn" aria-label="Add to cart"><Cart /></a></div>
           </article>
         ))}
       </div>
@@ -65,8 +67,14 @@ export function Builds() {
 export function Brands() {
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Authorized</span><h2>Brands We Supply</h2></div><a className="more-link">All brands A–Z <Arrow /></a></div>
-      <div className="brands" id="brands">{BRANDS.map((b) => <a key={b} className="brand">{b}</a>)}</div>
+      <div className="head"><div><span className="eyebrow">Authorized</span><h2>Brands We Supply</h2></div><Link href="/brands" className="more-link">All {BRAND_LIST.length} brands A–Z <Arrow /></Link></div>
+      <div className="brands" id="brands">
+        {TOP_BRANDS.map((b) => (
+          <Link key={b.slug} href={`/brands/${b.slug}`} className="brand">
+            <BrandLogo b={b} /><span><b>{b.name}</b><em>{b.count} products</em></span>
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }

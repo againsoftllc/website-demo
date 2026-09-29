@@ -1,10 +1,11 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { ASSEMBLY_FEE } from "@/lib/builder";
 import { bundleBySlug, type Bundle } from "@/lib/bundles";
 import { catBySlug, productById, type Product, type Stock } from "@/lib/products";
 
-/** Stored line. key is "p:<productId>" or "b:<bundleSlug>". */
+/** Stored line. key is "p:<productId>", "b:<bundleSlug>" or "s:<service>". */
 type Line = { key: string; qty: number };
 
 export type CartLine = {
@@ -17,6 +18,12 @@ export type CartLine = {
   label: string;
   product?: Product;
   bundle?: Bundle;
+  service?: boolean;
+};
+
+/* services that can sit in the cart next to products */
+const SERVICES: Record<string, { name: string; price: number }> = {
+  assembly: { name: "PC Assembly, Cable Management & Stress Test", price: ASSEMBLY_FEE },
 };
 
 type Cart = {
@@ -25,6 +32,7 @@ type Cart = {
   subtotal: number;
   add: (id: number, qty?: number) => void;
   addBundle: (slug: string, qty?: number) => void;
+  addService: (key: string) => void;
   setQty: (key: string, qty: number) => void;
   remove: (key: string) => void;
   clear: () => void;
@@ -41,6 +49,10 @@ function resolve(l: Line): CartLine | null {
   if (kind === "p") {
     const p = productById.get(+id);
     return p ? { key: l.key, qty: l.qty, name: p.name, price: p.price, stock: p.stock, href: `/category/${p.cat}`, label: catBySlug(p.cat)!.name, product: p } : null;
+  }
+  if (kind === "s") {
+    const s = SERVICES[id];
+    return s ? { key: l.key, qty: l.qty, name: s.name, price: s.price, stock: "In stock", href: "/pc-builder", label: "Service", service: true } : null;
   }
   const b = bundleBySlug.get(id);
   return b ? { key: l.key, qty: l.qty, name: b.name, price: b.price, stock: b.stock, href: `/bundles/${b.slug}`, label: `Bundle · ${b.items.length} items`, bundle: b } : null;
@@ -84,6 +96,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
   const add = useCallback((id: number, qty = 1) => addKey(`p:${id}`, qty), [addKey]);
   const addBundle = useCallback((slug: string, qty = 1) => addKey(`b:${slug}`, qty), [addKey]);
+  // a service is never needed twice, so re-adding keeps quantity at 1
+  const addService = useCallback((key: string) => setItems((cur) => (cur.some((l) => l.key === `s:${key}`) ? cur : [...cur, { key: `s:${key}`, qty: 1 }])), []);
   const setQty = useCallback((key: string, qty: number) => {
     setItems((cur) => (qty < 1 ? cur.filter((l) => l.key !== key) : cur.map((l) => (l.key === key ? { ...l, qty } : l))));
   }, []);
@@ -96,11 +110,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       lines,
       count: lines.reduce((s, l) => s + l.qty, 0),
       subtotal: lines.reduce((s, l) => s + l.qty * l.price, 0),
-      add, addBundle, setQty, remove, clear,
+      add, addBundle, addService, setQty, remove, clear,
       ready: loaded,
       drawer, setDrawer,
     };
-  }, [items, loaded, drawer, add, addBundle, setQty, remove, clear]);
+  }, [items, loaded, drawer, add, addBundle, addService, setQty, remove, clear]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

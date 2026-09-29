@@ -7,6 +7,7 @@ import { MENU, pad2 } from "@/lib/data";
 import { CATEGORIES } from "@/lib/products";
 import AccountMenu from "./auth/AccountMenu";
 import { useCart } from "./cart/CartProvider";
+import { useCompare } from "./compare/CompareProvider";
 import { Cart } from "./Icon";
 
 /* top-level menu item → category page */
@@ -33,6 +34,7 @@ export default function Header() {
   const [q, setQ] = useState("");
   const router = useRouter();
   const { count, setDrawer } = useCart();
+  const { ids: compareIds, ready: compareReady } = useCompare();
 
   useEffect(() => {
     const id = setInterval(() => setT((v) => v - 1), 1000);
@@ -56,7 +58,7 @@ export default function Header() {
         </form>
         <div className="icons">
           <button className="ib hide-m" id="theme" aria-label="Dark / Light" onClick={toggleTheme}><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg></button>
-          <a className="ib hide-m" aria-label="Compare"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" /></svg><i>2</i></a>
+          <Link href="/compare" className="ib hide-m" aria-label={`Compare, ${compareIds.length} products`} title="Product comparison"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" /></svg>{compareReady && compareIds.length > 0 && <i>{compareIds.length}</i>}</Link>
           <AccountMenu />
           <button className="ib" aria-label={`Cart, ${count} items`} onClick={() => setDrawer(true)}><Cart />{count > 0 && <i>{count > 99 ? "99+" : count}</i>}</button>
           <div className="more"><button className="ib" aria-label="More menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" /></svg></button>
@@ -75,7 +77,7 @@ export default function Header() {
         </div>
         <div className="actions">
           <Link className="act deal" href="/#deals"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg><span><small>Ends in <b id="dz" suppressHydrationWarning>{dz}</b></small><strong>Deal Zone</strong></span></Link>
-          <a className="act pcb"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></svg><span><small>Build your own</small><strong>PC Builder</strong></span></a>
+          <Link href="/pc-builder" className="act pcb"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></svg><span><small>Build your own</small><strong>PC Builder</strong></span></Link>
         </div>
       </div></div>
       <nav className="cat" aria-label="Categories"><div className="wrap"><ul className="menu" id="menu">
