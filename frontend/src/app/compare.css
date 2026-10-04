@@ -82,7 +82,7 @@
 .act-row .btn:disabled{background:var(--s-3);color:var(--dim);cursor:not-allowed}
 
 /* ===== DOCK + TOAST ===== */
-.cmp-dock{position:fixed;left:20px;bottom:20px;z-index:89;display:flex;align-items:center;gap:var(--s3);padding:8px 8px 8px 16px;border-radius:14px;background:var(--s-1);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.4);animation:pop .25s ease}
+.cmp-dock{position:fixed;left:0;right:0;margin-inline:auto;width:fit-content;max-width:calc(100vw - 40px);bottom:20px;z-index:89;display:flex;align-items:center;gap:var(--s3);padding:8px 8px 8px 16px;border-radius:14px;background:var(--s-1);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.4);animation:pop .25s ease}
 .cmp-dock-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;white-space:nowrap}
 .cmp-dock-t svg{width:18px;height:18px;color:var(--red)}
 .cmp-dock-t b{color:var(--red)}
@@ -95,7 +95,7 @@
 
 @media(max-width:680px){
  .cmp-btn.icon{top:44px;right:6px}
- .cmp-dock{left:12px;right:12px;bottom:76px}.cmp-dock-items{display:none}.cmp-dock .btn{margin-left:auto}
+ .cmp-dock{left:12px;right:12px;width:auto;max-width:none;bottom:76px}.cmp-dock-items{display:none}.cmp-dock .btn{margin-left:auto}
  .cmp-table .lbl{width:110px}
  .cmp-head{padding:var(--s4)}
 }
