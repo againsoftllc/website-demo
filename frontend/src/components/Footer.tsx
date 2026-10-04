@@ -5,6 +5,9 @@ import { WhatsApp } from "./Icon";
 import ContactFab from "./ContactFab";
 import PaymentLogos, { SslcommerzLogo } from "./PaymentLogos";
 
+/* Google Maps directions to the showroom (origin = visitor's current location) */
+const MAP_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent("Ultra Technology, Multiplan Center, New Elephant Road, Dhaka 1205")}`;
+
 /* [name, role, logo bg, logo text] */
 const PARTNERS: [string, string, string, string][] = [
   ["AMD", "Authorized Reseller", "#0b0b0b", "#fff"],
@@ -49,7 +52,7 @@ export default function Footer() {
               <h5>VISIT OUR STORE</h5>
               <div className="info"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg><p><small>Showroom</small>Shop #511-512, Level 5, ECS Computer City, Multiplan Center, New Elephant Road, Dhaka-1205</p></div>
               <div className="info"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z" /></svg><p><small>RMA &amp; Service Center</small>Suite 1413, Level 14, Multiplan Center, Dhaka-1205</p></div>
-              <a className="btn btn-line" style={{ background: "#111114", borderColor: "#2A2A31", color: "#fff", height: 40 }}>Get directions →</a>
+              <a href={MAP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-line" style={{ background: "#111114", borderColor: "#2A2A31", color: "#fff", height: 40 }}>Get directions →</a>
             </div>
             <div>
               <h5>CALL US</h5>

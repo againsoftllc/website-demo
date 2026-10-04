@@ -82,7 +82,7 @@ nav.cat{position:relative;z-index:2;border-bottom:1px solid var(--line);backgrou
 .slide.on{opacity:1}
 .slide img{object-fit:cover}
 .promo>svg,.story svg,.lb .box>svg,.pc .img svg{stroke:none;stroke-width:inherit}
-.counter{position:absolute;right:20px;bottom:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.counter{position:absolute;right:20px;top:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .counter span{opacity:.6}
 .harrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;opacity:0;transition:.2s}
 .slider:hover .harrow{opacity:1}.harrow.l{left:16px}.harrow.r{right:16px}
