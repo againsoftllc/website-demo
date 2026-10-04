@@ -74,7 +74,7 @@ export default function Footer() {
                 <a style={{ background: "#222" }} aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V2c1 3 3 4 6 4" /></svg></a>
               </div>
             </div>
-            <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><Link href="/shipping" className="l">Shipping &amp; Delivery</Link><Link href="/terms#payment" className="l">Payment Terms</Link><Link href="/emi" className="l">EMI Details</Link><Link href="/terms#warranty" className="l">Warranty Terms</Link><a className="l">Refund &amp; Returns</a></nav>
+            <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><Link href="/shipping" className="l">Shipping &amp; Delivery</Link><Link href="/terms#payment" className="l">Payment Terms</Link><Link href="/emi" className="l">EMI Details</Link><Link href="/warranty" className="l">Warranty &amp; RMA</Link><Link href="/refund" className="l">Refund &amp; Returns</Link></nav>
             <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about" className="l">About Ultratech</Link><Link href="/contact" className="l">Contact Us</Link><Link href="/help" className="l">Help Center</Link><Link href="/brands" className="l">All Brands</Link><Link href="/blog" className="l">Blog</Link><Link href="/terms" className="l">Terms &amp; Conditions</Link><Link href="/privacy" className="l">Privacy Policy</Link></nav>
           </div>
 

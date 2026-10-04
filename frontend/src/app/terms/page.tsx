@@ -14,7 +14,7 @@ const SECTIONS: [string, string, ReactNode][] = [
   </>],
   ["payment", "Payment terms", <>
     <p>We strongly recommend confirming stock availability before making any payment. Online payments are received through the <b>SSLCOMMERZ</b> digital payment gateway, and additional gateway charges may apply to online payments.</p>
-    <p>If a payment needs to be refunded, it can take <b>10–15 working days</b> and may incur extra charges. Charges deducted during the original payment will not be refunded with a refund request. All payment terms and rights are reserved by SSLCOMMERZ. Please read these payment terms carefully before making any transaction, along with our EMI terms and Refund &amp; Return Policy.</p>
+    <p>If a payment needs to be refunded, it can take <b>10–15 working days</b> and may incur extra charges. Charges deducted during the original payment will not be refunded with a refund request. All payment terms and rights are reserved by SSLCOMMERZ. Please read these payment terms carefully before making any transaction, along with our EMI terms and <Link href="/refund">Refund &amp; Return Policy</Link>.</p>
   </>],
   ["listings", "Product listings", <>
     <p>ULTRA TECHNOLOGY strives for accuracy in all item descriptions, photographs, compatibility references, detailed specifications, pricing, links and any other product-related information on or referenced by our website.</p>
@@ -29,7 +29,7 @@ const SECTIONS: [string, string, ReactNode][] = [
   </>],
   ["rma", "RMA claim", <>
     <p>To claim a warranty, the customer must provide proof of purchase (invoice or cash receipt). Customers pay return delivery charges for all warranty services. ULTRA TECHNOLOGY reserves the right to refuse service to anyone.</p>
-    <p>ULTRA TECHNOLOGY cannot guarantee the compatibility of items. Please contact the manufacturer(s) directly if you have problems or concerns about compatibility. To learn more about refunds, returns and dead-on-arrival items, see our Return &amp; Refund Policy.</p>
+    <p>ULTRA TECHNOLOGY cannot guarantee the compatibility of items. Please contact the manufacturer(s) directly if you have problems or concerns about compatibility. To learn more about refunds, returns and dead-on-arrival items, see our <Link href="/refund">Return &amp; Refund Policy</Link>.</p>
   </>],
   ["damage", "Physical damage policy", <>
     <p>Physical damage to any product bought from ULTRA TECHNOLOGY voids its warranty coverage. Improper installation, physical damage, burn cases, removed or tampered stickers, and damage caused by liquid or mishandling will void the warranty.</p>

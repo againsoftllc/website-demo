@@ -75,7 +75,7 @@ export default function Header() {
               <a><svg viewBox="0 0 24 24"><rect x="1" y="6" width="14" height="11" /><path d="M15 10h4l3 3v4h-7" /></svg>Track Order</a>
               <hr />
               <Link href="/help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" /></svg>Help Center</Link>
-              <a><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" /></svg>Warranty / RMA</a>
+              <Link href="/warranty"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" /></svg>Warranty / RMA</Link>
               <div className="drop-sub">
                 <Link href="/contact#stores"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>Store Location<svg className="sub-chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg></Link>
                 <div className="drop-fly">
