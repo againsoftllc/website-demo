@@ -9,6 +9,7 @@ import { useCart } from "../cart/CartProvider";
 import LineArt from "../cart/LineArt";
 import Qty from "../cart/Qty";
 import Together from "./Together";
+import PaymentLogos from "../PaymentLogos";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const BD_PHONE = /^(?:\+?88)?01[3-9]\d{8}$/;
@@ -282,7 +283,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
               {payEff === "online" && (
                 <div className="co-paydetail">
                   <p>After confirming, you&apos;ll be redirected to <b>SSLCOMMERZ</b> to pay {tk(total)} securely.</p>
-                  <div className="pays"><i style={{ color: "#E2136E" }}>bKash</i><i style={{ color: "#EC1C24" }}>Nagad</i><i style={{ color: "#8C3494" }}>Rocket</i><i style={{ color: "#1A1F71" }}>VISA</i><i style={{ color: "#EB001B" }}>Mastercard</i><i style={{ color: "#2E77BC" }}>AMEX</i><i>DBBL Nexus</i></div>
+                  <PaymentLogos />
                 </div>
               )}
               {payEff === "cod" && <p className="co-paydetail">Pay <b>{tk(total)}</b> in cash when your order arrives. Please check the product and record an unboxing video before paying.</p>}

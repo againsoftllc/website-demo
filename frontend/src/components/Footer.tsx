@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Newsletter, ToTop } from "./FooterExtras";
 import MenuButton from "./MenuButton";
 import { WhatsApp } from "./Icon";
+import PaymentLogos, { SslcommerzLogo } from "./PaymentLogos";
 
 /* [name, role, logo bg, logo text] */
 const PARTNERS: [string, string, string, string][] = [
@@ -76,8 +77,8 @@ export default function Footer() {
           </div>
 
           <div className="f-pay">
-            <div className="ssl"><span className="lbl"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Secured payment by</span><span className="sslbox">SSL<span>COMMERZ</span></span></div>
-            <div className="pays"><i style={{ color: "#E2136E" }}>bKash</i><i style={{ color: "#EC1C24" }}>Nagad</i><i style={{ color: "#8C3494" }}>Rocket</i><i style={{ color: "#1A1F71" }}>VISA</i><i style={{ color: "#EB001B" }}>Mastercard</i><i style={{ color: "#2E77BC" }}>AMEX</i><i>DBBL Nexus</i><i style={{ background: "var(--amber)" }}>EMI · 29 Banks</i></div>
+            <div className="ssl"><span className="lbl"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Secured payment by</span><SslcommerzLogo /></div>
+            <PaymentLogos extra={<i className="emi">EMI · 29 Banks</i>} />
           </div>
           <div className="f-bot"><span>© 2026 Ultra Technology. All rights reserved. All prices include VAT.</span><span><a>Sitemap</a> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span><ToTop /></div>
           <div className="f-mark" aria-hidden>ULTRA<span>TECH</span></div>

@@ -74,7 +74,7 @@
 .co-paydetail{display:grid;gap:var(--s3);font-size:14px;color:var(--muted)}
 .co-paydetail b{color:var(--text)}
 .co-paydetail .pays{display:flex;flex-wrap:wrap;gap:6px}
-.co-paydetail .pays i{font-style:normal;height:30px;padding:0 10px;display:grid;place-items:center;border-radius:5px;background:#fff;color:#111;font-weight:800;font-size:11px;border:1px solid var(--line)}
+.co-paydetail .pays i{font-style:normal;height:34px;min-width:56px;padding:0 10px;display:grid;place-items:center;border-radius:5px;background:#fff;color:#111;font-weight:800;font-size:11px;border:1px solid var(--line)}
 .co-emi{grid-template-columns:1fr 1fr}
 .co-emi label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--text)}
 .co-emi p{grid-column:1/-1}
