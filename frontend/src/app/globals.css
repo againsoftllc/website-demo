@@ -20,7 +20,7 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 .btn-line{border:1px solid var(--line);background:var(--s-1)}.btn-line:hover{border-color:var(--red);color:var(--red)}
 
 /* ===== HEADER ===== */
-header{position:sticky;top:0;z-index:100;background:var(--bg)}
+.site-hdr{position:sticky;top:0;z-index:100;background:var(--bg)}
 .hdr{position:relative;z-index:3;border-bottom:1px solid var(--line);background:var(--bg)}
 .hdr .wrap{display:flex;align-items:center;gap:var(--s5);height:76px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;flex:none}
@@ -40,6 +40,17 @@ header{position:sticky;top:0;z-index:100;background:var(--bg)}
 .more:hover .drop,.more:focus-within .drop{visibility:visible;opacity:1;transform:none}
 .drop a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:var(--r-sm);color:var(--muted);font-size:14px}
 .drop a:hover{background:var(--s-2);color:var(--text)}.drop svg{width:17px;height:17px}
+.drop-sub{position:relative}
+.drop-sub .sub-chev{margin-left:auto;width:14px !important;height:14px !important;color:var(--dim)}
+.drop-fly{visibility:hidden;opacity:0;transform:translateX(6px);transition:.15s;position:absolute;right:calc(100% + 8px);top:-8px;width:300px;display:grid;gap:var(--s2);padding:var(--s2);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 24px 48px rgba(0,0,0,.45)}
+.drop-fly::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:12px}
+.drop-sub:hover .drop-fly,.drop-sub:focus-within .drop-fly{visibility:visible;opacity:1;transform:none}
+.drop-sub:hover>a{background:var(--s-2);color:var(--text)}
+.fly-branch{display:grid;gap:4px;padding:12px;border-radius:var(--r);background:var(--s-2)}
+.fly-branch .eyebrow{color:var(--red)}.fly-branch p{font-size:13px;line-height:1.5;color:var(--text)}.fly-branch small{font-size:11px;color:var(--muted)}
+.fly-acts{display:flex;gap:6px;margin-top:6px}
+.drop .fly-acts a.btn{height:32px;padding:0 10px;font-size:12px;border-radius:var(--r-sm);justify-content:center;gap:0}
+.drop .fly-acts a.btn-red{color:#fff;background:var(--red)}.drop .fly-acts a.btn-red:hover{background:var(--red-600);color:#fff}
 .drop hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 .actions{display:flex;gap:var(--s2);flex:none}
 .act{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--s-1);line-height:1.15}

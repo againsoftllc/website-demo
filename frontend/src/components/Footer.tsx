@@ -3,10 +3,8 @@ import { Newsletter, ToTop } from "./FooterExtras";
 import MenuButton from "./MenuButton";
 import { WhatsApp } from "./Icon";
 import ContactFab from "./ContactFab";
+import { BRANCHES, directionsUrl } from "@/lib/stores";
 import PaymentLogos, { SslcommerzLogo } from "./PaymentLogos";
-
-/* Google Maps directions to the showroom (origin = visitor's current location) */
-const MAP_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent("Ultra Technology, Multiplan Center, New Elephant Road, Dhaka 1205")}`;
 
 /* [name, role, logo bg, logo text] */
 const PARTNERS: [string, string, string, string][] = [
@@ -52,16 +50,16 @@ export default function Footer() {
               <h5>VISIT OUR STORE</h5>
               <div className="info"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg><p><small>Showroom</small>Shop #511-512, Level 5, ECS Computer City, Multiplan Center, New Elephant Road, Dhaka-1205</p></div>
               <div className="info"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z" /></svg><p><small>RMA &amp; Service Center</small>Suite 1413, Level 14, Multiplan Center, Dhaka-1205</p></div>
-              <a href={MAP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-line" style={{ background: "#111114", borderColor: "#2A2A31", color: "#fff", height: 40 }}>Get directions →</a>
+              <a href={directionsUrl(BRANCHES[0])} target="_blank" rel="noopener noreferrer" className="btn btn-line" style={{ background: "#111114", borderColor: "#2A2A31", color: "#fff", height: 40 }}>Get directions →</a>
             </div>
             <div>
               <h5>CALL US</h5>
               <div className="phones">
-                <a className="ph"><span>Sales &amp; Orders</span><b>01771-833944</b></a>
-                <a className="ph"><span>Online Support</span><b>01898-883491</b></a>
-                <a className="ph"><span>Corporate / Bulk</span><b>01898-883492</b></a>
-                <a className="ph"><span>Warranty</span><b>01898-883486</b></a>
-                <a className="ph"><span>Service Center</span><b>01898-883487</b></a>
+                <a className="ph" href="tel:+8801771833944"><span>Sales &amp; Orders</span><b>01771-833944</b></a>
+                <a className="ph" href="tel:+8801898883491"><span>Online Support</span><b>01898-883491</b></a>
+                <a className="ph" href="tel:+8801898883492"><span>Corporate / Bulk</span><b>01898-883492</b></a>
+                <a className="ph" href="tel:+8801898883486"><span>Warranty</span><b>01898-883486</b></a>
+                <a className="ph" href="tel:+8801898883487"><span>Service Center</span><b>01898-883487</b></a>
               </div>
             </div>
             <div>
@@ -76,8 +74,8 @@ export default function Footer() {
                 <a style={{ background: "#222" }} aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V2c1 3 3 4 6 4" /></svg></a>
               </div>
             </div>
-            <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><a className="l">Shipping &amp; Delivery</a><Link href="/terms#payment" className="l">Payment Terms</Link><a className="l">EMI Details</a><Link href="/terms#warranty" className="l">Warranty Terms</Link><a className="l">Refund &amp; Returns</a></nav>
-            <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about" className="l">About Ultratech</Link><a className="l">Contact Us</a><Link href="/brands" className="l">All Brands</Link><Link href="/blog" className="l">Blog</Link><Link href="/terms" className="l">Terms &amp; Conditions</Link><Link href="/privacy" className="l">Privacy Policy</Link></nav>
+            <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><Link href="/shipping" className="l">Shipping &amp; Delivery</Link><Link href="/terms#payment" className="l">Payment Terms</Link><Link href="/emi" className="l">EMI Details</Link><Link href="/terms#warranty" className="l">Warranty Terms</Link><a className="l">Refund &amp; Returns</a></nav>
+            <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about" className="l">About Ultratech</Link><Link href="/contact" className="l">Contact Us</Link><Link href="/help" className="l">Help Center</Link><Link href="/brands" className="l">All Brands</Link><Link href="/blog" className="l">Blog</Link><Link href="/terms" className="l">Terms &amp; Conditions</Link><Link href="/privacy" className="l">Privacy Policy</Link></nav>
           </div>
 
           <div className="f-pay">

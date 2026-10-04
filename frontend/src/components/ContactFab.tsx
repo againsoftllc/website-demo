@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { WhatsApp } from "./Icon";
+import { waLink } from "@/lib/stores";
 
-const WA_NUMBER = "8801771833944"; // sales hotline 01771-833944
 const MESSENGER_URL = "https://m.me/ultratechbd"; // TODO: confirm the Facebook page username
-const waLink = (text: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
 export default function ContactFab() {
   const [open, setOpen] = useState(false);
