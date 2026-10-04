@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Newsletter, ToTop } from "./FooterExtras";
 import MenuButton from "./MenuButton";
 import { WhatsApp } from "./Icon";
+import ContactFab from "./ContactFab";
 import PaymentLogos, { SslcommerzLogo } from "./PaymentLogos";
 
 /* [name, role, logo bg, logo text] */
@@ -85,10 +86,7 @@ export default function Footer() {
         </div>
       </footer>
 
-      <div className="fab">
-        <a style={{ background: "#25D366" }} aria-label="WhatsApp chat"><WhatsApp /></a>
-        <a style={{ background: "#0A7CFF" }} aria-label="Messenger"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg></a>
-      </div>
+      <ContactFab />
       <nav className="bnav" aria-label="Mobile">
         <Link href="/" className="on"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>Home</Link>
         <MenuButton />
