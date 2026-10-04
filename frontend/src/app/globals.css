@@ -213,6 +213,7 @@ footer{margin-top:var(--s8);background:#08080A;color:#E4E4E7;border-top:3px soli
 .pays i img{height:22px;width:auto;max-width:72px;object-fit:contain;display:block}
 .pays i.emi{background:var(--amber)}
 .f-bot{border-top:1px solid #1F1F24;padding-block:var(--s4);display:flex;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;font-size:12px;color:#71717A}
+.f-bot .dev{color:#A1A1AA;font-weight:700;text-decoration:underline;text-underline-offset:3px}.f-bot .dev:hover{color:var(--red)}
 .fab{position:fixed;right:20px;bottom:20px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .fab svg{width:24px;height:24px}.fab svg.fill{fill:currentColor;stroke:none}
 .fab-main{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--red);box-shadow:0 10px 24px rgba(0,0,0,.4);position:relative;transition:transform .2s,background .2s}

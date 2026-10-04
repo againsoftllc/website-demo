@@ -84,7 +84,7 @@ export default function Footer() {
             <div className="ssl"><span className="lbl"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Secured payment by</span><SslcommerzLogo /></div>
             <PaymentLogos extra={<i className="emi">EMI · 29 Banks</i>} />
           </div>
-          <div className="f-bot"><span>© 2026 Ultra Technology. All rights reserved. All prices include VAT.</span><span><a>Sitemap</a> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span><ToTop /></div>
+          <div className="f-bot"><span>© 2026 Ultra Technology. All rights reserved. All prices include VAT. Developed by <a href="https://againsoft.com" target="_blank" rel="noopener" className="dev">Againsoft Limited</a></span><span><a>Sitemap</a> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span><ToTop /></div>
           <div className="f-mark" aria-hidden>ULTRA<span>TECH</span></div>
         </div>
       </footer>
