@@ -30,7 +30,7 @@ const STOCK = [["In stock", "var(--green)"], ["Pre-order", "var(--amber)"], ["Ou
 const ENDPOINTS: [Resource, string, string][] = [
   ["products", "Products", "/products"], ["categories", "Categories", "/categories"], ["bundles", "Bundle offers", "/bundles"],
   ["bundleRules", "Bundle rules", "/settings/bundle-rules"], ["builds", "Custom PCs", "/custom-pcs"], ["posts", "Blog posts", "/posts"],
-  ["faqs", "FAQ", "/faqs"], ["banners", "Homepage banners", "/banners"], ["socials", "Social links", "/settings/socials"], ["uploads", "Image uploads", "/uploads"],
+  ["faqs", "FAQ", "/faqs"], ["banners", "Homepage banners", "/banners"], ["socials", "Social links", "/settings/socials"], ["menu", "Header menu", "/settings/menu"],["uploads", "Image uploads", "/uploads"],
   ["auth", "Admin sign-in", "/auth/login"],
 ];
 

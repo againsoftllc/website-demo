@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MENU } from "@/lib/data";
-import { megaHref, topHref } from "@/lib/nav";
+import { useMenu } from "@/lib/menu";
 import { useAuth } from "./auth/AuthProvider";
 import { useCart } from "./cart/CartProvider";
 import { useCompare } from "./compare/CompareProvider";
@@ -18,7 +17,8 @@ const QUICK: [string, string, string][] = [
 ];
 
 export default function MobileMenu({ open, onClose, onTheme }: { open: boolean; onClose: () => void; onTheme: () => void }) {
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const menuItems = useMenu();
   const { user, openModal, signOut } = useAuth();
   const { count, setDrawer } = useCart();
   const { ids } = useCompare();
@@ -54,29 +54,29 @@ export default function MobileMenu({ open, onClose, onTheme }: { open: boolean; 
 
           <h6 className="side-h">Shop by category</h6>
           <ul className="mm-cats">
-            {MENU.map(([name, cols]) => {
-              const isOpen = expanded === name;
+            {menuItems.map((m, i) => {
+              const isOpen = expanded === i;
               return (
-                <li key={name} className={isOpen ? "open" : ""}>
-                  {cols ? (
+                <li key={i} className={isOpen ? "open" : ""}>
+                  {m.columns.length > 0 ? (
                     <>
-                      <button onClick={() => setExpanded(isOpen ? null : name)} aria-expanded={isOpen}>
-                        {name}<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+                      <button onClick={() => setExpanded(isOpen ? null : i)} aria-expanded={isOpen}>
+                        {m.label}<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
                       </button>
                       {isOpen && (
                         <div className="mm-sub">
-                          <Link href={topHref(name)} onClick={onClose} className="mm-all">View all {name} →</Link>
-                          {cols.map(([h, links]) => (
-                            <div key={h}>
-                              <span className="eyebrow">{h}</span>
-                              <div className="mm-links">{links.map((x) => <Link key={x} href={megaHref(name, h, x)} onClick={onClose}>{x}</Link>)}</div>
+                          <Link href={m.href} onClick={onClose} className="mm-all">View all {m.label} →</Link>
+                          {m.columns.map((c, j) => (
+                            <div key={j}>
+                              <span className="eyebrow">{c.title}</span>
+                              <div className="mm-links">{c.links.map((x, k) => <Link key={k} href={x.href} onClick={onClose}>{x.label}</Link>)}</div>
                             </div>
                           ))}
                         </div>
                       )}
                     </>
                   ) : (
-                    <Link href={topHref(name)} onClick={onClose}>{name}</Link>
+                    <Link href={m.href} onClick={onClose}>{m.label}</Link>
                   )}
                 </li>
               );

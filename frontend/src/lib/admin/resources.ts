@@ -10,6 +10,7 @@ import { specRows } from "../compare";
 import { BANNERS, BUILDS, FAQ } from "../data";
 import { GOES_WITH, features, overview, sku, stockQty, warranty } from "../productInfo";
 import { CATEGORIES, PRODUCTS, type Product } from "../products";
+import { MENU_SETTINGS } from "../menu";
 import { SOCIAL_LINKS } from "../socials";
 import type { Collection, Key, Singleton } from "./api";
 import { slugify } from "./format";
@@ -139,6 +140,9 @@ export const db = {
     name: "socials", path: "/settings/socials",
     seed: () => SOCIAL_LINKS.map((s) => ({ ...s })),
   }),
+
+  /** defined next to the storefront's useMenu(), which reads it too */
+  menu: MENU_SETTINGS,
 
   bundleRules: singleton<BundleRules>({
     name: "bundleRules", path: "/settings/bundle-rules",

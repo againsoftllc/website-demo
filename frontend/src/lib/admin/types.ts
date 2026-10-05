@@ -6,6 +6,7 @@ import type { BundleType, Gift } from "../bundles";
 import type { IconKey } from "../data";
 import type { Post } from "../blog";
 import type { Condition, Stock } from "../products";
+import type { MenuItem } from "../menu";
 import type { SocialLink } from "../socials";
 
 export type Publish = "active" | "draft";
@@ -167,6 +168,9 @@ export type AdminBanner = {
 };
 
 export type Socials = SocialLink[];
+
+/** Header category bar + mobile menu, in display order. Singleton. */
+export type SiteMenu = MenuItem[];
 
 /** Signed-in admin, as returned by POST /auth/login. */
 export type AdminUser = { name: string; email: string; role: string };

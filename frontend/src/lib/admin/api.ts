@@ -17,7 +17,7 @@
      POST   /{path}                      T → T   (backend assigns product ids)
      PUT    /{path}/{id}                 T → T   (id in the URL is the old one when a slug changes)
      DELETE /{path}/{id}                 → 204
-     GET    /settings/{name}             → T     (social links, bundle rules)
+     GET    /settings/{name}             → T     (social links, bundle rules, header menu)
      PUT    /settings/{name}             T → T
      POST   /uploads                     multipart "file" → { url }
      POST   /auth/login                  { email, password } → AdminUser   (401 + { message } when wrong)
@@ -27,7 +27,7 @@ import type { Activity, AdminUser } from "./types";
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
 
-export type Resource = "products" | "categories" | "bundles" | "bundleRules" | "builds" | "posts" | "faqs" | "banners" | "socials" | "uploads" | "auth";
+export type Resource = "products" | "categories" | "bundles" | "bundleRules" | "builds" | "posts" | "faqs" | "banners" | "socials" | "menu" | "uploads" | "auth";
 export type Mode = "api" | "local";
 
 export const SOURCE: Record<Resource, Mode> = {
@@ -41,6 +41,7 @@ export const SOURCE: Record<Resource, Mode> = {
   builds: "local",
   faqs: "local",
   socials: "local",
+  menu: "local",
   auth: "local",
 };
 

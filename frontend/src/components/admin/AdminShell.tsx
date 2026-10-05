@@ -16,7 +16,7 @@ const NAV: [string, [string, string, AdIconName][]][] = [
   ["Catalog", [["/admin/products", "All Products", "box"], ["/admin/products/new", "Add Product", "plus"], ["/admin/categories", "Categories", "tag"]]],
   ["Offers", [["/admin/bundles", "Bundle Offers", "gift"], ["/admin/custom-pc", "Custom PCs", "pc"], ["/admin/banners", "Homepage Banners", "image"]]],
   ["Content", [["/admin/blog", "Blog Posts", "file"], ["/admin/faq", "FAQ", "help"]]],
-  ["Settings", [["/admin/socials", "Social Links", "share"]]],
+  ["Settings", [["/admin/menu", "Header Menu", "menu"], ["/admin/socials", "Social Links", "share"]]],
 ];
 const LINKS = NAV.flatMap(([, items]) => items);
 

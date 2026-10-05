@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { MENU, pad2 } from "@/lib/data";
-import { OPEN_MENU_EVENT, megaHref, topHref } from "@/lib/nav";
+import { pad2 } from "@/lib/data";
+import { useMenu } from "@/lib/menu";
+import { OPEN_MENU_EVENT } from "@/lib/nav";
 import AccountMenu from "./auth/AccountMenu";
 import { useCart } from "./cart/CartProvider";
 import { useCompare } from "./compare/CompareProvider";
@@ -21,6 +22,7 @@ export default function Header() {
   const { count, setDrawer } = useCart();
   const { ids: compareIds, ready: compareReady } = useCompare();
   const [menu, setMenu] = useState(false);
+  const menuItems = useMenu();
   const path = usePathname();
   const closeMenu = useCallback(() => setMenu(false), []);
 
@@ -97,13 +99,13 @@ export default function Header() {
         </div>
       </div></div>
       <nav className="cat" aria-label="Categories"><div className="wrap"><ul className="menu" id="menu">
-        {MENU.map(([name, cols]) => (
-          <li key={name}>
-            <Link href={topHref(name)}>{name}{cols && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
-            {cols && (
+        {menuItems.map((m, i) => (
+          <li key={i}>
+            <Link href={m.href}>{m.label}{m.columns.length > 0 && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
+            {m.columns.length > 0 && (
               <div className="mega"><div className="wrap">
-                {cols.map(([h, links]) => (
-                  <div key={h}><h6 className="eyebrow">{h}</h6>{links.map((x) => <Link key={x} href={megaHref(name, h, x)}>{x}</Link>)}</div>
+                {m.columns.map((c, j) => (
+                  <div key={j}><h6 className="eyebrow">{c.title}</h6>{c.links.map((x, k) => <Link key={k} href={x.href}>{x.label}</Link>)}</div>
                 ))}
               </div></div>
             )}
