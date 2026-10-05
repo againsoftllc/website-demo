@@ -1,7 +1,7 @@
 /* ===== BRAND LOGO TILE ===== */
 .blogo{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;font-weight:800;font-size:11px;letter-spacing:.02em;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.blogo.lg{width:64px;height:64px;border-radius:16px;font-size:15px}
-.blogo.xl{width:110px;height:110px;border-radius:24px;font-size:24px;box-shadow:0 20px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.1)}
+.blogo.lg{width:64px;height:64px;border-radius:12px;font-size:15px}
+.blogo.xl{width:110px;height:110px;border-radius:16px;font-size:24px;box-shadow:0 20px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.1)}
 
 /* homepage "Brands We Supply" tiles */
 .brand{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 14px;letter-spacing:0;font-size:14px;position:relative;overflow:hidden}
