@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ASSEMBLY_FEE, SLOTS, allPicked, checks, decodeBuild, encodeBuild, power, slotByKey, type Build, type SlotKey, type Tab } from "@/lib/builder";
+import { SLOTS, allPicked, checks, decodeBuild, encodeBuild, power, slotByKey, type Build, type SlotKey, type Tab } from "@/lib/builder";
 import { tk } from "@/lib/data";
 import type { Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
@@ -10,6 +10,10 @@ import ConfirmDialog from "../ConfirmDialog";
 import ProductArt from "../shop/ProductArt";
 import Overview from "./Overview";
 import Picker from "./Picker";
+import BuilderSkeleton from "./Skeleton";
+
+/** how long the loading skeleton shows at least */
+const SKELETON_MS = 1000;
 
 const KEY = "ultratech-build";
 const TABS: [Tab, string][] = [["overview", "Overview"], ["components", "Components"], ["extras", "Extras"], ["peripherals", "Peripherals"]];
@@ -24,10 +28,11 @@ export type BuilderApi = {
 
 export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab; initialSlot?: SlotKey }) {
   const router = useRouter();
-  const { add, addService } = useCart();
+  const { add } = useCart();
   const [build, setBuild] = useState<Build>({});
-  const [assembly, setAssembly] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [minWait, setMinWait] = useState(true);
+  const [cartOpen, setCartOpen] = useState(false);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [slot, setSlot] = useState<SlotKey>(initialSlot ?? (initialTab === "extras" ? "fans" : initialTab === "peripherals" ? "monitor" : "chassis"));
   const [toast, setToast] = useState("");
@@ -39,11 +44,10 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
     try {
       const shared = new URLSearchParams(window.location.search).get("b");
       const saved = localStorage.getItem(KEY);
-      const data = shared ? { build: decodeBuild(shared), assembly: false } : saved ? JSON.parse(saved) : null;
+      const data = shared ? { build: decodeBuild(shared) } : saved ? JSON.parse(saved) : null;
       if (data) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setBuild(data.build ?? {});
-        setAssembly(!!data.assembly);
       }
     } catch {}
     setLoaded(true);
@@ -51,13 +55,28 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
 
   useEffect(() => {
     if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ build, assembly })); } catch {}
-  }, [build, assembly, loaded]);
+    try { localStorage.setItem(KEY, JSON.stringify({ build })); } catch {}
+  }, [build, loaded]);
+
+  // Escape folds the cart card back to its slim row
+  useEffect(() => {
+    if (!cartOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setCartOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cartOpen]);
+
+  // keep the skeleton up for a moment on first load so the page doesn't pop in piece by piece
+  useEffect(() => {
+    const t = setTimeout(() => setMinWait(false), SKELETON_MS);
+    return () => clearTimeout(t);
+  }, []);
 
   // keep tab + slot in the address bar (drops a consumed ?b=)
   useEffect(() => {
     const sp = new URLSearchParams();
-    if (tab !== "overview") { sp.set("tab", tab); sp.set("slot", slot); }
+    if (tab !== "components") sp.set("tab", tab);
+    if (tab !== "overview") sp.set("slot", slot);
     const s = sp.toString();
     window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
   }, [tab, slot]);
@@ -98,11 +117,12 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
   const { draw, recommended } = useMemo(() => power(build), [build]);
   const parts = picked.reduce((s, x) => s + x.product.price * x.qty, 0);
   const was = picked.reduce((s, x) => s + (x.product.old ?? x.product.price) * x.qty, 0);
-  const total = parts + (assembly && picked.length ? ASSEMBLY_FEE : 0);
   const save = was - parts;
   const errors = issues.filter((c) => c.level === "error").length;
   const warns = issues.filter((c) => c.level === "warn").length;
   const unavailable = picked.filter((x) => x.product.stock === "Out of stock");
+  const status = !picked.length ? "" : errors ? "bad" : warns ? "warn" : "good";
+  const statusText = !picked.length ? "Start by choosing a part" : errors ? `${errors} compatibility issue${errors > 1 ? "s" : ""}` : warns ? `${warns} thing${warns > 1 ? "s" : ""} to check` : "All parts compatible";
 
   const share = async () => {
     const url = `${window.location.origin}/pc-builder?b=${encodeBuild(build)}`;
@@ -111,19 +131,20 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
   };
   const clearBuild = () => {
     setConfirmReset(false);
-    setBuild({}); setAssembly(false); setTab("overview"); setToast("Build cleared");
+    setBuild({}); setTab("overview"); setToast("Build cleared");
   };
   const reset = () => (picked.length ? setConfirmReset(true) : clearBuild());
   const toCart = () => {
     picked.filter((x) => x.product.stock !== "Out of stock").forEach((x) => add(x.product.id, x.qty));
-    if (assembly) addService("assembly");
     router.push("/cart");
   };
 
   const api: BuilderApi = { build, choose, setQty, drop, open };
 
+  if (minWait || !loaded) return <BuilderSkeleton tab={tab} />;
+
   return (
-    <div className="wrap pcb-page">
+    <div className="wrap pcb-page pcb-in">
       <div className="pcb-bar">
         <nav className="pcb-tabs" role="tablist" aria-label="Builder sections">
           {TABS.map(([t, label]) => {
@@ -152,28 +173,38 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
             return <Picker key={active} api={api} tab={tab} slot={active} setSlot={setSlot} />;
           })()}
 
-      <div className="pcb-total">
-        <div className="tt-left">
-          <span className="tt-label">Total
-            <span className="tip" tabIndex={0}>i<span role="tooltip">Parts {tk(parts)}{assembly && picked.length ? ` + assembly ${tk(ASSEMBLY_FEE)}` : ""}. All prices include VAT.</span></span>
-          </span>
-          <div>
-            {save > 0 && <span className="tt-save">Save {tk(save)} <em>-{Math.round((save / was) * 100)}%</em></span>}
-            <b>{tk(total)}</b>
-            {save > 0 && <s>Was {tk(was + (assembly && picked.length ? ASSEMBLY_FEE : 0))}</s>}
+      {/* compact cart card: one slim row (total + cart); click it to open the details above */}
+      <div className={`pcb-total ${cartOpen ? "open" : ""}`}>
+        {cartOpen && (
+          <div className="tt-more" id="pcb-cart-more">
+            <div className="tt-lines">
+              <div><span>Parts ({picked.length})</span><b>{tk(parts)}</b></div>
+              {save > 0 && <div className="sv"><span>You save <em>-{Math.round((save / was) * 100)}%</em></span><b>{tk(save)}</b></div>}
+              {save > 0 && <div><span>Was</span><s>{tk(was)}</s></div>}
+              <small>All prices include VAT.</small>
+            </div>
+            <div className={`tt-status ${status}`}>
+              {statusText}
+              {unavailable.length > 0 && <small>{unavailable.length} out-of-stock part{unavailable.length > 1 ? "s" : ""} won&apos;t be added</small>}
+            </div>
+            <button className="btn btn-red tt-go" disabled={!picked.length} onClick={toCart}>
+              Go to Cart <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
+            </button>
           </div>
+        )}
+        <div className="tt-bar">
+          <button className="tt-toggle" onClick={() => setCartOpen((o) => !o)} aria-expanded={cartOpen} aria-controls="pcb-cart-more" title={cartOpen ? "Hide details" : "Show details"}>
+            <span className="tt-label">Total</span>
+            <b>{tk(parts)}</b>
+            {save > 0 && <em className="tt-pct">-{Math.round((save / was) * 100)}%</em>}
+            <i className={`tt-dot ${status}`} title={statusText} aria-label={statusText} />
+            <svg className="tt-chev" viewBox="0 0 24 24" aria-hidden><path d="m18 15-6-6-6 6" /></svg>
+          </button>
+          <button className="tt-cart" disabled={!picked.length} onClick={toCart} aria-label="Go to cart" title="Go to cart">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
+            {picked.length > 0 && <span>{picked.length}</span>}
+          </button>
         </div>
-        <div className={`tt-status ${!picked.length ? "" : errors ? "bad" : warns ? "warn" : "good"}`}>
-          {!picked.length ? "Start by choosing a part" : errors ? `${errors} compatibility issue${errors > 1 ? "s" : ""}` : warns ? `${warns} thing${warns > 1 ? "s" : ""} to check` : "All parts compatible"}
-          {unavailable.length > 0 && <small>{unavailable.length} out-of-stock part{unavailable.length > 1 ? "s" : ""} won&apos;t be added</small>}
-        </div>
-        <label className="switch">
-          <input type="checkbox" checked={assembly} onChange={(e) => setAssembly(e.target.checked)} />
-          <span className="track" /><span>Build it for me! <em>+{tk(ASSEMBLY_FEE)}</em></span>
-        </label>
-        <button className="btn btn-red tt-go" disabled={!picked.length} onClick={toCart}>
-          Go to Cart <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
-        </button>
       </div>
 
       {toast && <div className="pcb-toast" role="status">{toast}</div>}
@@ -182,7 +213,7 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
         open={confirmReset}
         tone="danger"
         title="Reset this build?"
-        message={<>All <b>{picked.length} part{picked.length > 1 ? "s" : ""}</b> will be removed from your build{assembly ? " and the assembly service turned off" : ""}. This can&apos;t be undone.</>}
+        message={<>All <b>{picked.length} part{picked.length > 1 ? "s" : ""}</b> will be removed from your build. This can&apos;t be undone.</>}
         confirmLabel="Yes, reset build"
         cancelLabel="Keep my build"
         onConfirm={clearBuild}
@@ -193,7 +224,7 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
             {picked.slice(0, 6).map((x) => <span key={`${x.slot.key}-${x.product.id}`} title={x.product.name}><ProductArt p={x.product} /></span>)}
             {picked.length > 6 && <span className="more">+{picked.length - 6}</span>}
           </div>
-          <div className="cf-total"><small>Build total</small><b>{tk(total)}</b></div>
+          <div className="cf-total"><small>Build total</small><b>{tk(parts)}</b></div>
         </div>
       </ConfirmDialog>
     </div>

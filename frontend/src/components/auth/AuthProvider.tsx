@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { lockScroll } from "@/lib/scrollLock";
 
 export type Mode = "login" | "register";
 export type User = { name: string; email: string };
@@ -30,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.style.overflow = modal ? "hidden" : "";
+    if (modal) return lockScroll();
   }, [modal]);
 
   const signIn = useCallback((u: User) => {

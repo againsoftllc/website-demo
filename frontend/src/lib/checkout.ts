@@ -15,15 +15,12 @@ export const COUPONS: Record<string, number> = { ULTRA10: 10, WELCOME5: 5 };
 /** demo gift certificates: code → fixed amount */
 export const GIFTS: Record<string, number> = { GIFT500: 500, GIFT1000: 1000 };
 
-export type PayKey = "online" | "cod" | "emi";
+export type PayKey = "online" | "cod";
 export const PAYMENTS: Record<PayKey, { label: string; hint: string }> = {
   online: { label: "Credit / Debit Card, bKash, Nagad, DBBL Nexus", hint: "Secure payment via SSLCOMMERZ" },
   cod: { label: "Cash on Delivery", hint: "Inside Dhaka only" },
-  emi: { label: "0% EMI (Credit Card)", hint: "29 banks · 3 to 36 months" },
 };
-export const EMI_BANKS = ["BRAC Bank", "City Bank", "Eastern Bank", "Dutch-Bangla Bank", "Standard Chartered", "Prime Bank", "Mutual Trust Bank", "Southeast Bank"];
-export const EMI_MONTHS = [3, 6, 9, 12, 18, 24, 36];
-/** EMI needs a minimum order value */
+/** EMI (offered on product pages) needs a minimum order value */
 export const EMI_MIN = 5000;
 
 export const discountFor = (subtotal: number, coupon?: string) => (coupon && COUPONS[coupon] ? Math.round((subtotal * COUPONS[coupon]) / 100) : 0);

@@ -2,25 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { MENU, pad2 } from "@/lib/data";
-import { OPEN_MENU_EVENT, megaHref, topHref } from "@/lib/nav";
+import { pad2 } from "@/lib/data";
+import { useMenu } from "@/lib/menu";
+import { OPEN_MENU_EVENT } from "@/lib/nav";
 import AccountMenu from "./auth/AccountMenu";
 import { useCart } from "./cart/CartProvider";
 import { useCompare } from "./compare/CompareProvider";
 import { Cart } from "./Icon";
 import MobileMenu from "./MobileMenu";
+import SearchBox from "./SearchBox";
+import { BRANCHES, directionsUrl, tel } from "@/lib/stores";
 
 const DEAL_START = 16 * 3600 + 16 * 60 + 27;
 
 export default function Header() {
   const [t, setT] = useState(DEAL_START);
-  const [q, setQ] = useState("");
-  const router = useRouter();
   const { count, setDrawer } = useCart();
   const { ids: compareIds, ready: compareReady } = useCompare();
   const [menu, setMenu] = useState(false);
+  const menuItems = useMenu();
   const path = usePathname();
   const closeMenu = useCallback(() => setMenu(false), []);
 
@@ -47,7 +49,7 @@ export default function Header() {
   const dz = [(t / 3600) | 0, ((t % 3600) / 60) | 0, t % 60].map(pad2).join(":");
 
   return (
-    <header>
+    <header className="site-hdr">
       <div className="hdr"><div className="wrap">
         <button className="ib burger" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}>
           <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
@@ -56,10 +58,7 @@ export default function Header() {
           <Image className="logo-light" src="/ultra-technology-header-logo-2-250x83.png.webp" alt="Ultra Technology" width={250} height={83} priority unoptimized />
           <Image className="logo-dark" src="/logo-dark.png" alt="Ultra Technology" width={250} height={83} priority unoptimized />
         </Link>
-        <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/category/all?q=${encodeURIComponent(q.trim())}` : "/category/all"); }}>
-          <input aria-label="Search" placeholder="Search products, brands, models…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <button aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
-        </form>
+        <SearchBox />
         <div className="icons">
           <button className="ib hide-m" id="theme" aria-label="Dark / Light" onClick={toggleTheme}><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg></button>
           <Link href="/compare" className="ib hide-m" aria-label={`Compare, ${compareIds.length} products`} title="Product comparison"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" /></svg>{compareReady && compareIds.length > 0 && <i>{compareIds.length}</i>}</Link>
@@ -70,12 +69,27 @@ export default function Header() {
               <Link href="/bundles"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="1" /><path d="M12 8v13M3 12h18" /></svg>Bundles &amp; Combos</Link>
               <Link href="/#deals"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /></svg>Promotions</Link>
               <Link href="/category/all?sort=discount"><svg viewBox="0 0 24 24"><path d="m23 18-9.5-9.5-5 5L1 6" /><path d="M17 18h6v-6" /></svg>Price Drops</Link>
-              <a><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg>EMI Details</a>
+              <Link href="/emi"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg>EMI Details</Link>
               <a><svg viewBox="0 0 24 24"><rect x="1" y="6" width="14" height="11" /><path d="M15 10h4l3 3v4h-7" /></svg>Track Order</a>
               <hr />
-              <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" /></svg>Help Center</a>
-              <a><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" /></svg>Warranty / RMA</a>
-              <a><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>Store Location</a>
+              <Link href="/help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" /></svg>Help Center</Link>
+              <Link href="/warranty"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" /></svg>Warranty / RMA</Link>
+              <div className="drop-sub">
+                <Link href="/contact#stores"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>Store Location<svg className="sub-chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg></Link>
+                <div className="drop-fly">
+                  {BRANCHES.map((b) => (
+                    <div key={b.id} className="fly-branch">
+                      <span className="eyebrow">{b.name}</span>
+                      <p>{b.address}</p>
+                      <small>{b.hours}</small>
+                      <div className="fly-acts">
+                        <a href={directionsUrl(b)} target="_blank" rel="noopener noreferrer" className="btn btn-red">Get directions</a>
+                        <a href={tel(b.phone)} className="btn btn-line">{b.phone}</a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
               <Link href="/blog"><svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" /></svg>Blog</Link>
             </div></div>
         </div>
@@ -85,13 +99,13 @@ export default function Header() {
         </div>
       </div></div>
       <nav className="cat" aria-label="Categories"><div className="wrap"><ul className="menu" id="menu">
-        {MENU.map(([name, cols]) => (
-          <li key={name}>
-            <Link href={topHref(name)}>{name}{cols && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
-            {cols && (
+        {menuItems.map((m, i) => (
+          <li key={i}>
+            <Link href={m.href}>{m.label}{m.columns.length > 0 && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
+            {m.columns.length > 0 && (
               <div className="mega"><div className="wrap">
-                {cols.map(([h, links]) => (
-                  <div key={h}><h6 className="eyebrow">{h}</h6>{links.map((x) => <Link key={x} href={megaHref(name, h, x)}>{x}</Link>)}</div>
+                {m.columns.map((c, j) => (
+                  <div key={j}><h6 className="eyebrow">{c.title}</h6>{c.links.map((x, k) => <Link key={k} href={x.href}>{x.label}</Link>)}</div>
                 ))}
               </div></div>
             )}

@@ -22,7 +22,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
 
   const sp = await searchParams;
   const query: Query = {};
-  for (const k of ["q", "brand", "cond", "stock", "min", "max", "sort", "per", "page"] as const) {
+  for (const k of ["q", "brand", "stock", "min", "max", "sort", "per", "page"] as const) {
     const v = sp[k];
     if (typeof v === "string") query[k] = v;
   }

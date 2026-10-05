@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { BUILDS, tk, type IconKey } from "@/lib/data";
-import { BRAND_LIST, TOP_BRANDS } from "@/lib/brands";
+import { BRAND_LIST, LOGO_BRANDS } from "@/lib/brands";
 import { POSTS } from "@/lib/blog";
 import { BUNDLES } from "@/lib/bundles";
+import { featuredProducts } from "@/lib/productInfo";
 import { CATEGORIES, countIn } from "@/lib/products";
-import BrandLogo from "./brands/BrandLogo";
 import { PostCard } from "./blog/BlogList";
 import BundleCard from "./bundles/BundleCard";
 import { Arrow, Cart, Icon } from "./Icon";
 import RailNav from "./RailNav";
+import ProductCard from "./shop/ProductCard";
 
 export function Categories() {
   return (
@@ -19,6 +20,15 @@ export function Categories() {
           <Link key={c.slug} href={`/category/${c.slug}`} className="cat"><div className="ic"><Icon k={c.icon} /></div><b>{c.name}</b><span>{countIn(c.slug)} products</span></Link>
         ))}
       </div>
+    </section>
+  );
+}
+
+export function FeaturedProducts() {
+  return (
+    <section className="wrap sec">
+      <div className="head"><div><span className="eyebrow">Trending now</span><h2>Popular Products</h2></div><Link href="/category/all" className="more-link">View all products <Arrow /></Link></div>
+      <div className="grid">{featuredProducts(12).map((p) => <ProductCard key={p.id} p={p} />)}</div>
     </section>
   );
 }
@@ -48,7 +58,7 @@ const SPEC_ICONS: IconKey[] = ["cpu", "gpu", "ram", "ssd"];
 
 export function Builds() {
   return (
-    <section className="wrap sec">
+    <section className="wrap sec" id="custom-pc">
       <div className="head"><div><span className="eyebrow">Ready to customize</span><h2>Explore The Best Prebuilt &amp; Custom Gaming PC</h2></div><RailNav id="builds" /></div>
       <div className="rail builds" id="builds">
         {BUILDS.map((p, i) => (
@@ -70,11 +80,24 @@ export function Brands() {
   return (
     <section className="wrap sec">
       <div className="head"><div><span className="eyebrow">Authorized</span><h2>Brands We Supply</h2></div><Link href="/brands" className="more-link">All {BRAND_LIST.length} brands A–Z <Arrow /></Link></div>
-      <div className="brands" id="brands">
-        {TOP_BRANDS.map((b) => (
-          <Link key={b.slug} href={`/brands/${b.slug}`} className="brand">
-            <BrandLogo b={b} /><span><b>{b.name}</b><em>{b.count} products</em></span>
-          </Link>
+      {/* two rows drifting in opposite directions; each list is doubled so the loop has no seam */}
+      <div className="bm" aria-label="Brands">
+        {[LOGO_BRANDS.filter((_, i) => i % 2 === 0), LOGO_BRANDS.filter((_, i) => i % 2 === 1)].map((row, r) => (
+          <div key={r} className={`bm-row ${r ? "rev" : ""}`}>
+            {[0, 1].map((dup) => (
+              <ul key={dup} className="bm-track" aria-hidden={dup === 1}>
+                {row.map((b) => (
+                  <li key={b.slug}>
+                    <Link href={`/brands/${b.slug}`} className="bm-item" tabIndex={dup ? -1 : undefined}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <span className="bm-logo"><img src={b.logo} alt={`${b.name} logo`} loading="lazy" /></span>
+                      <span className="bm-meta"><b>{b.name}</b><em>{b.count} products</em></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
         ))}
       </div>
     </section>

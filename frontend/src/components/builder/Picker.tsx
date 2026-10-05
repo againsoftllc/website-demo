@@ -6,6 +6,7 @@ import { ic, tk } from "@/lib/data";
 import { productHref, stockClass, type Product } from "@/lib/products";
 import CompareButton from "../compare/CompareButton";
 import ProductArt from "../shop/ProductArt";
+import SlotArt from "./SlotArt";
 import type { BuilderApi } from "./PcBuilder";
 
 const SORTS = [["popular", "Most popular"], ["price-asc", "Price: Low to High"], ["price-desc", "Price: High to Low"], ["discount", "Biggest discount"]] as const;
@@ -49,24 +50,36 @@ export default function Picker({ api, tab, slot, setSlot }: { api: BuilderApi; t
       <aside className="pk-slots">
         {SLOTS.filter((x) => x.tab === tab).map((x) => {
           const picks = pickedIn(build, x.key);
+          const bg = picks[0]?.product.image;
           return (
-            <div key={x.key} className={`pk-card ${x.key === slot ? "on" : ""} ${picks.length ? "has" : ""}`}>
-              <button className="pk-head" onClick={() => setSlot(x.key)}>
-                <svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ic[x.icon] }} />
-                <span><b>{x.label}</b><small>{picks.length ? `${picks.length} selected` : "Please select"}</small></span>
-              </button>
-              {picks.map(({ product: p, qty }) => (
-                <div key={p.id} className="pk-pick">
-                  <span className="thumb"><ProductArt p={p} /></span>
-                  <span className="pk-pn"><span>{p.name}</span><b>{tk(p.price)}{x.multi && <em> each</em>}</b></span>
-                  {x.multi && (
-                    <select value={qty} onChange={(e) => setQty(x.key, p.id, +e.target.value)} aria-label={`Quantity of ${p.name}`}>
-                      {Array.from({ length: x.key === "memory" ? 4 : 8 }, (_, i) => <option key={i + 1}>{i + 1}</option>)}
-                    </select>
-                  )}
-                  <button className="rm" aria-label={`Remove ${p.name}`} onClick={() => drop(x.key, p.id)}><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg></button>
-                </div>
-              ))}
+            <div key={x.key} className={`pk-card ${x.key === slot ? "on" : ""} ${picks.length ? "has chosen" : ""}`}>
+              {bg && <span className="pk-bg" style={{ backgroundImage: `url(${bg})` }} aria-hidden />}
+              {picks.length ? (
+                // the card becomes the chosen part(s): photo, name, price, (quantity), remove — the first row carries the slot title
+                picks.map(({ product: p, qty }, i) => (
+                  <div key={p.id} className={`pk-chosen ${i ? "more" : ""}`}>
+                    <button className="pk-head" onClick={() => setSlot(x.key)} aria-label={`${x.label}: ${p.name}, ${tk(p.price)}`}>
+                      <span className="pk-thumb"><ProductArt p={p} /></span>
+                      <span>
+                        {i === 0 && <b>{x.label}{picks.length > 1 && <span className="pk-n" title={`${picks.length} selected`}>{picks.length}</span>}</b>}
+                        <span className="pk-cname" title={p.name}>{p.name}</span>
+                        <em>{tk(p.price)}{x.multi && <i> each</i>}</em>
+                      </span>
+                    </button>
+                    {x.multi && (
+                      <select value={qty} onChange={(e) => setQty(x.key, p.id, +e.target.value)} aria-label={`Quantity of ${p.name}`}>
+                        {Array.from({ length: x.key === "memory" ? 4 : 8 }, (_, n) => <option key={n + 1}>{n + 1}</option>)}
+                      </select>
+                    )}
+                    <button className="rm" aria-label={`Remove ${p.name}`} onClick={() => drop(x.key, p.id)}><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg></button>
+                  </div>
+                ))
+              ) : (
+                <button className="pk-head" onClick={() => setSlot(x.key)}>
+                  <SlotArt slot={x} size={56} />
+                  <span><b>{x.label}</b><small>Please select</small></span>
+                </button>
+              )}
             </div>
           );
         })}

@@ -8,6 +8,7 @@ import { CartProvider } from "@/components/cart/CartProvider";
 import CartToast from "@/components/cart/CartToast";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import SiteChrome from "@/components/SiteChrome";
 import "./globals.css";
 import "./shop.css";
 import "./auth.css";
@@ -51,13 +52,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
         <CartProvider>
         <CompareProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <CartDrawer />
-          <CartToast />
-          <AuthModal />
-          <CompareDock />
+          <SiteChrome header={<Header />} footer={<><Footer /><CartDrawer /><CartToast /><AuthModal /><CompareDock /></>}>
+            {children}
+          </SiteChrome>
         </CompareProvider>
         </CartProvider>
         </AuthProvider>

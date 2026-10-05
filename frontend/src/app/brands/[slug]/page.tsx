@@ -22,7 +22,7 @@ export default async function BrandPage({ params, searchParams }: PageProps<"/br
 
   const sp = await searchParams;
   const query: Query = {};
-  for (const k of ["cat", "cond", "stock", "min", "max", "sort", "per", "page"] as const) {
+  for (const k of ["cat", "stock", "min", "max", "sort", "per", "page"] as const) {
     const v = sp[k];
     if (typeof v === "string") query[k] = v;
   }

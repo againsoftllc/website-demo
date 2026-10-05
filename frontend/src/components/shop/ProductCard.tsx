@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { tk } from "@/lib/data";
+import { highlights, offerOf } from "@/lib/productInfo";
 import { productHref, stockClass, type Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
 import CompareButton from "../compare/CompareButton";
+import { OfferSeal, OfferTimer } from "./Offer";
 import ProductArt from "./ProductArt";
 
 export default function ProductCard({ p }: { p: Product }) {
@@ -13,6 +15,7 @@ export default function ProductCard({ p }: { p: Product }) {
   const [fav, setFav] = useState(false);
   const [added, setAdded] = useState(false);
   const out = p.stock === "Out of stock";
+  const offer = offerOf(p);
 
   useEffect(() => {
     if (!added) return;
@@ -28,9 +31,16 @@ export default function ProductCard({ p }: { p: Product }) {
       <CompareButton id={p.id} />
       {p.old && <span className="off">-{Math.round((1 - p.price / p.old) * 100)}%</span>}
       {p.condition !== "New" && <span className="cond">{p.condition}</span>}
-      <Link href={productHref(p)} className="pimg" tabIndex={-1} aria-hidden><ProductArt p={p} /></Link>
+      {/* the offer strip sits on the photo, so cards with and without an offer keep the same layout */}
+      <div className="pmedia">
+        <Link href={productHref(p)} className="pimg" tabIndex={-1} aria-hidden>
+          <ProductArt p={p} />
+          {offer && <OfferSeal label={offer} />}
+        </Link>
+        {offer && <p className="poffer"><span><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg>{offer}</span><span>Ends in <OfferTimer p={p} /></span></p>}
+      </div>
       <h3 title={p.name}><Link href={productHref(p)}>{p.name}</Link></h3>
-      <p className="pspec">{p.spec}</p>
+      <ul className="pbul">{highlights(p).map((h) => <li key={h} title={h}>{h}</li>)}</ul>
       <div className="pfoot">
         <div>
           <span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>

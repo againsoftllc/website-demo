@@ -4,6 +4,7 @@ import { SLOTS, pickedIn, type Check } from "@/lib/builder";
 import { ic, tk } from "@/lib/data";
 import { stockClass } from "@/lib/products";
 import ProductArt from "../shop/ProductArt";
+import SlotArt from "./SlotArt";
 import type { BuilderApi } from "./PcBuilder";
 
 const Trash = () => <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg>;
@@ -38,7 +39,7 @@ export default function Overview({ api, issues }: { api: BuilderApi; issues: Che
           return (
             <div key={s.key} className={`ov-row ${picks.length ? "has" : ""}`}>
               <button className="ov-slot" onClick={() => open(s.key)}>
-                <svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ic[s.icon] }} />
+                <SlotArt slot={s} size={64} />
                 <span>{s.label}</span>
               </button>
               <div className="ov-body">

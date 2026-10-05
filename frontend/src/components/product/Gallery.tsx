@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ic } from "@/lib/data";
 import { catBySlug, type Product } from "@/lib/products";
+import { OfferSeal } from "../shop/Offer";
 
 const SHOTS = ["Front", "Angle", "Detail", "In the box", "Specs"];
 /* with a real photo: the photo plus the drawn spec card */
@@ -51,7 +52,8 @@ function Shot({ p, view }: { p: Product; view: number }) {
   );
 }
 
-export default function Gallery({ p }: { p: Product }) {
+/** `offer`: label of a running promotion, stamped on the photo corner */
+export default function Gallery({ p, offer }: { p: Product; offer?: string | null }) {
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState(false);
   const VIEWS = p.image ? PHOTO : SHOTS;
@@ -61,6 +63,7 @@ export default function Gallery({ p }: { p: Product }) {
     <div className="pd-gallery">
       <div className={`pd-stage ${zoom ? "zoom" : ""}`} onClick={() => setZoom((z) => !z)} role="img" aria-label={`${p.name} — ${VIEWS[i]} view`}>
         <Shot p={p} view={i} />
+        {offer && <span className="pd-seal"><OfferSeal label={offer} /></span>}
         <button className="harrow l" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Previous image"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg></button>
         <button className="harrow r" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Next image"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg></button>
         <span className="pd-count">{i + 1} / {VIEWS.length}</span>

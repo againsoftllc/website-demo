@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ic, tk } from "@/lib/data";
-import { CATEGORIES, PRODUCTS, catBySlug, countIn, type Condition, type Product, type Stock } from "@/lib/products";
+import { categoryIntro } from "@/lib/productInfo";
+import { PRODUCTS, catBySlug, type Product, type Stock } from "@/lib/products";
 import type { Brand } from "@/lib/brands";
 import BrandLogo from "../brands/BrandLogo";
+import CategoryBanner from "./CategoryBanner";
 import Pagination from "./Pagination";
+import PriceRange from "./PriceRange";
 import ProductCard from "./ProductCard";
 
-const CONDITIONS: Condition[] = ["New", "Open Box", "Refurbished"];
 const STOCKS: Stock[] = ["In stock", "Pre-order", "Out of stock"];
 const SORTS = [
   ["newest", "Newest"],
@@ -20,8 +22,10 @@ const SORTS = [
 ] as const;
 type Sort = (typeof SORTS)[number][0];
 const PER_PAGE = [12, 24, 48];
+// brands listed before "Show all" — keeps the filter panel within one screen
+const BRANDS_SHOWN = 6;
 
-export type Query = Partial<Record<"q" | "brand" | "cat" | "cond" | "stock" | "min" | "max" | "sort" | "per" | "page", string>>;
+export type Query = Partial<Record<"q" | "brand" | "cat" | "stock" | "min" | "max" | "sort" | "per" | "page", string>>;
 
 const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
 const num = (v?: string) => (v && !isNaN(+v) ? v : "");
@@ -34,6 +38,16 @@ function sortBy(a: Product[], s: Sort) {
   else if (s === "discount") r.sort((x, y) => (y.old ? 1 - y.price / y.old : 0) - (x.old ? 1 - x.price / x.old : 0));
   else r.sort((x, y) => y.id - x.id);
   return r;
+}
+
+/** price slider bounds for a product set, rounded out to a step that suits its spread */
+function priceBounds(items: Product[]) {
+  if (!items.length) return null;
+  const ps = items.map((p) => p.price);
+  const lo0 = Math.min(...ps), hi0 = Math.max(...ps);
+  const step = [50, 100, 500, 1000, 5000].find((s) => s >= (hi0 - lo0) / 400) ?? 10000;
+  const lo = Math.floor(lo0 / step) * step;
+  return { lo, hi: Math.max(lo + step, Math.ceil(hi0 / step) * step), step };
 }
 
 function countBy<T extends string>(items: Product[], key: (p: Product) => T) {
@@ -57,7 +71,6 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
   const cat = catBySlug(brand ? catSel : slug);
   const q = (query.q ?? "").trim();
 
-  const [cond, setCond] = useState<string[]>(list(query.cond));
   const [stock, setStock] = useState<string[]>(list(query.stock));
   const [brands, setBrands] = useState<string[]>(list(query.brand));
   const [min, setMin] = useState(num(query.min));
@@ -68,6 +81,19 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
   const [allBrands, setAllBrands] = useState(false);
   const [panel, setPanel] = useState(false);
   const top = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLElement>(null);
+
+  // Sticky filters without an inner scrollbar: a panel that fits sticks under the header; a taller one
+  // scrolls with the page and sticks once its bottom is in view (negative `top`), so every filter stays reachable.
+  useEffect(() => {
+    const el = side.current;
+    if (!el) return;
+    const fit = () => el.style.setProperty("--side-top", `${Math.min(140, window.innerHeight - el.offsetHeight - 16)}px`);
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener("resize", fit);
+    return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
+  }, []);
 
   // products in this category / search, before sidebar filters (drives the counts)
   const base = useMemo(() => {
@@ -77,53 +103,63 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
   }, [cat, q, brand]);
 
   const counts = useMemo(() => ({
-    cond: countBy(base, (p) => p.condition),
     stock: countBy(base, (p) => p.stock),
     brand: countBy(base, (p) => p.brand),
   }), [base]);
   const brandList = [...counts.brand.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const bounds = useMemo(() => priceBounds(base), [base]);
 
+  // the slider updates min/max on every move; let the grid catch up without blocking the drag
+  const dMin = useDeferredValue(min), dMax = useDeferredValue(max);
   const filtered = useMemo(() => sortBy(base.filter((p) =>
-    (!cond.length || cond.includes(p.condition)) &&
     (!stock.length || stock.includes(p.stock)) &&
     (!brands.length || brands.includes(p.brand)) &&
-    (!min || p.price >= +min) &&
-    (!max || p.price <= +max)
-  ), sort), [base, cond, stock, brands, min, max, sort]);
+    (!dMin || p.price >= +dMin) &&
+    (!dMax || p.price <= +dMax)
+  ), sort), [base, stock, brands, dMin, dMax, sort]);
 
   const pagesTotal = Math.max(1, Math.ceil(filtered.length / per));
   const cur = Math.min(page, pagesTotal);
   const shown = filtered.slice((cur - 1) * per, cur * per);
 
   // keep the URL shareable: /category/x?brand=ASUS&sort=price-asc&page=2
+  // debounced so dragging the price slider doesn't hit the browser's replaceState rate limit
   useEffect(() => {
-    const sp = new URLSearchParams();
-    if (q) sp.set("q", q);
-    if (brand && catSel) sp.set("cat", catSel);
-    if (brands.length) sp.set("brand", brands.join(","));
-    if (cond.length) sp.set("cond", cond.join(","));
-    if (stock.length) sp.set("stock", stock.join(","));
-    if (min) sp.set("min", min);
-    if (max) sp.set("max", max);
-    if (sort !== "newest") sp.set("sort", sort);
-    if (per !== 12) sp.set("per", String(per));
-    if (cur > 1) sp.set("page", String(cur));
-    const s = sp.toString();
-    window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
-  }, [q, brand, catSel, brands, cond, stock, min, max, sort, per, cur]);
+    const t = setTimeout(() => {
+      const sp = new URLSearchParams();
+      if (q) sp.set("q", q);
+      if (brand && catSel) sp.set("cat", catSel);
+      if (brands.length) sp.set("brand", brands.join(","));
+      if (stock.length) sp.set("stock", stock.join(","));
+      if (min) sp.set("min", min);
+      if (max) sp.set("max", max);
+      if (sort !== "newest") sp.set("sort", sort);
+      if (per !== 12) sp.set("per", String(per));
+      if (cur > 1) sp.set("page", String(cur));
+      const s = sp.toString();
+      window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
+    }, 250);
+    return () => clearTimeout(t);
+  }, [q, brand, catSel, brands, stock, min, max, sort, per, cur]);
 
   const reset = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setPage(1); };
   const toggle = (arr: string[], set: (v: string[]) => void, v: string) =>
     reset(set)(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
-  const clearAll = () => { setCond([]); setStock([]); setBrands([]); setMin(""); setMax(""); setPage(1); };
+  const clearAll = () => { setStock([]); setBrands([]); setMin(""); setMax(""); setPage(1); };
   const goPage = (p: number) => { setPage(p); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  // a thumb resting on the end of the slider means "no limit" on that side
+  const setPrice = ([a, b]: [number, number]) => {
+    setMin(bounds && a > bounds.lo ? String(a) : "");
+    setMax(bounds && b < bounds.hi ? String(b) : "");
+    setPage(1);
+  };
+  const priceVal = bounds && ([min ? +min : bounds.lo, max ? +max : bounds.hi]
+    .map((v) => Math.min(bounds.hi, Math.max(bounds.lo, v))).sort((x, y) => x - y) as [number, number]);
 
   const chips: [string, () => void][] = [
     ...brands.map((b) => [b, () => toggle(brands, setBrands, b)] as [string, () => void]),
-    ...cond.map((c) => [c, () => toggle(cond, setCond, c)] as [string, () => void]),
     ...stock.map((s) => [s, () => toggle(stock, setStock, s)] as [string, () => void]),
-    ...(min ? [[`Min ${tk(+min)}`, () => reset(setMin)("")] as [string, () => void]] : []),
-    ...(max ? [[`Max ${tk(+max)}`, () => reset(setMax)("")] as [string, () => void]] : []),
+    ...(min || max ? [[min && max ? `${tk(+min)} – ${tk(+max)}` : min ? `From ${tk(+min)}` : `Up to ${tk(+max)}`, () => { setMin(""); setMax(""); setPage(1); }] as [string, () => void]] : []),
   ];
 
   const title = brand ? `${brand.name}${cat ? " " + cat.name : ""}` : q ? (cat ? `${cat.name}: “${q}”` : `Results for “${q}”`) : cat ? cat.name : "All Products";
@@ -145,15 +181,15 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
         )}
       </nav>
       <div className="shop-head">
-        <div className={brand ? "brand-title" : ""}>{brand && <BrandLogo b={brand} size="lg" />}<div><span className="eyebrow">{brand ? "Official brand store" : q ? "Search" : "Category"}</span><h1>{title}</h1></div></div>
+        <div className={brand ? "brand-title" : ""}>{brand && <BrandLogo b={brand} size="lg" />}<div><span className="eyebrow">{brand ? "Official brand store" : q ? "Search" : "Category"}</span><h1>{title}</h1>{!brand && !q && <p className="shop-lead">{categoryIntro(cat?.slug)}</p>}</div></div>
         <span className="total">{base.length.toLocaleString("en-US")} <em>products</em></span>
       </div>
 
       <div className="shop">
-        <aside className={`side ${panel ? "open" : ""}`}>
-          <div className="side-card">
-            <h6 className="side-h">Categories</h6>
-            {brand ? (
+        <aside ref={side} className={`side ${panel ? "open" : ""}`}>
+          {brand && (
+            <div className="side-card">
+              <h6 className="side-h">Categories</h6>
               <ul className="cat-list">
                 <li><button className={!catSel ? "on" : ""} onClick={() => { setCatSel(""); setPage(1); }}>All {brand.name}<span>{brand.count}</span></button></li>
                 {brand.cats.map((c) => (
@@ -161,54 +197,43 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
                 ))}
                 <li className="all-brands"><Link href="/brands">← All brands</Link></li>
               </ul>
-            ) : (
-            <ul className="cat-list">
-              <li><Link href="/category/all" className={!cat ? "on" : ""}>All Products<span>{PRODUCTS.length}</span></Link></li>
-              {CATEGORIES.map((c) => (
-                <li key={c.slug}><Link href={`/category/${c.slug}`} className={cat?.slug === c.slug ? "on" : ""}>{c.name}<span>{countIn(c.slug)}</span></Link></li>
-              ))}
-            </ul>
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="side-card">
             <div className="side-top"><h6 className="side-h">Filters</h6><button className="clear" onClick={clearAll} disabled={!chips.length}>Clear all</button></div>
 
-            <fieldset className="grp"><legend>Price (৳)</legend>
-              <div className="range">
-                <input inputMode="numeric" placeholder="Min" value={min} onChange={(e) => reset(setMin)(e.target.value.replace(/\D/g, ""))} aria-label="Minimum price" />
-                <span>–</span>
-                <input inputMode="numeric" placeholder="Max" value={max} onChange={(e) => reset(setMax)(e.target.value.replace(/\D/g, ""))} aria-label="Maximum price" />
-              </div>
-            </fieldset>
-
-            <fieldset className="grp"><legend>Condition</legend>
-              {CONDITIONS.map((c) => <Check key={c} label={c} count={counts.cond.get(c) ?? 0} on={cond.includes(c)} toggle={() => toggle(cond, setCond, c)} />)}
-            </fieldset>
+            {bounds && priceVal && <fieldset className="grp"><legend>Price range</legend>
+              <PriceRange lo={bounds.lo} hi={bounds.hi} step={bounds.step} value={priceVal} onChange={setPrice} />
+            </fieldset>}
 
             <fieldset className="grp"><legend>Availability</legend>
               {STOCKS.map((s) => <Check key={s} label={s} count={counts.stock.get(s) ?? 0} on={stock.includes(s)} toggle={() => toggle(stock, setStock, s)} />)}
             </fieldset>
 
             {!brand && <fieldset className="grp"><legend>Brand</legend>
-              {(allBrands ? brandList : brandList.slice(0, 8)).map(([b, n]) => (
+              {(allBrands ? brandList : brandList.slice(0, BRANDS_SHOWN)).map(([b, n]) => (
                 <Check key={b} label={b} count={n} on={brands.includes(b)} toggle={() => toggle(brands, setBrands, b)} />
               ))}
-              {brandList.length > 8 && <button className="show-more" onClick={() => setAllBrands((v) => !v)}>{allBrands ? "Show less" : `Show all ${brandList.length} brands`}</button>}
+              {brandList.length > BRANDS_SHOWN && <button className="show-more" onClick={() => setAllBrands((v) => !v)}>{allBrands ? "Show less" : `Show all ${brandList.length} brands`}</button>}
             </fieldset>}
           </div>
           <button className="btn btn-red side-done" onClick={() => setPanel(false)}>Show {filtered.length} products</button>
         </aside>
 
         <section className="shop-main" ref={top}>
-          <div className="shop-banner" style={{ background: `linear-gradient(100deg,#0e0e11 40%,${accent}55)` }}>
-            <div>
-              <span className="eyebrow" style={{ color: accent }}>{brand ? `Authorized ${brand.name} seller` : `Ultra deals · ${cat ? cat.name : "Everything"}`}</span>
-              <h2>{brand ? `Genuine ${brand.name}${cat ? " " + cat.name.toLowerCase() : ""}, official warranty.` : cat ? `Upgrade your ${cat.name.toLowerCase()}.` : "Everything for your setup."}</h2>
-              <p>Official warranty · 0% EMI on 29 banks · Fast delivery</p>
+          {brand ? (
+            <div className="shop-banner" style={{ background: `linear-gradient(100deg,#0e0e11 40%,${accent}55)` }}>
+              <div>
+                <span className="eyebrow" style={{ color: accent }}>Authorized {brand.name} seller</span>
+                <h2>Genuine {brand.name}{cat ? " " + cat.name.toLowerCase() : ""}, official warranty.</h2>
+                <p>Official warranty · 0% EMI on 29 banks · Fast delivery</p>
+              </div>
+              {cat ? <svg viewBox="0 0 24 24" style={{ color: accent }} dangerouslySetInnerHTML={{ __html: ic[cat.icon] }} /> : <BrandLogo b={brand} size="xl" />}
             </div>
-            {brand && !cat ? <BrandLogo b={brand} size="xl" /> : <svg viewBox="0 0 24 24" style={{ color: accent }} dangerouslySetInnerHTML={{ __html: ic[cat?.icon ?? "cpu"] }} />}
-          </div>
+          ) : (
+            <CategoryBanner cat={cat?.slug} eager />
+          )}
 
           <div className="toolbar">
             <button className="btn btn-line filt-btn" onClick={() => setPanel(true)}>

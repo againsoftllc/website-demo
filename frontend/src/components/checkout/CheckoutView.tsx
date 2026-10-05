@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { COUPONS, EMI_BANKS, EMI_MIN, EMI_MONTHS, GIFTS, ORDERS_KEY, PAYMENTS, REGIONS, SHIPPING, discountFor, type Order, type PayKey, type ShipKey } from "@/lib/checkout";
+import { COUPONS, GIFTS, ORDERS_KEY, PAYMENTS, REGIONS, SHIPPING, discountFor, type Order, type PayKey, type ShipKey } from "@/lib/checkout";
 import { tk } from "@/lib/data";
 import { useAuth } from "../auth/AuthProvider";
 import { useCart } from "../cart/CartProvider";
 import LineArt from "../cart/LineArt";
 import Qty from "../cart/Qty";
 import Together from "./Together";
+import PaymentLogos from "../PaymentLogos";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const BD_PHONE = /^(?:\+?88)?01[3-9]\d{8}$/;
@@ -31,18 +32,17 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
   const { lines, subtotal, remove, clear, ready } = useCart();
   const { user } = useAuth();
 
-  const [f, setF] = useState({ first: "", last: "", email: "", phone: "", address: "", area: "", region: "Dhaka", same: true, dAddress: "", dArea: "", dRegion: "Dhaka" });
+  const [f, setF] = useState({ name: "", email: "", phone: "", address: "", area: "", region: "Dhaka", same: true, dAddress: "", dArea: "", dRegion: "Dhaka" });
   const [ship, setShip] = useState<ShipKey>(initialShip ?? "dhaka");
   const [pay, setPay] = useState<PayKey>("online");
-  const [emiBank, setEmiBank] = useState(EMI_BANKS[0]);
-  const [emiMonths, setEmiMonths] = useState(12);
+  const [codesOpen, setCodesOpen] = useState(false);
   const [couponIn, setCouponIn] = useState(initialCoupon ?? "");
   const [coupon, setCoupon] = useState(initialCoupon ?? "");
   const [giftIn, setGiftIn] = useState("");
   const [gift, setGift] = useState("");
   const [codeMsg, setCodeMsg] = useState<{ ok: boolean; text: string } | null>(initialCoupon ? { ok: true, text: `${initialCoupon} applied from your cart` } : null);
   const [comment, setComment] = useState("");
-  const [agree, setAgree] = useState({ privacy: false, terms: false });
+  const [agree, setAgree] = useState(true);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [placed, setPlaced] = useState<Order | null>(null);
@@ -51,18 +51,17 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
   useEffect(() => {
     if (!user) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setF((o) => ({ ...o, first: o.first || user.name.split(" ")[0], last: o.last || user.name.split(" ").slice(1).join(" "), email: o.email || user.email }));
+    setF((o) => ({ ...o, name: o.name || user.name, email: o.email || user.email }));
   }, [user]);
 
   const set = (k: keyof typeof f) => (v: string | boolean) => { setF((o) => ({ ...o, [k]: v })); setErrs((e) => ({ ...e, [k]: "" })); };
 
-  // delivery rules: in-city delivery and cash on delivery only inside Dhaka; EMI needs a minimum
+  // delivery rules: in-city delivery and cash on delivery only inside Dhaka
   const region = f.same ? f.region : f.dRegion;
   const inDhaka = region === "Dhaka";
   const shipEff: ShipKey = ship === "dhaka" && !inDhaka ? "outside" : ship;
   const codOk = shipEff !== "outside";
-  const emiOk = subtotal >= EMI_MIN;
-  const payEff: PayKey = (pay === "cod" && !codOk) || (pay === "emi" && !emiOk) ? "online" : pay;
+  const payEff: PayKey = pay === "cod" && !codOk ? "online" : pay;
 
   const discount = discountFor(subtotal, coupon);
   const giftAmt = gift ? Math.min(GIFTS[gift] ?? 0, subtotal - discount) : 0;
@@ -85,14 +84,14 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
 
   const confirm = () => {
     const e: Record<string, string> = {};
-    if (f.first.trim().length < 2) e.first = "Enter your first name";
-    if (!EMAIL.test(f.email.trim())) e.email = "Enter a valid email";
+    if (f.name.trim().length < 2) e.name = "Enter your full name";
+    if (f.email.trim() && !EMAIL.test(f.email.trim())) e.email = "Enter a valid email, or leave it empty";
     if (!BD_PHONE.test(f.phone.replace(/[\s-]/g, ""))) e.phone = "Enter a valid mobile number, e.g. 01712345678";
     if (shipEff !== "pickup") {
       if (f.address.trim().length < 6) e.address = "Enter your full address";
       if (!f.same && f.dAddress.trim().length < 6) e.dAddress = "Enter the delivery address";
     }
-    if (!agree.privacy || !agree.terms) e.agree = "Please accept the Privacy Policy and Terms & Conditions";
+    if (!agree) e.agree = "Please accept the Privacy Policy and Terms & Conditions";
     setErrs(e);
     if (Object.keys(e).length) {
       document.querySelector(".co-f.err, .co-agree.err")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -103,7 +102,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
       const order: Order = {
         id: `UT-${Date.now().toString(36).toUpperCase().slice(-6)}`,
         date: new Date().toISOString(),
-        name: `${f.first} ${f.last}`.trim(),
+        name: f.name.trim(),
         phone: f.phone,
         total,
         items: lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })),
@@ -174,11 +173,8 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
         <div className="co-grid">
           <div className="co-left">
             <Card title="Your personal details">
-              <div className="co-2">
-                <Field label="First name" error={errs.first}><input value={f.first} onChange={(e) => set("first")(e.target.value)} placeholder="First name" autoComplete="given-name" /></Field>
-                <Field label="Last name" req={false}><input value={f.last} onChange={(e) => set("last")(e.target.value)} placeholder="Last name" autoComplete="family-name" /></Field>
-              </div>
-              <Field label="E-mail" error={errs.email}><input value={f.email} onChange={(e) => set("email")(e.target.value)} placeholder="you@example.com" inputMode="email" autoComplete="email" /></Field>
+              <Field label="Full name" error={errs.name}><input value={f.name} onChange={(e) => set("name")(e.target.value)} placeholder="Your full name" autoComplete="name" /></Field>
+              <Field label="E-mail (optional)" error={errs.email} req={false}><input value={f.email} onChange={(e) => set("email")(e.target.value)} placeholder="you@example.com" inputMode="email" autoComplete="email" /></Field>
               <Field label="Telephone" error={errs.phone}><input value={f.phone} onChange={(e) => set("phone")(e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" autoComplete="tel" /></Field>
               {!user && <p className="co-hint">Have an account? <Link href="/login">Log in</Link> to fill this in faster.</p>}
             </Card>
@@ -226,30 +222,39 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
               </Card>
               <Card title="Payment method">
                 {(Object.keys(PAYMENTS) as PayKey[]).map((k) => {
-                  const off = (k === "cod" && !codOk) || (k === "emi" && !emiOk);
+                  const off = k === "cod" && !codOk;
                   return (
                     <label key={k} className={`co-opt ${payEff === k ? "on" : ""} ${off ? "off" : ""}`}>
                       <input type="radio" name="pay" checked={payEff === k} disabled={off} onChange={() => setPay(k)} />
                       <i />
                       <span><b>{PAYMENTS[k].label}</b>
-                        <small>{k === "cod" && !codOk ? "Not available outside Dhaka" : k === "emi" && !emiOk ? `Orders over ${tk(EMI_MIN)}` : PAYMENTS[k].hint}</small></span>
+                        <small>{off ? "Not available outside Dhaka" : PAYMENTS[k].hint}</small></span>
                     </label>
                   );
                 })}
               </Card>
             </div>
 
-            <Card title="Coupon / voucher / reward">
-              <div className="co-codes">
-                <label><span>Coupon code</span>
-                  <div className="inline"><input value={couponIn} onChange={(e) => setCouponIn(e.target.value)} onKeyDown={(e) => e.key === "Enter" && applyCoupon()} placeholder="Enter your coupon here" /><button className="btn btn-red" onClick={applyCoupon}>Apply</button></div>
-                </label>
-                <label><span>Gift certificate</span>
-                  <div className="inline"><input value={giftIn} onChange={(e) => setGiftIn(e.target.value)} onKeyDown={(e) => e.key === "Enter" && applyGift()} placeholder="Enter your gift certificate code" /><button className="btn btn-red" onClick={applyGift}>Apply</button></div>
-                </label>
-              </div>
-              {codeMsg && <p className={`note ${codeMsg.ok ? "good" : "bad"}`}>{codeMsg.text}</p>}
-            </Card>
+            <section className={`co-card co-codes-card ${codesOpen ? "open" : ""}`}>
+              <button type="button" className="co-toggle" aria-expanded={codesOpen} aria-controls="co-codes" onClick={() => setCodesOpen((o) => !o)}>
+                <span>Coupon / voucher / reward</span>
+                {(coupon || gift) && <em>{[coupon, gift].filter(Boolean).join(" + ")} applied</em>}
+                <svg viewBox="0 0 24 24" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              {codesOpen && (
+                <div id="co-codes" className="co-codes-body">
+                  <div className="co-codes">
+                    <label><span>Coupon code</span>
+                      <div className="inline"><input value={couponIn} onChange={(e) => setCouponIn(e.target.value)} onKeyDown={(e) => e.key === "Enter" && applyCoupon()} placeholder="Enter your coupon here" /><button className="btn btn-red" onClick={applyCoupon}>Apply</button></div>
+                    </label>
+                    <label><span>Gift certificate</span>
+                      <div className="inline"><input value={giftIn} onChange={(e) => setGiftIn(e.target.value)} onKeyDown={(e) => e.key === "Enter" && applyGift()} placeholder="Enter your gift certificate code" /><button className="btn btn-red" onClick={applyGift}>Apply</button></div>
+                    </label>
+                  </div>
+                  {codeMsg && <p className={`note ${codeMsg.ok ? "good" : "bad"}`}>{codeMsg.text}</p>}
+                </div>
+              )}
+            </section>
 
             <Card title="Shopping cart" className="co-cart">
               <div className="co-table" role="table" aria-label="Items in your order">
@@ -282,25 +287,17 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
               {payEff === "online" && (
                 <div className="co-paydetail">
                   <p>After confirming, you&apos;ll be redirected to <b>SSLCOMMERZ</b> to pay {tk(total)} securely.</p>
-                  <div className="pays"><i style={{ color: "#E2136E" }}>bKash</i><i style={{ color: "#EC1C24" }}>Nagad</i><i style={{ color: "#8C3494" }}>Rocket</i><i style={{ color: "#1A1F71" }}>VISA</i><i style={{ color: "#EB001B" }}>Mastercard</i><i style={{ color: "#2E77BC" }}>AMEX</i><i>DBBL Nexus</i></div>
+                  <PaymentLogos />
                 </div>
               )}
               {payEff === "cod" && <p className="co-paydetail">Pay <b>{tk(total)}</b> in cash when your order arrives. Please check the product and record an unboxing video before paying.</p>}
-              {payEff === "emi" && (
-                <div className="co-paydetail co-emi">
-                  <label><span>Bank</span><select value={emiBank} onChange={(e) => setEmiBank(e.target.value)}>{EMI_BANKS.map((b) => <option key={b}>{b}</option>)}</select></label>
-                  <label><span>Tenure</span><select value={emiMonths} onChange={(e) => setEmiMonths(+e.target.value)}>{EMI_MONTHS.map((m) => <option key={m} value={m}>{m} months</option>)}</select></label>
-                  <p>≈ <b>{tk(Math.ceil(total / emiMonths))}/month</b> for {emiMonths} months at 0% interest on your {emiBank} credit card.</p>
-                </div>
-              )}
               {shipEff === "outside" && <p className="co-hint warn">Outside Dhaka: a delivery-charge advance of {tk(shipFee)} is required before dispatch.</p>}
             </Card>
 
             <Card title="Confirm your order">
               <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Add comments about your order (optional)" rows={4} />
               <div className={`co-agree ${errs.agree ? "err" : ""}`}>
-                <label className="agree"><input type="checkbox" checked={agree.privacy} onChange={(e) => { setAgree({ ...agree, privacy: e.target.checked }); setErrs((x) => ({ ...x, agree: "" })); }} /><span className="box" /><span>I have read and agree to the <Link href="/privacy" target="_blank">Privacy Policy</Link></span></label>
-                <label className="agree"><input type="checkbox" checked={agree.terms} onChange={(e) => { setAgree({ ...agree, terms: e.target.checked }); setErrs((x) => ({ ...x, agree: "" })); }} /><span className="box" /><span>I have read and agree to the <Link href="/terms" target="_blank">Terms &amp; Conditions</Link></span></label>
+                <label className="agree"><input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setErrs((x) => ({ ...x, agree: "" })); }} /><span className="box" /><span>I have read and agree to the <Link href="/privacy" target="_blank">Privacy Policy</Link> and <Link href="/terms" target="_blank">Terms &amp; Conditions</Link></span></label>
                 {errs.agree && <small role="alert">{errs.agree}</small>}
               </div>
               <button className="btn btn-red co-confirm" onClick={confirm} disabled={busy}>

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { ASSEMBLY_FEE } from "@/lib/builder";
 import { customHref, findBundle, type Bundle } from "@/lib/bundles";
 import { catBySlug, productById, productHref, type Product, type Stock } from "@/lib/products";
+import { lockScroll } from "@/lib/scrollLock";
 
 /** Stored line. key is "p:<productId>", "b:<bundleSlug>" or "s:<service>". */
 type Line = { key: string; qty: number };
@@ -92,7 +93,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, loaded]);
 
   useEffect(() => {
-    document.body.style.overflow = drawer ? "hidden" : "";
+    if (drawer) return lockScroll();
   }, [drawer]);
 
   const addKey = useCallback((key: string, qty: number) => {
