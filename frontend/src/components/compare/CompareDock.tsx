@@ -1,15 +1,24 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCallback, useState } from "react";
 import ProductArt from "../shop/ProductArt";
 import { CompareIcon } from "./CompareButton";
 import { MAX_COMPARE, useCompare } from "./CompareProvider";
+import CompareSheet from "./CompareSheet";
 
-/** Floating tray: what's in the compare list + a shortcut to the page. Also shows compare notices. */
+/** Floating tray: what's in the compare list + a button that slides the comparison up. Also shows compare notices. */
 export default function CompareDock() {
   const { products, remove, notice, ready } = useCompare();
   const path = usePathname();
+  const [sheet, setSheet] = useState<"closed" | "open" | "closing">("closed");
+  const close = useCallback(() => setSheet("closing"), []);
+  const closed = useCallback(() => setSheet("closed"), []);
+
+  // following a link out of the sheet (a product, the header) drops it straight away
+  const [lastPath, setLastPath] = useState(path);
+  if (path !== lastPath) { setLastPath(path); setSheet("closed"); }
+
   if (!ready) return null;
   const show = products.length > 0 && path !== "/compare";
 
@@ -27,9 +36,12 @@ export default function CompareDock() {
               </span>
             ))}
           </div>
-          <Link href="/compare" className="btn btn-red">{products.length < 2 ? "Add one more" : "Compare now"}</Link>
+          <button className="btn btn-red" onClick={() => setSheet("open")} aria-haspopup="dialog">
+            {products.length < 2 ? "Add one more" : "Compare now"}
+          </button>
         </div>
       )}
+      {sheet !== "closed" && <CompareSheet closing={sheet === "closing"} onClose={close} onClosed={closed} />}
     </>
   );
 }

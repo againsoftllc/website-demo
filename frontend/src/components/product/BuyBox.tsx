@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Brand } from "@/lib/brands";
 import type { Bundle } from "@/lib/bundles";
-import { SHIPPING, type ShipKey } from "@/lib/checkout";
 import { tk } from "@/lib/data";
+import { stockQty } from "@/lib/productInfo";
 import { productHref, type Product } from "@/lib/products";
 import BrandLogo from "../brands/BrandLogo";
 import { useCart } from "../cart/CartProvider";
 import CompareButton from "../compare/CompareButton";
+import { OfferTimer } from "../shop/Offer";
+import EmiModal from "./EmiModal";
 
 function Acc({ title, icon, open: start = false, children }: { title: string; icon?: ReactNode; open?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(start);
@@ -22,18 +24,20 @@ function Acc({ title, icon, open: start = false, children }: { title: string; ic
   );
 }
 
-export default function BuyBox({ p, variants, siblings, brand, bundle, brandCount }: {
-  p: Product; variants: Product[]; siblings: Product[]; brand?: Brand; bundle?: Bundle; brandCount: number;
+export default function BuyBox({ p, offer, variants, siblings, brand, bundle, brandCount }: {
+  p: Product; offer?: string | null; variants: Product[]; siblings: Product[]; brand?: Brand; bundle?: Bundle; brandCount: number;
 }) {
   const { add, setDrawer } = useCart();
   const router = useRouter();
   const [qty, setQty] = useState(1);
   const [fav, setFav] = useState(false);
   const [added, setAdded] = useState(false);
-  const [zone, setZone] = useState<ShipKey>("dhaka");
+  const [emi, setEmi] = useState(false);
+  const closeEmi = useCallback(() => setEmi(false), []);
   const [asked, setAsked] = useState(false);
   const [question, setQuestion] = useState("");
   const out = p.stock === "Out of stock";
+  const left = stockQty(p);
 
   useEffect(() => {
     if (!added) return;
@@ -43,6 +47,12 @@ export default function BuyBox({ p, variants, siblings, brand, bundle, brandCoun
 
   return (
     <div className="pd-buy">
+      {offer && (
+        <div className="pd-offer">
+          <span className="pd-offer-l"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg><span><b>{offer}</b><em>Offer ends in</em></span></span>
+          <OfferTimer p={p} big />
+        </div>
+      )}
       <div className="pd-price">
         <p className="pd-note">All prices include VAT. 0% EMI from <b>{tk(Math.round(p.price / 12))}/mo</b> on 29 banks.</p>
         <div>
@@ -54,7 +64,7 @@ export default function BuyBox({ p, variants, siblings, brand, bundle, brandCoun
       <div className="pd-badges">
         {bundle && <Link href={`/bundles/${bundle.slug}`} className="pd-badge promo">+ Bundle deal: save {tk(bundle.save)}</Link>}
         {p.stock === "Pre-order" && <span className="pd-badge warn">Pre-order · ETA 7–10 days</span>}
-        {p.stock === "In stock" && p.id % 3 === 0 && <span className="pd-badge warn">Limited stock remaining</span>}
+        {p.stock === "In stock" && left <= 5 && <span className="pd-badge warn">Only {left} left in stock</span>}
         {p.condition !== "New" && <span className="pd-badge">{p.condition}</span>}
       </div>
 
@@ -109,14 +119,7 @@ export default function BuyBox({ p, variants, siblings, brand, bundle, brandCoun
             {bundle && <li>Part of the <Link href={`/bundles/${bundle.slug}`}>{bundle.name}</Link> — buy together and save {bundle.pct}%.</li>}
             <li>Free assembly & testing when you build a PC with our <Link href="/pc-builder">PC Builder</Link>.</li>
           </ul>
-        </Acc>
-        <Acc title="Calculate delivery">
-          <div className="pd-ship">
-            {(Object.keys(SHIPPING) as ShipKey[]).map((k) => (
-              <button key={k} className={zone === k ? "on" : ""} onClick={() => setZone(k)}>{SHIPPING[k].label}</button>
-            ))}
-          </div>
-          <p><b>{SHIPPING[zone].fee ? tk(SHIPPING[zone].fee) : "Free"}</b> · {SHIPPING[zone].eta}. {SHIPPING[zone].note}</p>
+          <button className="pd-more" onClick={() => setEmi(true)} aria-haspopup="dialog">View more <span>EMI plans &amp; monthly cost →</span></button>
         </Acc>
         <Acc title="Confirm availability">
           <p>{p.stock === "In stock" ? "Available now at our Multiplan Center showroom and online." : p.stock === "Pre-order" ? "Arriving in 7–10 days — pre-order to reserve one." : "Currently out of stock — call us for the next shipment date."}</p>
@@ -139,6 +142,7 @@ export default function BuyBox({ p, variants, siblings, brand, bundle, brandCoun
           <span className="go">Browse all →</span>
         </Link>
       )}
+      {emi && <EmiModal name={p.name} price={p.price} onClose={closeEmi} />}
     </div>
   );
 }

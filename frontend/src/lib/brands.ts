@@ -11,7 +11,17 @@ export type Brand = {
   fg: string;
   /** short mark shown in the logo tile */
   mark: string;
+  /** real logo (SVG in /public/brands), when we have one */
+  logo?: string;
 };
+
+/* Real logos in /public/brands/<slug>.svg — marks from Simple Icons (simpleicons.org) and Wikimedia Commons.
+   Add a file and its slug here to swap a brand off the coloured wordmark tile. */
+const LOGOS = new Set([
+  "acer", "adata", "amd", "aoc", "asrock", "asus", "cooler-master", "corsair", "deepcool", "dell", "eset", "gigabyte", "hp", "hyperx",
+  "intel", "kaspersky", "kingston", "lenovo", "lg", "lian-li", "microsoft", "msi", "nzxt", "razer", "redragon", "samsung", "seagate",
+  "sony", "steelseries", "toshiba", "tp-link", "wd", "zotac",
+]);
 
 /* Brand colours for the logo tiles; anything missing gets a neutral tile. */
 const COLORS: Record<string, [string, string]> = {
@@ -45,13 +55,15 @@ function build(): Brand[] {
       const catCount = new Map<string, number>();
       items.forEach((p) => catCount.set(p.cat, (catCount.get(p.cat) ?? 0) + 1));
       const [bg, fg] = COLORS[name] ?? ["#27272A", "#fff"];
+      const slug = brandSlug(name);
       return {
-        slug: brandSlug(name),
+        slug,
         name,
         count: items.length,
         cats: [...catCount.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c),
         bg, fg,
         mark: markOf(name),
+        logo: LOGOS.has(slug) ? `/brands/${slug}.svg` : undefined,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
@@ -59,6 +71,6 @@ function build(): Brand[] {
 
 export const BRAND_LIST = build();
 export const brandBySlug = new Map(BRAND_LIST.map((b) => [b.slug, b]));
-/** biggest brands first — for the homepage */
-export const TOP_BRANDS = [...BRAND_LIST].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 16);
+/** brands that have a real logo, biggest first — the homepage carousel */
+export const LOGO_BRANDS = BRAND_LIST.filter((b) => b.logo).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 export const catName = (slug: string) => CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;

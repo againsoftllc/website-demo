@@ -3,14 +3,27 @@
 .blogo.lg{width:64px;height:64px;border-radius:12px;font-size:15px}
 .blogo.xl{width:110px;height:110px;border-radius:16px;font-size:24px;box-shadow:0 20px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.1)}
 
-/* homepage "Brands We Supply" tiles */
-.brand{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 14px;letter-spacing:0;font-size:14px;position:relative;overflow:hidden}
-.brand span{min-width:0;display:grid}
-.brand b{font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand em{font-style:normal;font-size:11px;font-weight:600;color:var(--dim)}
-.brand::after{content:"→";position:absolute;right:14px;color:var(--red);opacity:0;transform:translateX(-6px);transition:.2s}
-.brand:hover{transform:translateY(-2px)}
-.brand:hover::after{opacity:1;transform:none}
+/* a real logo sits on a white tile so dark and coloured marks read in both themes */
+.blogo.img{background:#fff;padding:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.blogo.img img{width:100%;height:100%;object-fit:contain;display:block}
+.blogo.lg.img{padding:8px}.blogo.xl.img{padding:14px}
+
+/* homepage "Brands We Supply" carousel: two rows drifting in opposite directions */
+.bm{display:grid;gap:var(--s3);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.bm-row{display:flex;overflow:hidden;padding-block:4px}
+.bm-track{list-style:none;flex:none;display:flex;gap:var(--s3);padding-right:var(--s3);animation:bm-scroll 70s linear infinite}
+.bm-row.rev .bm-track{animation-direction:reverse}
+.bm:hover .bm-track,.bm:focus-within .bm-track{animation-play-state:paused}
+@keyframes bm-scroll{to{transform:translateX(-100%)}}
+.bm-item{display:grid;grid-template-rows:64px auto;width:184px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--s-1);overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
+.bm-item:hover{border-color:var(--red);transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.bm-logo{display:grid;place-items:center;padding:12px 22px;background:#fff;border-bottom:1px solid var(--line)}
+.bm-logo img{max-width:100%;max-height:38px;width:auto;height:auto;object-fit:contain;transition:transform .25s}
+.bm-item:hover .bm-logo img{transform:scale(1.06)}
+.bm-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 12px}
+.bm-meta b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-meta em{font-style:normal;font-size:11px;font-weight:600;color:var(--dim);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.bm-track{animation:none}.bm-row{overflow-x:auto}.bm-track[aria-hidden]{display:none}}
 
 /* brand page heading */
 .brand-title{display:flex;align-items:center;gap:var(--s4)}
@@ -54,6 +67,6 @@
 @media(max-width:680px){
  .br-grid{grid-template-columns:1fr}
  .az a,.az span{width:28px;height:28px}
- .brand{padding:0 10px;gap:8px}.brand .blogo{width:32px;height:32px;font-size:9px}.brand em{display:none}
+ .bm-item{width:150px;grid-template-rows:54px auto}.bm-logo{padding:10px 16px}.bm-logo img{max-height:32px}.bm-track{animation-duration:55s}
  .brand-title .blogo{width:48px;height:48px;font-size:12px}
 }

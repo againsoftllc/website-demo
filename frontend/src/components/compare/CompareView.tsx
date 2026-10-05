@@ -45,7 +45,8 @@ function EmptyState() {
   );
 }
 
-export default function CompareView() {
+/** the compare page; `inSheet` renders it inside the slide-up sheet (no breadcrumb, no page frame) */
+export default function CompareView({ inSheet }: { inSheet?: boolean }) {
   const { products, ids, remove, replace, add, set, clear, ready } = useCompare();
   const { add: addToCart, setDrawer } = useCart();
   const [onlyDiff, setOnlyDiff] = useState(false);
@@ -54,13 +55,13 @@ export default function CompareView() {
 
   // a shared link (?ids=1,2,3) replaces the saved list once
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || inSheet) return;
     const shared = new URLSearchParams(window.location.search).get("ids");
     if (shared) {
       set(shared.split(",").map(Number).filter(Boolean));
       window.history.replaceState(null, "", window.location.pathname);
     }
-  }, [ready, set]);
+  }, [ready, set, inSheet]);
 
   const groups = useMemo(() => sections(products), [products]);
   const share = async () => {
@@ -69,19 +70,21 @@ export default function CompareView() {
     catch { window.prompt("Copy this link:", url); }
   };
 
-  if (!ready) return <div className="wrap cmp-page" />;
+  const frame = inSheet ? "cmp-page in-sheet" : "wrap cmp-page";
+  if (!ready) return <div className={frame} />;
 
   const cols = [...products, ...Array(Math.max(0, MAX_COMPARE - products.length)).fill(null)] as (Product | null)[];
   const same = (vals: (string | null)[]) => vals.slice(0, products.length).every((v) => v === vals[0]);
+  const Title = inSheet ? "h2" : "h1";
 
   return (
-    <div className="wrap cmp-page">
-      <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Product Comparison</b></nav>
+    <div className={frame}>
+      {!inSheet && <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Product Comparison</b></nav>}
 
       {products.length < 2 ? <EmptyState /> : (
         <div className="cmp-card">
           <div className="cmp-head">
-            <div><h1>Product Comparison</h1><p>Find and select products to see the differences and similarities between them.</p></div>
+            <div><Title>Product Comparison</Title><p>Find and select products to see the differences and similarities between them.</p></div>
             <div className="cmp-actions">
               <label className="switch"><input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} /><span className="track" /><span>Only differences</span></label>
               <button className="btn btn-line" onClick={() => window.print()}><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></svg>Print</button>

@@ -1,19 +1,22 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import type { Review } from "@/lib/productInfo";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import type { Question, Review } from "@/lib/productInfo";
 
-type Tab = "overview" | "specs" | "features" | "info" | "reviews" | "questions";
-const TABS: [Tab, string][] = [["overview", "Overview"], ["specs", "Specifications"], ["features", "Features"], ["info", "Additional info"], ["reviews", "Reviews"], ["questions", "Questions"]];
+type Tab = "specs" | "overview" | "features" | "reviews" | "questions";
+const TABS: [Tab, string][] = [["specs", "Specifications"], ["overview", "Overview"], ["features", "Features"], ["reviews", "Reviews"], ["questions", "Questions"]];
 
 export const Stars = ({ n, size = 14 }: { n: number; size?: number }) => (
   <span className="stars" style={{ ["--pct" as string]: `${(n / 5) * 100}%`, fontSize: size }} aria-label={`${n} out of 5 stars`}>★★★★★</span>
 );
 
-export default function InfoTabs({ name, overview, specs, features, info, reviews, avg, count }: {
-  name: string; overview: string; specs: [string, string][]; features: string[]; info: [string, string][]; reviews: Review[]; avg: number; count: number;
+/** All product sections stacked open; the sticky bar jumps to one and follows the one being read. */
+export default function InfoTabs({ name, overview, specs, features, questions, reviews, avg, count }: {
+  name: string; overview: string; specs: [string, string][]; features: string[]; questions: Question[]; reviews: Review[]; avg: number; count: number;
 }) {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("specs");
+  // while a click is smooth-scrolling, ignore the sections it passes on the way
+  const jumping = useRef(0);
   const [mine, setMine] = useState<Review[]>([]);
   const [stars, setStars] = useState(5);
   const [text, setText] = useState("");
@@ -21,6 +24,26 @@ export default function InfoTabs({ name, overview, specs, features, info, review
   const [qs, setQs] = useState<string[]>([]);
   const [q, setQ] = useState("");
   const all = [...mine, ...reviews];
+
+  useEffect(() => {
+    const seen = new Map<string, boolean>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+      if (Date.now() < jumping.current) return;
+      const first = TABS.find(([k]) => seen.get(`pd-${k}`));
+      if (first) setTab(first[0]);
+    }, { rootMargin: "-210px 0px -55% 0px" });
+    TABS.forEach(([k]) => { const el = document.getElementById(`pd-${k}`); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, []);
+
+  const jump = (k: Tab) => (e: MouseEvent) => {
+    e.preventDefault();
+    setTab(k);
+    jumping.current = Date.now() + 900;
+    document.getElementById(`pd-${k}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", `#pd-${k}`);
+  };
   const half = Math.ceil(specs.length / 2);
 
   const submitReview = (e: FormEvent) => {
@@ -32,36 +55,41 @@ export default function InfoTabs({ name, overview, specs, features, info, review
 
   return (
     <section className="pd-tabs">
-      <div className="pd-tabbar" role="tablist">
+      <nav className="pd-tabbar" aria-label="Product details">
         <div className="wrap">
           {TABS.map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
-              {l}{k === "reviews" && <span>{count + mine.length}</span>}{k === "questions" && qs.length > 0 && <span>{qs.length}</span>}
-            </button>
+            <a key={k} href={`#pd-${k}`} aria-current={tab === k ? "true" : undefined} className={tab === k ? "on" : ""} onClick={jump(k)}>
+              {l}{k === "reviews" && <span>{count + mine.length}</span>}{k === "questions" && <span>{questions.length + qs.length}</span>}
+            </a>
           ))}
         </div>
-      </div>
+      </nav>
       <div className="wrap pd-tabbody">
-        {tab === "overview" && (
-          <div className="pd-ov">
-            <p>{overview}</p>
-            <ul className="pd-cols">
-              {specs.map(([k, v], i) => <li key={k + i}>{k}: <b>{v}</b></li>)}
-            </ul>
-          </div>
-        )}
-        {tab === "specs" && (
+        <section id="pd-specs" className="pd-sec">
+          <h2 className="pd-sec-h">Specifications</h2>
           <div className="pd-specs">
             {[specs.slice(0, half), specs.slice(half)].map((col, c) => (
               <table key={c}><tbody>{col.map(([k, v], i) => <tr key={k + i}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
             ))}
           </div>
-        )}
-        {tab === "features" && <ul className="pd-features">{features.map((f) => <li key={f}>{f}</li>)}</ul>}
-        {tab === "info" && (
-          <div className="pd-specs one"><table><tbody>{info.map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table></div>
-        )}
-        {tab === "reviews" && (
+          <aside className="pd-disclaimer" aria-label="Disclaimer">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+            <div>
+              <b>Disclaimer</b>
+              <p>Product photos are for illustration only — the actual product may differ in colour, packaging or appearance. Specifications and features can change without notice from the manufacturer, so please confirm anything important with our team before you order. Prices, offers and stock are subject to change.</p>
+            </div>
+          </aside>
+        </section>
+        <section id="pd-overview" className="pd-sec">
+          <h2 className="pd-sec-h">Overview</h2>
+          <div className="pd-ov"><p>{overview}</p></div>
+        </section>
+        <section id="pd-features" className="pd-sec">
+          <h2 className="pd-sec-h">Features</h2>
+          <ul className="pd-features">{features.map((f) => <li key={f}>{f}</li>)}</ul>
+        </section>
+        <section id="pd-reviews" className="pd-sec">
+          <h2 className="pd-sec-h">Reviews <span>{count + mine.length}</span></h2>
           <div className="pd-reviews">
             <div className="pd-rsum">
               <b>{count ? avg.toFixed(1) : "–"}</b><Stars n={avg} size={20} /><span>{count ? `Based on ${count} reviews` : "No reviews yet"}</span>
@@ -84,8 +112,9 @@ export default function InfoTabs({ name, overview, specs, features, info, review
               )) : <li className="na">Be the first to review this product.</li>}
             </ul>
           </div>
-        )}
-        {tab === "questions" && (
+        </section>
+        <section id="pd-questions" className="pd-sec">
+          <h2 className="pd-sec-h">Questions <span>{questions.length + qs.length}</span></h2>
           <div className="pd-qa">
             <form onSubmit={(e) => { e.preventDefault(); if (q.trim().length > 5) { setQs([q.trim(), ...qs]); setQ(""); } }}>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Have a question? Ask about compatibility, warranty, delivery…" />
@@ -93,11 +122,10 @@ export default function InfoTabs({ name, overview, specs, features, info, review
             </form>
             <ul>
               {qs.map((x, i) => <li key={i}><b>Q: {x}</b><p>Awaiting answer from our team (usually within 24 hours).</p></li>)}
-              <li><b>Q: Does this come with an official warranty?</b><p>A: Yes — every product we sell is genuine and covered by warranty, handled at our RMA center (Suite 1413, Multiplan Center).</p></li>
-              <li><b>Q: Can I pay with EMI?</b><p>A: Yes, 0% EMI is available on credit cards of 29 banks for orders over ৳5,000.</p></li>
+              {questions.map((x) => <li key={x.q}><b>Q: {x.q}</b><p>A: {x.a}</p></li>)}
             </ul>
           </div>
-        )}
+        </section>
       </div>
     </section>
   );

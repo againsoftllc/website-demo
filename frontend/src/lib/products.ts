@@ -3,7 +3,11 @@ import type { IconKey } from "./data";
 export type Condition = "New" | "Open Box" | "Refurbished";
 export type Stock = "In stock" | "Pre-order" | "Out of stock";
 
-export type Category = { slug: string; name: string; icon: IconKey; color: string };
+export type Category = {
+  slug: string; name: string; icon: IconKey; color: string;
+  /** short intro under the category title (lib/productInfo writes one when missing) */
+  description?: string;
+};
 
 export type Product = {
   id: number;
@@ -22,6 +26,15 @@ export type Product = {
   variant: string;
   /** product photo (transparent PNG in /public/products, shared per category) */
   image?: string;
+  /* Optional catalogue extras; when missing, lib/productInfo derives demo values from the spec. */
+  /** key points shown as bullets on product cards, e.g. the parts of a PC build */
+  highlights?: string[];
+  /** one-sentence description for cards and the product page */
+  summary?: string;
+  /** running promotion; `endsAt` is an ISO date-time */
+  offer?: { label: string; endsAt: string };
+  /** units on hand */
+  qty?: number;
 };
 
 export const CATEGORIES: Category[] = [

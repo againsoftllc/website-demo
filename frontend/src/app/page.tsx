@@ -1,7 +1,7 @@
 import About from "@/components/About";
 import Hero from "@/components/Hero";
 import Promotions from "@/components/Promotions";
-import { Brands, Builds, Categories, Combos, LatestPosts } from "@/components/Sections";
+import { Brands, Builds, Categories, Combos, FeaturedProducts, LatestPosts } from "@/components/Sections";
 import Stories from "@/components/Stories";
 import { FAQ } from "@/lib/data";
 
@@ -32,6 +32,7 @@ export default function Home() {
       <Hero />
       <Promotions />
       <Categories />
+      <FeaturedProducts />
       <Combos />
       <Builds />
       <Brands />

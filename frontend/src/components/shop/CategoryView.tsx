@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ic, tk } from "@/lib/data";
-import { CATEGORIES, PRODUCTS, catBySlug, countIn, type Condition, type Product, type Stock } from "@/lib/products";
+import { categoryIntro } from "@/lib/productInfo";
+import { PRODUCTS, catBySlug, type Condition, type Product, type Stock } from "@/lib/products";
 import type { Brand } from "@/lib/brands";
 import BrandLogo from "../brands/BrandLogo";
+import CategoryBanner from "./CategoryBanner";
 import Pagination from "./Pagination";
 import PriceRange from "./PriceRange";
 import ProductCard from "./ProductCard";
@@ -21,6 +23,8 @@ const SORTS = [
 ] as const;
 type Sort = (typeof SORTS)[number][0];
 const PER_PAGE = [12, 24, 48];
+// brands listed before "Show all" — keeps the filter panel within one screen
+const BRANDS_SHOWN = 6;
 
 export type Query = Partial<Record<"q" | "brand" | "cat" | "cond" | "stock" | "min" | "max" | "sort" | "per" | "page", string>>;
 
@@ -170,15 +174,15 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
         )}
       </nav>
       <div className="shop-head">
-        <div className={brand ? "brand-title" : ""}>{brand && <BrandLogo b={brand} size="lg" />}<div><span className="eyebrow">{brand ? "Official brand store" : q ? "Search" : "Category"}</span><h1>{title}</h1></div></div>
+        <div className={brand ? "brand-title" : ""}>{brand && <BrandLogo b={brand} size="lg" />}<div><span className="eyebrow">{brand ? "Official brand store" : q ? "Search" : "Category"}</span><h1>{title}</h1>{!brand && !q && <p className="shop-lead">{categoryIntro(cat?.slug)}</p>}</div></div>
         <span className="total">{base.length.toLocaleString("en-US")} <em>products</em></span>
       </div>
 
       <div className="shop">
         <aside className={`side ${panel ? "open" : ""}`}>
-          <div className="side-card">
-            <h6 className="side-h">Categories</h6>
-            {brand ? (
+          {brand && (
+            <div className="side-card">
+              <h6 className="side-h">Categories</h6>
               <ul className="cat-list">
                 <li><button className={!catSel ? "on" : ""} onClick={() => { setCatSel(""); setPage(1); }}>All {brand.name}<span>{brand.count}</span></button></li>
                 {brand.cats.map((c) => (
@@ -186,15 +190,8 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
                 ))}
                 <li className="all-brands"><Link href="/brands">← All brands</Link></li>
               </ul>
-            ) : (
-            <ul className="cat-list">
-              <li><Link href="/category/all" className={!cat ? "on" : ""}>All Products<span>{PRODUCTS.length}</span></Link></li>
-              {CATEGORIES.map((c) => (
-                <li key={c.slug}><Link href={`/category/${c.slug}`} className={cat?.slug === c.slug ? "on" : ""}>{c.name}<span>{countIn(c.slug)}</span></Link></li>
-              ))}
-            </ul>
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="side-card">
             <div className="side-top"><h6 className="side-h">Filters</h6><button className="clear" onClick={clearAll} disabled={!chips.length}>Clear all</button></div>
@@ -212,24 +209,28 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
             </fieldset>
 
             {!brand && <fieldset className="grp"><legend>Brand</legend>
-              {(allBrands ? brandList : brandList.slice(0, 8)).map(([b, n]) => (
+              {(allBrands ? brandList : brandList.slice(0, BRANDS_SHOWN)).map(([b, n]) => (
                 <Check key={b} label={b} count={n} on={brands.includes(b)} toggle={() => toggle(brands, setBrands, b)} />
               ))}
-              {brandList.length > 8 && <button className="show-more" onClick={() => setAllBrands((v) => !v)}>{allBrands ? "Show less" : `Show all ${brandList.length} brands`}</button>}
+              {brandList.length > BRANDS_SHOWN && <button className="show-more" onClick={() => setAllBrands((v) => !v)}>{allBrands ? "Show less" : `Show all ${brandList.length} brands`}</button>}
             </fieldset>}
           </div>
           <button className="btn btn-red side-done" onClick={() => setPanel(false)}>Show {filtered.length} products</button>
         </aside>
 
         <section className="shop-main" ref={top}>
-          <div className="shop-banner" style={{ background: `linear-gradient(100deg,#0e0e11 40%,${accent}55)` }}>
-            <div>
-              <span className="eyebrow" style={{ color: accent }}>{brand ? `Authorized ${brand.name} seller` : `Ultra deals · ${cat ? cat.name : "Everything"}`}</span>
-              <h2>{brand ? `Genuine ${brand.name}${cat ? " " + cat.name.toLowerCase() : ""}, official warranty.` : cat ? `Upgrade your ${cat.name.toLowerCase()}.` : "Everything for your setup."}</h2>
-              <p>Official warranty · 0% EMI on 29 banks · Fast delivery</p>
+          {brand ? (
+            <div className="shop-banner" style={{ background: `linear-gradient(100deg,#0e0e11 40%,${accent}55)` }}>
+              <div>
+                <span className="eyebrow" style={{ color: accent }}>Authorized {brand.name} seller</span>
+                <h2>Genuine {brand.name}{cat ? " " + cat.name.toLowerCase() : ""}, official warranty.</h2>
+                <p>Official warranty · 0% EMI on 29 banks · Fast delivery</p>
+              </div>
+              {cat ? <svg viewBox="0 0 24 24" style={{ color: accent }} dangerouslySetInnerHTML={{ __html: ic[cat.icon] }} /> : <BrandLogo b={brand} size="xl" />}
             </div>
-            {brand && !cat ? <BrandLogo b={brand} size="xl" /> : <svg viewBox="0 0 24 24" style={{ color: accent }} dangerouslySetInnerHTML={{ __html: ic[cat?.icon ?? "cpu"] }} />}
-          </div>
+          ) : (
+            <CategoryBanner cat={cat?.slug} eager />
+          )}
 
           <div className="toolbar">
             <button className="btn btn-line filt-btn" onClick={() => setPanel(true)}>
