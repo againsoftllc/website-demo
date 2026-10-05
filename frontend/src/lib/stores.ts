@@ -19,6 +19,9 @@ export const BRANCHES: Branch[] = [
   },
 ];
 
+/** Schedule both branches share, in Dhaka time (hours 0–23, day 0 = Sunday) */
+export const STORE_HOURS = { open: 10, close: 20, closedDay: 2 };
+
 /** Google Maps directions from the visitor's current location */
 export const directionsUrl = (b: Branch) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.mapQuery)}`;
 /** Keyless Google Maps embed for an <iframe> */

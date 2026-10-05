@@ -1,35 +1,40 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useSyncExternalStore } from "react";
+import { STORE_HOURS } from "@/lib/stores";
 
-export function Newsletter() {
-  const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "ok" | "bad">("idle");
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const clock = (h: number) => `${h % 12 || 12}:00 ${h < 12 ? "AM" : "PM"}`;
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    setState(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? "ok" : "bad");
-  };
+/** open / closing soon / closed, from the store schedule at `ms` */
+function storeStatus(ms: number) {
+  const { open, close, closedDay } = STORE_HOURS;
+  // Dhaka is UTC+6 all year (no DST), so shifting the epoch gives local wall time
+  const d = new Date(ms + 6 * 3_600_000);
+  const day = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+  const workday = day !== closedDay;
 
-  return (
-    <div className="f-cta">
-      <div className="f-cta-txt">
-        <span className="eyebrow">Deal alerts</span>
-        <h3>Price drops &amp; flash deals, <em>before anyone else.</em></h3>
-        <p>One email a week. No spam — unsubscribe anytime.</p>
-      </div>
-      {state === "ok" ? (
-        <p className="f-cta-ok"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m8 12 3 3 5-6" /></svg>You&apos;re in! Watch your inbox for the next deal drop.</p>
-      ) : (
-        <form className={`f-cta-form ${state === "bad" ? "bad" : ""}`} onSubmit={submit} noValidate>
-          <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 6-10 7L2 6" /></svg>
-          <input value={email} onChange={(e) => { setEmail(e.target.value); setState("idle"); }} placeholder="Your email address" aria-label="Email address" inputMode="email" />
-          <button className="btn btn-red">Subscribe</button>
-          {state === "bad" && <small>Enter a valid email address</small>}
-        </form>
-      )}
-    </div>
-  );
+  if (workday && mins >= open * 60 && mins < close * 60)
+    return close * 60 - mins <= 60
+      ? { tone: "soon", head: "Closing soon", tail: `open until ${clock(close)}` }
+      : { tone: "open", head: "Open now", tail: `until ${clock(close)} today` };
+  if (workday && mins < open * 60) return { tone: "closed", head: "Closed now", tail: `opens today at ${clock(open)}` };
+
+  let next = (day + 1) % 7;
+  if (next === closedDay) next = (next + 1) % 7;
+  const when = next === (day + 1) % 7 ? "tomorrow" : DAYS[next];
+  return { tone: "closed", head: workday ? "Closed now" : "Closed today", tail: `opens ${when} at ${clock(open)}` };
+}
+
+const tick = (cb: () => void) => { const id = setInterval(cb, 30_000); return () => clearInterval(id); };
+const minuteNow = () => Math.floor(Date.now() / 60_000) * 60_000;
+
+/** live store status pill; hidden during SSR so it never shows the server's clock */
+export function StoreStatus() {
+  const now = useSyncExternalStore(tick, minuteNow, () => null);
+  if (now === null) return <p className="fv-status pending" aria-hidden>&nbsp;</p>;
+  const s = storeStatus(now);
+  return <p className={`fv-status ${s.tone}`}><i /><b>{s.head}</b>· {s.tail}</p>;
 }
 
 export function ToTop() {

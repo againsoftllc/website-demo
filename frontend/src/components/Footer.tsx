@@ -1,10 +1,61 @@
 import Link from "next/link";
-import { Newsletter, ToTop } from "./FooterExtras";
+import type { ReactNode } from "react";
+import { StoreStatus, ToTop } from "./FooterExtras";
 import MenuButton from "./MenuButton";
 import { WhatsApp } from "./Icon";
 import ContactFab from "./ContactFab";
-import { BRANCHES, directionsUrl } from "@/lib/stores";
+import { BRANCHES, directionsUrl, tel } from "@/lib/stores";
 import PaymentLogos, { SslcommerzLogo } from "./PaymentLogos";
+
+const PHONE_IC = <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" /></svg>;
+
+/* per-branch label + icon for the store cards */
+const BRANCH_LOOK: Record<string, [string, ReactNode]> = {
+  showroom: ["Sales & live demos", <svg key="s" viewBox="0 0 24 24"><path d="M3 9 4.5 4h15L21 9" /><path d="M4 9v11h16V9" /><path d="M9 20v-6h6v6" /><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /></svg>],
+  service: ["Repairs & warranty", <svg key="r" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z" /></svg>],
+};
+
+function VisitStore() {
+  return (
+    <section className="f-visit" aria-labelledby="fv-h">
+      <div className="fv-intro">
+        <span className="eyebrow fv-eye"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>Visit our store</span>
+        <h3 id="fv-h">Come see it. <em>Try it in person.</em></h3>
+        <p>Our showroom and service center are both in Multiplan Center, New Elephant Road. Drop by to see the latest PCs, laptops and gear up close.</p>
+        <StoreStatus />
+        <ul className="fv-hours">
+          <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>Wed – Mon · 10 AM – 8 PM</li>
+          <li className="off"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m4.9 4.9 14.2 14.2" /></svg>Tuesday closed</li>
+        </ul>
+      </div>
+
+      <div className="fv-cards">
+        {BRANCHES.map((b, i) => {
+          const [tag, icon] = BRANCH_LOOK[b.id] ?? BRANCH_LOOK.showroom;
+          const floor = b.address.match(/Level \d+/)?.[0];
+          return (
+            <article key={b.id} className="fv-card">
+              <a className="fv-map" href={directionsUrl(b)} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden>
+                {floor && <span className="fv-floor">{floor}</span>}
+                <span className="fv-go">Open in Maps <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
+                <span className="fv-pin">{icon}</span>
+              </a>
+              <div className="fv-body">
+                <span className="fv-no" aria-hidden>0{i + 1}</span>
+                <div className="fv-title"><i className="fv-ic">{icon}</i><div><small>{tag}</small><h4>{b.name}</h4></div></div>
+                <p className="fv-addr">{b.address}</p>
+                <div className="fv-acts">
+                  <a href={directionsUrl(b)} target="_blank" rel="noopener noreferrer" className="btn btn-red">Get directions</a>
+                  <a href={tel(b.phone)} className="btn fv-call" aria-label={`Call ${b.name}: ${b.phone}`}>{PHONE_IC}{b.phone}</a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 /* [name, role, logo bg, logo text] */
 const PARTNERS: [string, string, string, string][] = [
@@ -27,7 +78,7 @@ export default function Footer() {
     <>
       <footer>
         <div className="wrap">
-          <Newsletter />
+          <VisitStore />
 
           <div className="f-partners">
             <div className="fp-label">
@@ -46,12 +97,6 @@ export default function Footer() {
           </div>
 
           <div className="f-main">
-            <div>
-              <h5>VISIT OUR STORE</h5>
-              <div className="info"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg><p><small>Showroom</small>Shop #511-512, Level 5, ECS Computer City, Multiplan Center, New Elephant Road, Dhaka-1205</p></div>
-              <div className="info"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z" /></svg><p><small>RMA &amp; Service Center</small>Suite 1413, Level 14, Multiplan Center, Dhaka-1205</p></div>
-              <a href={directionsUrl(BRANCHES[0])} target="_blank" rel="noopener noreferrer" className="btn btn-line" style={{ background: "#111114", borderColor: "#2A2A31", color: "#fff", height: 40 }}>Get directions →</a>
-            </div>
             <div>
               <h5>CALL US</h5>
               <div className="phones">
