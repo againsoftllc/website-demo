@@ -1,10 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { StoreStatus, ToTop } from "./FooterExtras";
 import MenuButton from "./MenuButton";
 import { WhatsApp } from "./Icon";
 import ContactFab from "./ContactFab";
-import { BRANCHES, directionsUrl, tel } from "@/lib/stores";
+import { BRANCHES, PHONES, directionsUrl, tel } from "@/lib/stores";
 import PaymentLogos, { SslcommerzLogo } from "./PaymentLogos";
 
 const PHONE_IC = <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" /></svg>;
@@ -57,20 +58,10 @@ function VisitStore() {
   );
 }
 
-/* [name, role, logo bg, logo text] */
-const PARTNERS: [string, string, string, string][] = [
-  ["AMD", "Authorized Reseller", "#0b0b0b", "#fff"],
-  ["Intel", "Technology Provider", "#0068B5", "#fff"],
-  ["NVIDIA", "GeForce Partner", "#76B900", "#0b0b0b"],
-  ["ASUS", "Channel Partner", "#0B5ED7", "#fff"],
-  ["MSI", "Official Dealer", "#C1121F", "#fff"],
-  ["GIGABYTE", "Authorized Dealer", "#F58220", "#0b0b0b"],
-  ["Corsair", "Official Partner", "#FFD100", "#0b0b0b"],
-  ["Kingston", "Authorized Reseller", "#D71920", "#fff"],
-  ["Samsung", "Memory Partner", "#1428A0", "#fff"],
-  ["Logitech", "Gaming Partner", "#00B8FC", "#0b0b0b"],
-  ["Lenovo", "Business Partner", "#E2231A", "#fff"],
-  ["HP", "Authorized Partner", "#0096D6", "#fff"],
+/* [logo in /public, short name, full name, intrinsic width, height] */
+const MEMBERSHIPS: [string, string, string, number, number][] = [
+  ["/bcs-logo-clean.png", "BCS", "Bangladesh Computer Samity", 320, 299],
+  ["/ecs.webp", "ECS", "ECS Computer City", 64, 57],
 ];
 
 export default function Footer() {
@@ -80,32 +71,26 @@ export default function Footer() {
         <div className="wrap">
           <VisitStore />
 
-          <div className="f-partners">
-            <div className="fp-label">
-              <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" /><path d="m9 12 2 2 4-4" /></svg>
-              <span><b>Authorized</b>Partner</span>
-            </div>
-            <div className="fp-track" aria-label="Authorized partners">
-              {[0, 1].map((dup) => (
-                <ul key={dup} aria-hidden={dup === 1}>
-                  {PARTNERS.map(([name, role, bg, fg]) => (
-                    <li key={name}><i style={{ background: bg, color: fg }}>{name}</i><p><b>{name}</b><span>{role}</span></p></li>
-                  ))}
-                </ul>
+          <div className="f-call">
+            <div className="fc-label">{PHONE_IC}<span><b>Call us</b>Hotlines</span></div>
+            <ul className="fc-list" aria-label="Call us">
+              {PHONES.map(([label, n]) => (
+                <li key={n}><a href={tel(n)}><small>{label}</small><b>{n}</b></a></li>
               ))}
-            </div>
+            </ul>
           </div>
 
           <div className="f-main">
             <div>
-              <h5>CALL US</h5>
-              <div className="phones">
-                <a className="ph" href="tel:+8801771833944"><span>Sales &amp; Orders</span><b>01771-833944</b></a>
-                <a className="ph" href="tel:+8801898883491"><span>Online Support</span><b>01898-883491</b></a>
-                <a className="ph" href="tel:+8801898883492"><span>Corporate / Bulk</span><b>01898-883492</b></a>
-                <a className="ph" href="tel:+8801898883486"><span>Warranty</span><b>01898-883486</b></a>
-                <a className="ph" href="tel:+8801898883487"><span>Service Center</span><b>01898-883487</b></a>
-              </div>
+              <h5>SECURE PAYMENT</h5>
+              <div className="ssl"><span className="lbl"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Secured payment by</span><SslcommerzLogo /></div>
+              <PaymentLogos extra={<i className="emi">EMI · 29 Banks</i>} />
+              <h5 style={{ marginTop: "var(--s5)" }}>MEMBERSHIP</h5>
+              <ul className="f-members">
+                {MEMBERSHIPS.map(([src, short, full, w, h]) => (
+                  <li key={short}><span><Image src={src} alt={`${full} logo`} width={w} height={h} /></span><p><b>{short} Member</b><small>{full}</small></p></li>
+                ))}
+              </ul>
             </div>
             <div>
               <h5>WORKING HOURS</h5>
@@ -123,10 +108,6 @@ export default function Footer() {
             <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about" className="l">About Ultratech</Link><Link href="/contact" className="l">Contact Us</Link><Link href="/help" className="l">Help Center</Link><Link href="/brands" className="l">All Brands</Link><Link href="/blog" className="l">Blog</Link><Link href="/terms" className="l">Terms &amp; Conditions</Link><Link href="/privacy" className="l">Privacy Policy</Link></nav>
           </div>
 
-          <div className="f-pay">
-            <div className="ssl"><span className="lbl"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Secured payment by</span><SslcommerzLogo /></div>
-            <PaymentLogos extra={<i className="emi">EMI · 29 Banks</i>} />
-          </div>
           <div className="f-bot"><span>© 2026 Ultra Technology. All rights reserved. All prices include VAT. Developed by <a href="https://againsoft.com" target="_blank" rel="noopener" className="dev">Againsoft Limited</a></span><span><a>Sitemap</a> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span><ToTop /></div>
           <div className="f-mark" aria-hidden>ULTRA<span>TECH</span></div>
         </div>
