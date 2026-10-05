@@ -22,9 +22,9 @@
 .co-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
 .co-f{display:grid;gap:6px;font-size:13px;font-weight:600}
 .co-f>span i{color:var(--red);font-style:normal;margin-left:2px}
-.co-f input,.co-f select,.co-card textarea,.co-codes input,.co-emi select{width:100%;height:44px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:500;padding:0 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.co-f input,.co-f select,.co-card textarea,.co-codes input{width:100%;height:44px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:500;padding:0 12px;outline:none;transition:border-color .15s,box-shadow .15s}
 .co-card textarea{height:auto;padding:12px;resize:vertical}
-.co-f input:focus,.co-f select:focus,.co-card textarea:focus,.co-codes input:focus,.co-emi select:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+.co-f input:focus,.co-f select:focus,.co-card textarea:focus,.co-codes input:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
 .co-f.err input{border-color:var(--red)}
 .co-f small,.co-agree small{color:var(--red);font-size:12px;font-weight:600}
 .co-hint{font-size:12px;color:var(--muted)}.co-hint a{color:var(--red);font-weight:700}
@@ -50,6 +50,16 @@
 .co-codes{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
 .co-codes label{display:grid;gap:6px;font-size:13px;font-weight:600}
 .co-codes .inline .btn{height:44px}
+/* coupon / gift card: collapsed to one row until opened */
+.co-codes-card:not(.open){padding-block:var(--s4)}
+.co-toggle{display:flex;align-items:center;gap:var(--s3);width:100%;text-align:left;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.co-toggle:hover{color:var(--text)}
+.co-toggle>span{flex:1}
+.co-toggle em{font-style:normal;font-size:11px;letter-spacing:.02em;text-transform:none;font-weight:700;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.co-toggle svg{width:18px;height:18px;transition:transform .2s}
+.co-codes-card.open .co-toggle{padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
+.co-codes-card.open .co-toggle svg{transform:rotate(180deg)}
+.co-codes-body{display:grid;gap:var(--s3)}
 
 /* cart table */
 .co-table{display:grid;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -75,9 +85,6 @@
 .co-paydetail b{color:var(--text)}
 .co-paydetail .pays{display:flex;flex-wrap:wrap;gap:6px}
 .co-paydetail .pays i{font-style:normal;height:34px;min-width:56px;padding:0 10px;display:grid;place-items:center;border-radius:5px;background:#fff;color:#111;font-weight:800;font-size:11px;border:1px solid var(--line)}
-.co-emi{grid-template-columns:1fr 1fr}
-.co-emi label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--text)}
-.co-emi p{grid-column:1/-1}
 .co-agree{display:grid;gap:8px}
 .co-agree.err .box{border-color:var(--red)}
 .co-confirm{width:100%;height:52px;font-size:16px;box-shadow:0 10px 24px rgba(227,18,27,.3)}
@@ -113,7 +120,7 @@
 }
 @media(max-width:680px){
  .co-head{flex-direction:column;align-items:flex-start}
- .co-2,.co-emi{grid-template-columns:1fr}
+ .co-2{grid-template-columns:1fr}
  .co-card{padding:var(--s4)}
  .co-notice p{font-size:14px}
  .together .prod{flex-basis:70%}
