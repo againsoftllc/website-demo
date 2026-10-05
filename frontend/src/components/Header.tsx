@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { MENU, pad2 } from "@/lib/data";
 import { OPEN_MENU_EVENT, megaHref, topHref } from "@/lib/nav";
@@ -11,14 +11,13 @@ import { useCart } from "./cart/CartProvider";
 import { useCompare } from "./compare/CompareProvider";
 import { Cart } from "./Icon";
 import MobileMenu from "./MobileMenu";
+import SearchBox from "./SearchBox";
 import { BRANCHES, directionsUrl, tel } from "@/lib/stores";
 
 const DEAL_START = 16 * 3600 + 16 * 60 + 27;
 
 export default function Header() {
   const [t, setT] = useState(DEAL_START);
-  const [q, setQ] = useState("");
-  const router = useRouter();
   const { count, setDrawer } = useCart();
   const { ids: compareIds, ready: compareReady } = useCompare();
   const [menu, setMenu] = useState(false);
@@ -57,10 +56,7 @@ export default function Header() {
           <Image className="logo-light" src="/ultra-technology-header-logo-2-250x83.png.webp" alt="Ultra Technology" width={250} height={83} priority unoptimized />
           <Image className="logo-dark" src="/logo-dark.png" alt="Ultra Technology" width={250} height={83} priority unoptimized />
         </Link>
-        <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/category/all?q=${encodeURIComponent(q.trim())}` : "/category/all"); }}>
-          <input aria-label="Search" placeholder="Search products, brands, models…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <button aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
-        </form>
+        <SearchBox />
         <div className="icons">
           <button className="ib hide-m" id="theme" aria-label="Dark / Light" onClick={toggleTheme}><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg></button>
           <Link href="/compare" className="ib hide-m" aria-label={`Compare, ${compareIds.length} products`} title="Product comparison"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" /></svg>{compareReady && compareIds.length > 0 && <i>{compareIds.length}</i>}</Link>

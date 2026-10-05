@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ic, tk } from "@/lib/data";
 import { CATEGORIES, PRODUCTS, catBySlug, countIn, type Condition, type Product, type Stock } from "@/lib/products";
 import type { Brand } from "@/lib/brands";
 import BrandLogo from "../brands/BrandLogo";
 import Pagination from "./Pagination";
+import PriceRange from "./PriceRange";
 import ProductCard from "./ProductCard";
 
 const CONDITIONS: Condition[] = ["New", "Open Box", "Refurbished"];
@@ -34,6 +35,16 @@ function sortBy(a: Product[], s: Sort) {
   else if (s === "discount") r.sort((x, y) => (y.old ? 1 - y.price / y.old : 0) - (x.old ? 1 - x.price / x.old : 0));
   else r.sort((x, y) => y.id - x.id);
   return r;
+}
+
+/** price slider bounds for a product set, rounded out to a step that suits its spread */
+function priceBounds(items: Product[]) {
+  if (!items.length) return null;
+  const ps = items.map((p) => p.price);
+  const lo0 = Math.min(...ps), hi0 = Math.max(...ps);
+  const step = [50, 100, 500, 1000, 5000].find((s) => s >= (hi0 - lo0) / 400) ?? 10000;
+  const lo = Math.floor(lo0 / step) * step;
+  return { lo, hi: Math.max(lo + step, Math.ceil(hi0 / step) * step), step };
 }
 
 function countBy<T extends string>(items: Product[], key: (p: Product) => T) {
@@ -82,34 +93,41 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
     brand: countBy(base, (p) => p.brand),
   }), [base]);
   const brandList = [...counts.brand.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const bounds = useMemo(() => priceBounds(base), [base]);
 
+  // the slider updates min/max on every move; let the grid catch up without blocking the drag
+  const dMin = useDeferredValue(min), dMax = useDeferredValue(max);
   const filtered = useMemo(() => sortBy(base.filter((p) =>
     (!cond.length || cond.includes(p.condition)) &&
     (!stock.length || stock.includes(p.stock)) &&
     (!brands.length || brands.includes(p.brand)) &&
-    (!min || p.price >= +min) &&
-    (!max || p.price <= +max)
-  ), sort), [base, cond, stock, brands, min, max, sort]);
+    (!dMin || p.price >= +dMin) &&
+    (!dMax || p.price <= +dMax)
+  ), sort), [base, cond, stock, brands, dMin, dMax, sort]);
 
   const pagesTotal = Math.max(1, Math.ceil(filtered.length / per));
   const cur = Math.min(page, pagesTotal);
   const shown = filtered.slice((cur - 1) * per, cur * per);
 
   // keep the URL shareable: /category/x?brand=ASUS&sort=price-asc&page=2
+  // debounced so dragging the price slider doesn't hit the browser's replaceState rate limit
   useEffect(() => {
-    const sp = new URLSearchParams();
-    if (q) sp.set("q", q);
-    if (brand && catSel) sp.set("cat", catSel);
-    if (brands.length) sp.set("brand", brands.join(","));
-    if (cond.length) sp.set("cond", cond.join(","));
-    if (stock.length) sp.set("stock", stock.join(","));
-    if (min) sp.set("min", min);
-    if (max) sp.set("max", max);
-    if (sort !== "newest") sp.set("sort", sort);
-    if (per !== 12) sp.set("per", String(per));
-    if (cur > 1) sp.set("page", String(cur));
-    const s = sp.toString();
-    window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
+    const t = setTimeout(() => {
+      const sp = new URLSearchParams();
+      if (q) sp.set("q", q);
+      if (brand && catSel) sp.set("cat", catSel);
+      if (brands.length) sp.set("brand", brands.join(","));
+      if (cond.length) sp.set("cond", cond.join(","));
+      if (stock.length) sp.set("stock", stock.join(","));
+      if (min) sp.set("min", min);
+      if (max) sp.set("max", max);
+      if (sort !== "newest") sp.set("sort", sort);
+      if (per !== 12) sp.set("per", String(per));
+      if (cur > 1) sp.set("page", String(cur));
+      const s = sp.toString();
+      window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
+    }, 250);
+    return () => clearTimeout(t);
   }, [q, brand, catSel, brands, cond, stock, min, max, sort, per, cur]);
 
   const reset = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setPage(1); };
@@ -117,13 +135,20 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
     reset(set)(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const clearAll = () => { setCond([]); setStock([]); setBrands([]); setMin(""); setMax(""); setPage(1); };
   const goPage = (p: number) => { setPage(p); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  // a thumb resting on the end of the slider means "no limit" on that side
+  const setPrice = ([a, b]: [number, number]) => {
+    setMin(bounds && a > bounds.lo ? String(a) : "");
+    setMax(bounds && b < bounds.hi ? String(b) : "");
+    setPage(1);
+  };
+  const priceVal = bounds && ([min ? +min : bounds.lo, max ? +max : bounds.hi]
+    .map((v) => Math.min(bounds.hi, Math.max(bounds.lo, v))).sort((x, y) => x - y) as [number, number]);
 
   const chips: [string, () => void][] = [
     ...brands.map((b) => [b, () => toggle(brands, setBrands, b)] as [string, () => void]),
     ...cond.map((c) => [c, () => toggle(cond, setCond, c)] as [string, () => void]),
     ...stock.map((s) => [s, () => toggle(stock, setStock, s)] as [string, () => void]),
-    ...(min ? [[`Min ${tk(+min)}`, () => reset(setMin)("")] as [string, () => void]] : []),
-    ...(max ? [[`Max ${tk(+max)}`, () => reset(setMax)("")] as [string, () => void]] : []),
+    ...(min || max ? [[min && max ? `${tk(+min)} – ${tk(+max)}` : min ? `From ${tk(+min)}` : `Up to ${tk(+max)}`, () => { setMin(""); setMax(""); setPage(1); }] as [string, () => void]] : []),
   ];
 
   const title = brand ? `${brand.name}${cat ? " " + cat.name : ""}` : q ? (cat ? `${cat.name}: “${q}”` : `Results for “${q}”`) : cat ? cat.name : "All Products";
@@ -174,13 +199,9 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
           <div className="side-card">
             <div className="side-top"><h6 className="side-h">Filters</h6><button className="clear" onClick={clearAll} disabled={!chips.length}>Clear all</button></div>
 
-            <fieldset className="grp"><legend>Price (৳)</legend>
-              <div className="range">
-                <input inputMode="numeric" placeholder="Min" value={min} onChange={(e) => reset(setMin)(e.target.value.replace(/\D/g, ""))} aria-label="Minimum price" />
-                <span>–</span>
-                <input inputMode="numeric" placeholder="Max" value={max} onChange={(e) => reset(setMax)(e.target.value.replace(/\D/g, ""))} aria-label="Maximum price" />
-              </div>
-            </fieldset>
+            {bounds && priceVal && <fieldset className="grp"><legend>Price range</legend>
+              <PriceRange lo={bounds.lo} hi={bounds.hi} step={bounds.step} value={priceVal} onChange={setPrice} />
+            </fieldset>}
 
             <fieldset className="grp"><legend>Condition</legend>
               {CONDITIONS.map((c) => <Check key={c} label={c} count={counts.cond.get(c) ?? 0} on={cond.includes(c)} toggle={() => toggle(cond, setCond, c)} />)}

@@ -35,6 +35,15 @@
 .range input,.inline input,.inline select,.toolbar select{height:38px;min-width:0;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 10px;color:var(--text);font:inherit;font-size:14px;outline:none}
 .range input:focus,.inline input:focus,.inline select:focus,.toolbar select:focus{border-color:var(--red)}
 .range span{color:var(--dim)}
+.range input.def{color:var(--muted)}
+/* dual-thumb price slider */
+.pr{position:relative;clear:both;height:32px;margin:4px 9px 6px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pr::before,.pr-fill{content:"";position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:4px}
+.pr::before{left:0;right:0;background:var(--s-3)}
+.pr-fill{background:var(--red)}
+.pr-th{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:2px solid var(--red);box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:grab;outline:none;transition:box-shadow .15s}
+.pr-th:hover,.pr-th:focus-visible{box-shadow:0 0 0 6px var(--red-soft),0 1px 4px rgba(0,0,0,.35)}
+.pr-th:active{cursor:grabbing}
 .show-more{font-size:13px;font-weight:700;color:var(--red);margin-top:6px}
 .side-done,.filt-btn{display:none}
 
