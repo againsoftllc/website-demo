@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { tk } from "@/lib/data";
-import { highlights, offerOf, stockQty } from "@/lib/productInfo";
+import { highlights, offerOf } from "@/lib/productInfo";
 import { productHref, stockClass, type Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
 import CompareButton from "../compare/CompareButton";
@@ -16,7 +16,6 @@ export default function ProductCard({ p }: { p: Product }) {
   const [added, setAdded] = useState(false);
   const out = p.stock === "Out of stock";
   const offer = offerOf(p);
-  const qty = stockQty(p);
 
   useEffect(() => {
     if (!added) return;
@@ -44,9 +43,7 @@ export default function ProductCard({ p }: { p: Product }) {
       <ul className="pbul">{highlights(p).map((h) => <li key={h} title={h}>{h}</li>)}</ul>
       <div className="pfoot">
         <div>
-          <span className={`stk ${stockClass(p.stock)} ${p.stock === "In stock" && qty <= 5 ? "low" : ""}`}>
-            {p.stock !== "In stock" ? p.stock : qty <= 5 ? `Only ${qty} left` : `${qty} in stock`}
-          </span>
+          <span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>
           <div className="pprice"><b>{tk(p.price)}</b>{p.old && <s>{tk(p.old)}</s>}</div>
         </div>
         <button

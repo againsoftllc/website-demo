@@ -1,6 +1,31 @@
 /* ===== PC BUILDER — shared chrome ===== */
 
-.pcb-page{padding-top:var(--s6);padding-bottom:var(--s4)}
+/* circuit-board texture behind the builder: transparent PNGs made from public/pc-builder-bg.jpg (lines tinted per theme).
+   The pattern is fixed to the window, so the builder scrolls over it; soft fade where the section starts and ends */
+.pcb-bg{background:linear-gradient(var(--bg),transparent 80px,transparent calc(100% - 120px),var(--bg)),url(/pc-builder-bg-dark.png) 0 0/304px 304px repeat fixed}
+[data-theme=light] .pcb-bg{background-image:linear-gradient(var(--bg),transparent 80px,transparent calc(100% - 120px),var(--bg)),url(/pc-builder-bg-light.png)}
+
+/* slot photos (SlotArt): HD transparent part shots, greyed until the slot has a part, lit when picked, active or hovered */
+.slot-art{display:grid;place-items:center;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--text) 8%,transparent),transparent 70%);transition:background .2s}
+.slot-art img{width:88%;height:88%;object-fit:contain;filter:grayscale(1) drop-shadow(0 4px 8px rgba(0,0,0,.3));opacity:.55;transition:filter .25s,opacity .25s,transform .25s}
+.slot-art svg{width:52%;height:52%;stroke-width:1.2;color:var(--dim);transition:color .2s}
+.has .slot-art img,.on .slot-art img,.pk-head:hover .slot-art img,.ov-slot:hover .slot-art img{filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));opacity:1}
+.on .slot-art img,.pk-head:hover .slot-art img,.ov-slot:hover .slot-art img{transform:scale(1.06)}
+.has .slot-art,.on .slot-art{background:radial-gradient(circle at 50% 42%,var(--red-soft),transparent 70%)}
+.has .slot-art svg,.on .slot-art svg{color:var(--red)}
+.pk-head .slot-art{width:56px;height:56px}
+.ov-slot .slot-art{width:64px;height:64px}
+
+/* the builder runs to the bottom of the window: no site footer on this page (mobile bottom nav + contact button stay) */
+body:has(.pcb-bg)>footer{display:none}
+.pcb-page{padding-top:var(--s3)}
+/* the cart card owns the bottom-left corner here, so the minimised compare button sits bottom-right and the
+   support button sits above it — they must not overlap, or the
+   support button's (invisible) item stack swallows clicks meant for the compare button */
+body:has(.pcb-bg){--float-b:20px}
+body:has(.pcb-bg) .cmp-mini{left:auto;right:22px;bottom:var(--float-b)}
+/* large screens: the support button always sits one slot up, so it never jumps when the compare button comes and goes */
+body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
 .pcb-bar{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:6px;border-radius:var(--r-lg);background:var(--s-1);border:1px solid var(--line);margin-bottom:var(--s3)}
 .pcb-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .pcb-tabs button{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
@@ -30,8 +55,7 @@
 .ov-row:last-child{border-bottom:0}
 .ov-row:hover{background:color-mix(in srgb,var(--s-2) 50%,transparent)}
 .ov-slot{display:grid;justify-items:center;gap:6px;color:var(--dim);padding:6px 0}
-.ov-slot svg{width:34px;height:34px;stroke-width:1.3}
-.ov-slot span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;text-align:center}
+.ov-slot>span:last-child{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;text-align:center}
 .ov-row.has .ov-slot{color:var(--red)}
 .ov-slot:hover{color:var(--text)}
 .ov-body{display:grid;gap:var(--s2);min-width:0}
@@ -58,17 +82,29 @@
 .pk-card{background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);transition:border-color .15s,box-shadow .15s}
 .pk-card.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 10px 24px rgba(227,18,27,.12)}
 .pk-head{display:flex;gap:var(--s3);align-items:center;width:100%;padding:var(--s3) var(--s4);text-align:left}
-.pk-head svg{width:40px;height:40px;stroke-width:1.2;color:var(--dim);padding:6px;border:1px solid var(--line);border-radius:10px}
-.pk-card.on .pk-head svg,.pk-card.has .pk-head svg{color:var(--red);border-color:var(--red-soft);background:var(--red-soft)}
 .pk-head b{display:block;font-size:17px;font-weight:800}
 .pk-head small{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--dim)}
 .pk-card.has .pk-head small{color:var(--green)}
-.pk-pick{display:grid;grid-template-columns:44px 1fr auto auto;gap:10px;align-items:center;margin:0 var(--s3) var(--s3);padding:8px;border-radius:var(--r);background:var(--s-2)}
-.pk-pick .thumb{width:44px;height:44px}
-.pk-pn{min-width:0;display:grid;font-size:12px}
-.pk-pn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
-.pk-pn b{color:var(--red);font-size:13px}.pk-pn em{font-style:normal;color:var(--dim);font-weight:500}
-.pk-pick select{height:30px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px;padding:0 4px}
+/* chosen part on a slot card: photo on a white tile, slot title, name and price, (quantity), remove.
+   Any slot with a part gets that part's photo, large and faded, as the card background */
+.pk-card{position:relative;isolation:isolate;overflow:hidden}
+.pk-bg{position:absolute;top:0;right:0;bottom:0;width:62%;z-index:-1;background:no-repeat 70% 50%/cover;opacity:.16;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%);pointer-events:none;transition:opacity .2s}
+.pk-card.on .pk-bg,.pk-card:hover .pk-bg{opacity:.22}
+.pk-chosen{display:flex;align-items:center;gap:4px;padding-right:var(--s3)}
+.pk-chosen .pk-head{flex:1;min-width:0}
+.pk-chosen .pk-head>span:last-child{min-width:0;display:grid;gap:1px}
+.pk-thumb{width:64px;height:64px;flex:none;display:block;overflow:hidden;border-radius:8px;background:#fff;color:#18181b;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.pk-thumb .art.photo{padding:6%;filter:none}
+.pk-cname{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-chosen em{font-style:normal;font-size:14px;font-weight:800;color:var(--red)}
+.pk-chosen .rm{flex:none}
+.pk-chosen select{flex:none;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px;padding:0 4px}
+/* multi-pick slots: every extra part gets its own row in the same style */
+.pk-chosen.more{border-top:1px dashed var(--line)}
+.pk-chosen.more .pk-head{padding-block:10px}
+.pk-chosen.more .pk-thumb{width:48px;height:48px}
+.pk-chosen em i{font-style:normal;font-size:12px;font-weight:500;color:var(--dim)}
+.pk-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;vertical-align:3px}
 .pk-main{min-width:0}
 .pk-top{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:var(--s3);position:sticky;top:132px;z-index:4}
 .pk-title{display:flex;align-items:center;gap:10px;margin-right:auto}
@@ -115,16 +151,34 @@
 .pick.single.on i::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
 .pick:disabled{opacity:.45;cursor:not-allowed}
 
-/* ===== TOTAL BAR ===== */
-.pcb-total{position:sticky;bottom:0;z-index:40;display:flex;align-items:center;gap:var(--s5);margin-top:var(--s4);padding:var(--s4) var(--s5);border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--s-1);border:1px solid var(--line);border-bottom:0;box-shadow:0 -16px 40px rgba(0,0,0,.25)}
-.tt-left{display:flex;gap:var(--s4);align-items:flex-start;margin-right:auto}
-.tt-label{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted);margin-top:6px}
-.tt-left>div{display:grid}
-.tt-left b{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.tt-left s{font-size:12px;color:var(--dim)}
-.tip{position:relative;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--blue,#3B82F6);color:#3B82F6;display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:0;text-transform:none;cursor:help}
-.tip>span{position:absolute;bottom:calc(100% + 8px);left:-10px;width:240px;padding:10px 12px;border-radius:var(--r);background:var(--text);color:var(--bg);font-size:12px;font-weight:500;line-height:1.4;visibility:hidden;opacity:0;transition:.15s}
-.tip:hover>span,.tip:focus>span{visibility:visible;opacity:1}
+/* ===== CART CARD — a slim sticky row at the bottom-left, as wide as the slot column (total, status dot, cart).
+   Clicking the row opens the details above it: breakdown, savings, compatibility, assembly, Go to Cart ===== */
+.pcb-total{position:sticky;bottom:12px;z-index:40;width:340px;margin-top:var(--s4);border-radius:var(--r-lg);background:var(--s-1);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.35);overflow:hidden;transition:border-color .2s}
+.pcb-total.open{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.tt-bar{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px}
+.tt-toggle{flex:1;min-width:0;height:40px;display:flex;align-items:center;gap:8px;text-align:left}
+.tt-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.tt-toggle b{font-size:20px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.tt-pct{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:4px;background:var(--amber);color:#111}
+.tt-dot{width:8px;height:8px;flex:none;margin-left:auto;border-radius:50%;background:var(--dim)}
+.tt-dot.good{background:var(--green)}.tt-dot.warn{background:var(--amber)}.tt-dot.bad{background:var(--red)}
+.tt-chev{width:18px;height:18px;color:var(--muted);transition:transform .2s,color .2s}
+.tt-toggle:hover .tt-chev{color:var(--text)}
+.pcb-total.open .tt-chev{transform:rotate(180deg)}
+.tt-cart{position:relative;width:40px;height:40px;flex:none;border-radius:var(--r);background:var(--red);color:#fff;display:grid;place-items:center;transition:background .15s}
+.tt-cart:hover:not(:disabled){background:var(--red-600)}.tt-cart:disabled{opacity:.45;cursor:not-allowed}
+.tt-cart svg{width:18px;height:18px}
+.tt-cart span{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#fff;color:var(--red);font-size:10px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--s-1)}
+.tt-more{display:grid;gap:12px;padding:14px;border-bottom:1px solid var(--line);animation:tt-open .2s ease-out}
+@keyframes tt-open{from{opacity:0;transform:translateY(8px)}}
+.tt-lines{display:grid;gap:6px;font-size:13px}
+.tt-lines>div{display:flex;justify-content:space-between;gap:8px;color:var(--muted)}
+.tt-lines b{color:var(--text);font-variant-numeric:tabular-nums}
+.tt-lines em{font-style:normal;font-weight:800}
+.tt-lines .sv b,.tt-lines .sv em{color:var(--amber)}
+.tt-lines s{color:var(--dim)}
+.tt-lines small{font-size:11px;color:var(--dim)}
+.tt-more .tt-go{width:100%;height:46px}
 .tt-status{display:grid;font-size:13px;font-weight:700;padding:8px 14px;border-radius:var(--r);background:var(--s-2);color:var(--muted)}
 .tt-status small{font-size:11px;font-weight:600;color:var(--dim)}
 .tt-status.good{background:rgba(34,197,94,.12);color:var(--green)}
@@ -141,22 +195,49 @@
 .tt-go{height:52px;padding:0 24px;font-size:15px}.tt-go:disabled{opacity:.45;cursor:not-allowed}
 .tt-go svg{width:18px;height:18px}
 .pcb-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:300;padding:12px 18px;border-radius:var(--r);background:var(--text);color:var(--bg);font-size:14px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:pop .25s ease}
-@media(max-width:1200px){.pkr{grid-template-columns:280px 1fr}.pk-q input{width:150px}}
+/* ===== LOADING SKELETON (Skeleton.tsx) — shimmering blocks in the builder's own layout, then the real page fades in ===== */
+.sk{display:block;flex:none;background:linear-gradient(90deg,var(--s-2) 25%,var(--s-3) 50%,var(--s-2) 75%);background-size:200% 100%;animation:sk-shine 1.2s ease-in-out infinite}
+@keyframes sk-shine{from{background-position:100% 0}to{background-position:-100% 0}}
+.sk-page{pointer-events:none}
+.sk-lines{flex:1;display:grid;gap:8px}
+.sk-tabs{display:flex;gap:6px;align-items:center}
+.sk-chips{display:flex;gap:6px}
+.pcb-in{animation:pcb-in .35s ease-out}
+@keyframes pcb-in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.sk,.pcb-in,.tt-more{animation:none}}
+
+@media(max-width:1200px){.pkr{grid-template-columns:280px 1fr}.pk-q input{width:150px}.pcb-total{width:280px}}
 @media(max-width:900px){
  .pkr{grid-template-columns:1fr}
  .pk-slots{position:static;max-height:none;display:flex;overflow-x:auto;padding-bottom:4px}
  .pk-card{flex:0 0 240px}
  .pk-top{position:static;flex-wrap:wrap}.pk-title{flex-basis:100%}.pk-q{flex:1}.pk-q input{width:100%}
- .pcb-total{flex-wrap:wrap;gap:var(--s3)}
- .tt-status{order:3;flex-basis:100%}
+ .pcb-total{width:auto}
 }
 @media(max-width:680px){
  .pcb-bar{flex-direction:column;align-items:stretch}.pcb-actions{justify-content:space-between}
- .ov-row{grid-template-columns:64px 1fr;padding:var(--s3)}.ov-slot svg{width:26px;height:26px}.ov-slot span{font-size:9px}
+ .ov-row{grid-template-columns:64px 1fr;padding:var(--s3)}.ov-slot .slot-art{width:44px;height:44px}.ov-slot>span:last-child{font-size:9px}
  .ov-add{grid-column:2;justify-self:start}
  .ov-pick{grid-template-columns:48px 1fr auto}.ov-pick .thumb{width:48px;height:48px}.ov-price{grid-column:2}.ov-price{justify-items:start}
  .ov-checks ul{grid-template-columns:1fr}
  .pk-row{grid-template-columns:84px 1fr;gap:var(--s3);padding:var(--s3)}
  .pk-buy{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}.pk-buy s{margin:0}
- .pcb-total{bottom:64px;padding:var(--s3)}.tt-left b{font-size:24px}.tt-go{flex:1}
+ .pcb-total{bottom:72px}
+ /* phones: the stack starts above the full-width cart card (72px up, 58px tall, 12px gap) */
+ body:has(.pcb-bg){--float-b:calc(72px + 58px + 12px)}
+ /* phones stay flexible: the support button takes the lowest spot unless the compare button is showing */
+ body:has(.pcb-bg) .fab{bottom:var(--float-b)}
+ body:has(.pcb-bg):has(.cmp-mini) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
+}
+
+/* ===== DESKTOP DENSITY — the builder renders at 75%, like browser zoom 75% =====
+   Its outer width and padding are divided by the zoom so it still lines up with the header,
+   and the sticky offsets / heights are divided too so they still land just under the header. */
+@media(min-width:1100px){
+ .pcb-page{--z:.75;zoom:var(--z);max-width:calc(var(--max) / var(--z));padding-inline:calc(var(--gut) / var(--z))}
+ /* Overview / Components / Extras / Peripherals bar stays pinned under the site header (126px) */
+ .pcb-bar{position:sticky;top:calc(126px / var(--z));z-index:30;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+ /* slot list + filter bar stick just under that bar (54px bar + 12px gap) and the slot list stops above the cart card */
+ .pk-slots{top:calc(126px / var(--z) + 66px);max-height:calc((100vh - 262px) / var(--z))}
+ .pk-top{top:calc(126px / var(--z) + 66px)}
 }

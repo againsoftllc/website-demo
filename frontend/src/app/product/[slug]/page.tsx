@@ -10,7 +10,7 @@ import { brandBySlug, brandSlug } from "@/lib/brands";
 import { BUNDLES } from "@/lib/bundles";
 import { specRows } from "@/lib/compare";
 import { tk } from "@/lib/data";
-import { alsoBought, offerOf, overview, questions, rating, reviews, siblingsOf, sku, stockQty, summary, variantsOf, warranty } from "@/lib/productInfo";
+import { alsoBought, offerOf, overview, questions, rating, reviews, siblingsOf, sku, summary, variantsOf, warranty } from "@/lib/productInfo";
 import { PRODUCTS, catBySlug, productBySlug, stockClass } from "@/lib/products";
 
 export function generateStaticParams() {
@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             <dl className="pd-strip">
               <div><dt>Product ID</dt><dd>{sku(p)}</dd></div>
               <div><dt>Customer rating</dt><dd><a href="#pd-reviews" className="pd-qlink pd-rlink">{count ? <><Stars n={avg} /> {avg.toFixed(1)} <em>({count})</em></> : <>No reviews yet</>}</a></dd></div>
-              <div><dt>Availability</dt><dd><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.stock === "In stock" && <em>({stockQty(p)} pcs)</em>}</dd></div>
+              <div><dt>Availability</dt><dd><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span></dd></div>
               <div><dt>Questions</dt><dd><a href="#pd-questions" className="pd-qlink">{qa.length} answered</a></dd></div>
             </dl>
             <Gallery p={p} offer={offer} />

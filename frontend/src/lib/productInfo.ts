@@ -83,7 +83,7 @@ export function alsoBought(p: Product, n = 10) {
 
 /* ---------- card & product-page extras (real values from the catalogue win; demo values otherwise) ---------- */
 
-/** units on hand */
+/** units on hand — for the admin only; the storefront just shows "In stock" */
 export const stockQty = (p: Product) => p.qty ?? (p.stock === "In stock" ? 3 + ((p.id * 7) % 23) : 0);
 
 const CPU = /(Core (?:Ultra \d|i\d)[- ]\w+|Ryzen (?:AI )?\d \w+|N\d{3})/;
@@ -167,7 +167,7 @@ export function questions(p: Product): Question[] {
     { q: "Can I buy this on EMI?", a: "Yes, EMI is available with credit cards of our partner banks on orders over ৳5,000. Tap “View more” under Promotional information to see the monthly amounts." },
     {
       q: "Is it available at the showroom right now?",
-      a: p.stock === "In stock" ? `Yes — ${stockQty(p)} in stock at our Multiplan Center showroom (Level 5). Call 01771-833944 to hold one.`
+      a: p.stock === "In stock" ? "Yes — it's in stock at our Multiplan Center showroom (Level 5). Call 01771-833944 to hold one."
         : p.stock === "Pre-order" ? "It's on pre-order — new stock arrives in 7–10 days and you can reserve one now."
         : "Not at the moment. Call 01771-833944 and we'll let you know when the next shipment lands.",
     },

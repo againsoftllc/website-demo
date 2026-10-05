@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Brand } from "@/lib/brands";
 import type { Bundle } from "@/lib/bundles";
 import { tk } from "@/lib/data";
-import { stockQty } from "@/lib/productInfo";
 import { productHref, type Product } from "@/lib/products";
 import BrandLogo from "../brands/BrandLogo";
 import { useCart } from "../cart/CartProvider";
@@ -35,7 +34,6 @@ export default function BuyBox({ p, offer, variants, siblings, brand, bundle, br
   const [emi, setEmi] = useState(false);
   const closeEmi = useCallback(() => setEmi(false), []);
   const out = p.stock === "Out of stock";
-  const left = stockQty(p);
 
   useEffect(() => {
     if (!added) return;
@@ -65,7 +63,6 @@ export default function BuyBox({ p, offer, variants, siblings, brand, bundle, br
       <div className="pd-badges">
         {bundle && <Link href={`/bundles/${bundle.slug}`} className="pd-badge promo">+ Bundle deal: save {tk(bundle.save)}</Link>}
         {p.stock === "Pre-order" && <span className="pd-badge warn">Pre-order · ETA 7–10 days</span>}
-        {p.stock === "In stock" && left <= 5 && <span className="pd-badge warn">Only {left} left in stock</span>}
         {p.condition !== "New" && <span className="pd-badge">{p.condition}</span>}
       </div>
 

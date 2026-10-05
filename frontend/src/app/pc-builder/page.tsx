@@ -16,7 +16,10 @@ export default async function PcBuilderPage({ searchParams }: PageProps<"/pc-bui
   return (
     <>
       <h1 className="sr-only">PC Builder</h1>
-      <PcBuilder initialTab={tab} initialSlot={slot && slotByKey.get(slot)!.tab === tab ? slot : undefined} />
+      {/* full-width wrapper carries the circuit-board texture behind the builder */}
+      <div className="pcb-bg">
+        <PcBuilder initialTab={tab} initialSlot={slot && slotByKey.get(slot)!.tab === tab ? slot : undefined} />
+      </div>
     </>
   );
 }
