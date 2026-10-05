@@ -11,7 +11,7 @@ const TABS: Tab[] = ["overview", "components", "extras", "peripherals"];
 
 export default async function PcBuilderPage({ searchParams }: PageProps<"/pc-builder">) {
   const sp = await searchParams;
-  const tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "overview";
+  const tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "components";
   const slot = typeof sp.slot === "string" && slotByKey.has(sp.slot as SlotKey) ? (sp.slot as SlotKey) : undefined;
   return (
     <>

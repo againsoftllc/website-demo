@@ -93,9 +93,7 @@ export default function Footer() {
               </ul>
             </div>
             <div>
-              <h5>WORKING HOURS</h5>
-              <div className="hours"><div><span>Wed – Mon</span><b>10:00 – 20:00</b></div><div><span>Online orders</span><b>24/7</b></div><div className="off"><span>Tuesday</span><b>Closed</b></div></div>
-              <h5 style={{ marginTop: "var(--s5)" }}>FOLLOW US</h5>
+              <h5>FOLLOW US</h5>
               <div className="soc">
                 <a style={{ background: "#1877F2" }} aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg></a>
                 <a style={{ background: "#FF0000" }} aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M22.5 6.4a2.8 2.8 0 0 0-2-2C18.9 4 12 4 12 4s-6.9 0-8.5.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 5.6 2.8 2.8 0 0 0 2 2c1.6.4 8.5.4 8.5.4s6.9 0 8.5-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-5.6z" /><path d="m10 15 5-3-5-3z" /></svg></a>
@@ -108,7 +106,11 @@ export default function Footer() {
             <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about" className="l">About Ultratech</Link><Link href="/contact" className="l">Contact Us</Link><Link href="/help" className="l">Help Center</Link><Link href="/brands" className="l">All Brands</Link><Link href="/blog" className="l">Blog</Link><Link href="/terms" className="l">Terms &amp; Conditions</Link><Link href="/privacy" className="l">Privacy Policy</Link></nav>
           </div>
 
-          <div className="f-bot"><span>© 2026 Ultra Technology. All rights reserved. All prices include VAT. Developed by <a href="https://againsoft.com" target="_blank" rel="noopener" className="dev">Againsoft Limited</a></span><span><a>Sitemap</a> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span><ToTop /></div>
+          <div className="f-bot">
+            <span className="fb-copy">© 2026 Ultra Technology. All rights reserved.</span>
+            <nav className="fb-links" aria-label="Legal"><a>Sitemap</a><span aria-hidden>·</span><Link href="/privacy">Privacy</Link><span aria-hidden>·</span><Link href="/terms">Terms</Link></nav>
+            <span className="fb-dev">Developed by&nbsp;<a href="https://againsoft.com" target="_blank" rel="noopener" className="dev">Againsoft</a><ToTop /></span>
+          </div>
           <div className="f-mark" aria-hidden>ULTRA<span>TECH</span></div>
         </div>
       </footer>

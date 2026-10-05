@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { tk } from "@/lib/data";
-import { highlights, offerOf, stockQty, summary } from "@/lib/productInfo";
+import { highlights, offerOf, stockQty } from "@/lib/productInfo";
 import { productHref, stockClass, type Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
 import CompareButton from "../compare/CompareButton";
@@ -15,10 +15,8 @@ export default function ProductCard({ p }: { p: Product }) {
   const [fav, setFav] = useState(false);
   const [added, setAdded] = useState(false);
   const out = p.stock === "Out of stock";
-  const [tip, setTip] = useState(false);
   const offer = offerOf(p);
   const qty = stockQty(p);
-  const text = summary(p);
 
   useEffect(() => {
     if (!added) return;
@@ -43,11 +41,6 @@ export default function ProductCard({ p }: { p: Product }) {
         {offer && <p className="poffer"><span><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg>{offer}</span><span>Ends in <OfferTimer p={p} /></span></p>}
       </div>
       <h3 title={p.name}><Link href={productHref(p)}>{p.name}</Link></h3>
-      {/* clamped to two lines; hovering a cut-off description shows all of it */}
-      <div className="psum-wrap" onMouseEnter={(e) => { const el = e.currentTarget.firstElementChild!; setTip(el.scrollHeight > el.clientHeight + 1); }} onMouseLeave={() => setTip(false)}>
-        <p className="psum">{text}</p>
-        {tip && <span className="psum-tip" role="tooltip">{text}</span>}
-      </div>
       <ul className="pbul">{highlights(p).map((h) => <li key={h} title={h}>{h}</li>)}</ul>
       <div className="pfoot">
         <div>

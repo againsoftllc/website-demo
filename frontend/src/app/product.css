@@ -12,6 +12,7 @@
 .pd-strip dd{font-size:13px;font-weight:700;margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pd-strip dd em{font-style:normal;color:var(--dim);font-weight:500}
 .pd-qlink{color:var(--text);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.pd-qlink:hover{color:var(--red);text-decoration-color:currentColor}
+.pd-rlink{display:inline-flex;align-items:center;gap:6px;text-decoration:none}.pd-rlink:hover em{color:var(--red)}
 .stars{position:relative;display:inline-block;letter-spacing:1px;color:var(--s-3);line-height:1}
 .stars::before{content:"★★★★★";position:absolute;inset:0;width:var(--pct);overflow:hidden;color:var(--amber)}
 
@@ -45,6 +46,7 @@
 .otimer.big small{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--dim)}
 .pd-price{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s4)}
 .pd-note{font-size:12px;color:var(--dim);max-width:220px;line-height:1.5}.pd-note b{color:var(--text)}
+.pd-emi-link{display:block;margin-top:4px;font-size:12px;font-weight:700;color:var(--red);text-align:left}.pd-emi-link:hover{text-decoration:underline;text-underline-offset:3px}
 .pd-price>div{display:grid;justify-items:end}
 .pd-price>div>b{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .pd-price s{font-size:13px;color:var(--dim);margin-top:4px}
@@ -85,9 +87,6 @@
 .pd-acc-body textarea{width:100%;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px;padding:10px;resize:vertical;outline:none;margin-bottom:8px}
 .pd-acc-body textarea:focus{border-color:var(--red)}
 .pd-acc-body .btn{height:38px}.pd-acc-body .btn:disabled{opacity:.5}
-.pd-more{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:40px;padding:0 14px;border-radius:var(--r);border:1px dashed color-mix(in srgb,var(--red) 50%,var(--line));font-size:13px;font-weight:800;color:var(--red);transition:background .15s}
-.pd-more span{font-size:12px;font-weight:600;color:var(--muted)}
-.pd-more:hover{background:var(--red-soft)}
 .pd-brand{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-lg);border:1px solid var(--line);background:var(--s-1);transition:border-color .15s}
 .pd-brand:hover{border-color:var(--red)}
 .pd-brand>span:nth-child(2){flex:1;display:grid}
@@ -105,22 +104,18 @@
 .pd-tabbar a.on{color:var(--text);border-bottom-color:var(--red)}
 .pd-tabbody{padding-block:var(--s5) var(--s2);display:grid;gap:var(--s7)}
 /* every section stays open; the sticky bar scrolls to it (header + bar + breathing room) */
-.pd-sec{scroll-margin-top:200px}
+.pd-sec{scroll-margin-top:200px;min-width:0}
 .pd-sec-h{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.01em;margin-bottom:var(--s4);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
 .pd-sec-h span{font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--s-2);color:var(--muted)}
 .pd-ov p{color:var(--muted);line-height:1.8;max-width:900px}
-.pd-disclaimer{display:flex;gap:var(--s3);margin-top:var(--s4);padding:var(--s4);border-radius:var(--r);border:1px solid color-mix(in srgb,var(--amber) 35%,var(--line));background:color-mix(in srgb,var(--amber-soft) 60%,transparent)}
-.pd-disclaimer>svg{width:20px;height:20px;color:var(--amber);flex:none;margin-top:1px}
-.pd-disclaimer b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--amber);margin-bottom:4px}
-.pd-disclaimer p{font-size:13px;line-height:1.65;color:var(--muted)}
+/* disclaimer as quiet fine print under the specs */
+.pd-fine{margin-top:var(--s3);max-width:900px;font-size:11px;line-height:1.6;color:var(--dim)}
+.pd-fine b{font-weight:600}
 .pd-specs{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5);align-items:start}
 .pd-specs table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .pd-specs th,.pd-specs td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
 .pd-specs th{width:40%;background:var(--s-1);font-weight:600;color:var(--muted)}
 .pd-specs tr:last-child th,.pd-specs tr:last-child td{border-bottom:0}
-.pd-features{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--s3)}
-.pd-features li{display:flex;gap:10px;padding:14px;border-radius:var(--r);border:1px solid var(--line);background:var(--s-1);font-size:14px;font-weight:600}
-.pd-features li::before{content:"✓";color:var(--green);font-weight:800}
 .pd-reviews{display:grid;grid-template-columns:320px 1fr;gap:var(--s6);align-items:start}
 .pd-rsum{display:grid;gap:8px;justify-items:start;padding:var(--s5);border-radius:var(--r-lg);border:1px solid var(--line);background:var(--s-1)}
 .pd-rsum>b{font-size:48px;font-weight:800;line-height:1}
@@ -145,8 +140,9 @@
 .pd-qa li{padding:var(--s4);border-radius:var(--r);border:1px solid var(--line);background:var(--s-1)}
 .pd-qa li p{font-size:14px;color:var(--muted);margin-top:4px}
 .pd-rail{padding-top:var(--s7)}
+.pd-rel-h h2{font:inherit;letter-spacing:inherit}.pd-rel-h .navs{margin-left:auto}
 
-/* EMI plans modal (Promotional information → View more) */
+/* EMI plans modal (price note → "EMI plans & monthly cost") */
 .emi-modal{width:min(560px,100%);display:grid;gap:var(--s3)}
 .emi-modal .eyebrow{color:var(--red)}
 .emi-modal h2{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-top:-6px}

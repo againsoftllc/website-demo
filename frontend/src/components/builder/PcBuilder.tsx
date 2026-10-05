@@ -57,7 +57,8 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
   // keep tab + slot in the address bar (drops a consumed ?b=)
   useEffect(() => {
     const sp = new URLSearchParams();
-    if (tab !== "overview") { sp.set("tab", tab); sp.set("slot", slot); }
+    if (tab !== "components") sp.set("tab", tab);
+    if (tab !== "overview") sp.set("slot", slot);
     const s = sp.toString();
     window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
   }, [tab, slot]);

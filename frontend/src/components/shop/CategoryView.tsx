@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ic, tk } from "@/lib/data";
 import { categoryIntro } from "@/lib/productInfo";
-import { PRODUCTS, catBySlug, type Condition, type Product, type Stock } from "@/lib/products";
+import { PRODUCTS, catBySlug, type Product, type Stock } from "@/lib/products";
 import type { Brand } from "@/lib/brands";
 import BrandLogo from "../brands/BrandLogo";
 import CategoryBanner from "./CategoryBanner";
@@ -12,7 +12,6 @@ import Pagination from "./Pagination";
 import PriceRange from "./PriceRange";
 import ProductCard from "./ProductCard";
 
-const CONDITIONS: Condition[] = ["New", "Open Box", "Refurbished"];
 const STOCKS: Stock[] = ["In stock", "Pre-order", "Out of stock"];
 const SORTS = [
   ["newest", "Newest"],
@@ -26,7 +25,7 @@ const PER_PAGE = [12, 24, 48];
 // brands listed before "Show all" — keeps the filter panel within one screen
 const BRANDS_SHOWN = 6;
 
-export type Query = Partial<Record<"q" | "brand" | "cat" | "cond" | "stock" | "min" | "max" | "sort" | "per" | "page", string>>;
+export type Query = Partial<Record<"q" | "brand" | "cat" | "stock" | "min" | "max" | "sort" | "per" | "page", string>>;
 
 const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
 const num = (v?: string) => (v && !isNaN(+v) ? v : "");
@@ -72,7 +71,6 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
   const cat = catBySlug(brand ? catSel : slug);
   const q = (query.q ?? "").trim();
 
-  const [cond, setCond] = useState<string[]>(list(query.cond));
   const [stock, setStock] = useState<string[]>(list(query.stock));
   const [brands, setBrands] = useState<string[]>(list(query.brand));
   const [min, setMin] = useState(num(query.min));
@@ -105,7 +103,6 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
   }, [cat, q, brand]);
 
   const counts = useMemo(() => ({
-    cond: countBy(base, (p) => p.condition),
     stock: countBy(base, (p) => p.stock),
     brand: countBy(base, (p) => p.brand),
   }), [base]);
@@ -115,12 +112,11 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
   // the slider updates min/max on every move; let the grid catch up without blocking the drag
   const dMin = useDeferredValue(min), dMax = useDeferredValue(max);
   const filtered = useMemo(() => sortBy(base.filter((p) =>
-    (!cond.length || cond.includes(p.condition)) &&
     (!stock.length || stock.includes(p.stock)) &&
     (!brands.length || brands.includes(p.brand)) &&
     (!dMin || p.price >= +dMin) &&
     (!dMax || p.price <= +dMax)
-  ), sort), [base, cond, stock, brands, dMin, dMax, sort]);
+  ), sort), [base, stock, brands, dMin, dMax, sort]);
 
   const pagesTotal = Math.max(1, Math.ceil(filtered.length / per));
   const cur = Math.min(page, pagesTotal);
@@ -134,7 +130,6 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
       if (q) sp.set("q", q);
       if (brand && catSel) sp.set("cat", catSel);
       if (brands.length) sp.set("brand", brands.join(","));
-      if (cond.length) sp.set("cond", cond.join(","));
       if (stock.length) sp.set("stock", stock.join(","));
       if (min) sp.set("min", min);
       if (max) sp.set("max", max);
@@ -145,12 +140,12 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
       window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
     }, 250);
     return () => clearTimeout(t);
-  }, [q, brand, catSel, brands, cond, stock, min, max, sort, per, cur]);
+  }, [q, brand, catSel, brands, stock, min, max, sort, per, cur]);
 
   const reset = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setPage(1); };
   const toggle = (arr: string[], set: (v: string[]) => void, v: string) =>
     reset(set)(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
-  const clearAll = () => { setCond([]); setStock([]); setBrands([]); setMin(""); setMax(""); setPage(1); };
+  const clearAll = () => { setStock([]); setBrands([]); setMin(""); setMax(""); setPage(1); };
   const goPage = (p: number) => { setPage(p); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   // a thumb resting on the end of the slider means "no limit" on that side
   const setPrice = ([a, b]: [number, number]) => {
@@ -163,7 +158,6 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
 
   const chips: [string, () => void][] = [
     ...brands.map((b) => [b, () => toggle(brands, setBrands, b)] as [string, () => void]),
-    ...cond.map((c) => [c, () => toggle(cond, setCond, c)] as [string, () => void]),
     ...stock.map((s) => [s, () => toggle(stock, setStock, s)] as [string, () => void]),
     ...(min || max ? [[min && max ? `${tk(+min)} – ${tk(+max)}` : min ? `From ${tk(+min)}` : `Up to ${tk(+max)}`, () => { setMin(""); setMax(""); setPage(1); }] as [string, () => void]] : []),
   ];
@@ -212,10 +206,6 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
             {bounds && priceVal && <fieldset className="grp"><legend>Price range</legend>
               <PriceRange lo={bounds.lo} hi={bounds.hi} step={bounds.step} value={priceVal} onChange={setPrice} />
             </fieldset>}
-
-            <fieldset className="grp"><legend>Condition</legend>
-              {CONDITIONS.map((c) => <Check key={c} label={c} count={counts.cond.get(c) ?? 0} on={cond.includes(c)} toggle={() => toggle(cond, setCond, c)} />)}
-            </fieldset>
 
             <fieldset className="grp"><legend>Availability</legend>
               {STOCKS.map((s) => <Check key={s} label={s} count={counts.stock.get(s) ?? 0} on={stock.includes(s)} toggle={() => toggle(stock, setStock, s)} />)}

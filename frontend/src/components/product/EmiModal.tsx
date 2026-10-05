@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { EMI_MIN } from "@/lib/checkout";
 import { tk } from "@/lib/data";
 import { BANKS, CARDS, TENURES } from "@/lib/emi";
+import { lockScroll } from "@/lib/scrollLock";
 
 /** EMI plans for one price: pick a bank to see the charge, monthly amount and total for each tenure. */
 export default function EmiModal({ name, price, onClose }: { name: string; price: number; onClose: () => void }) {
@@ -19,8 +20,8 @@ export default function EmiModal({ name, price, onClose }: { name: string; price
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    document.documentElement.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.documentElement.style.overflow = ""; prev?.focus(); };
+    const unlock = lockScroll();
+    return () => { window.removeEventListener("keydown", onKey); unlock(); prev?.focus(); };
   }, [onClose]);
 
   // portalled: the buy box is sticky, which would trap the modal under the site header

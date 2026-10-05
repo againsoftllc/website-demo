@@ -5,15 +5,13 @@ import { Stars } from "@/components/product/InfoTabs";
 import BuyBox from "@/components/product/BuyBox";
 import Gallery from "@/components/product/Gallery";
 import InfoTabs from "@/components/product/InfoTabs";
-import RailNav from "@/components/RailNav";
 import CategoryBanner from "@/components/shop/CategoryBanner";
-import ProductCard from "@/components/shop/ProductCard";
 import { brandBySlug, brandSlug } from "@/lib/brands";
 import { BUNDLES } from "@/lib/bundles";
 import { specRows } from "@/lib/compare";
 import { tk } from "@/lib/data";
-import { alsoBought, features, offerOf, overview, questions, rating, reviews, siblingsOf, sku, stockQty, summary, variantsOf, warranty } from "@/lib/productInfo";
-import { PRODUCTS, catBySlug, productBySlug, stockClass, type Product } from "@/lib/products";
+import { alsoBought, offerOf, overview, questions, rating, reviews, siblingsOf, sku, stockQty, summary, variantsOf, warranty } from "@/lib/productInfo";
+import { PRODUCTS, catBySlug, productBySlug, stockClass } from "@/lib/products";
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -26,16 +24,6 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
     title: `${p.name} Price in Bangladesh`,
     description: `Buy ${p.name} at ${tk(p.price)} in Bangladesh. ${p.spec}. ${warranty(p)}, 0% EMI and fast delivery.`,
   };
-}
-
-function Rail({ id, eyebrow, title, items }: { id: string; eyebrow: string; title: string; items: Product[] }) {
-  if (!items.length) return null;
-  return (
-    <section className="wrap sec pd-rail">
-      <div className="head"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div><RailNav id={id} /></div>
-      <div className="rail together" id={id}>{items.map((x) => <ProductCard key={x.id} p={x} />)}</div>
-    </section>
-  );
 }
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
@@ -82,9 +70,9 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <div className="pd-left">
             <dl className="pd-strip">
               <div><dt>Product ID</dt><dd>{sku(p)}</dd></div>
-              <div><dt>Customer rating</dt><dd>{count ? <><Stars n={avg} /> {avg.toFixed(1)} <em>({count})</em></> : <>No reviews yet</>}</dd></div>
+              <div><dt>Customer rating</dt><dd><a href="#pd-reviews" className="pd-qlink pd-rlink">{count ? <><Stars n={avg} /> {avg.toFixed(1)} <em>({count})</em></> : <>No reviews yet</>}</a></dd></div>
               <div><dt>Availability</dt><dd><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.stock === "In stock" && <em>({stockQty(p)} pcs)</em>}</dd></div>
-              <div><dt>Customer questions</dt><dd><a href="#pd-questions" className="pd-qlink">{qa.length} answered</a></dd></div>
+              <div><dt>Questions</dt><dd><a href="#pd-questions" className="pd-qlink">{qa.length} answered</a></dd></div>
             </dl>
             <Gallery p={p} offer={offer} />
             <CategoryBanner cat={p.cat} href={`/category/${p.cat}`} />
@@ -93,9 +81,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         </div>
       </div>
 
-      <InfoTabs name={p.name} overview={overview(p)} specs={specs} features={features(p)} questions={qa} reviews={reviews(p)} avg={avg} count={count} />
+      <InfoTabs name={p.name} overview={overview(p)} specs={specs} questions={qa} reviews={reviews(p)} avg={avg} count={count} related={alsoBought(p)} />
 
-      <Rail id="related" eyebrow="You may also need" title="Related products" items={alsoBought(p)} />
     </>
   );
 }

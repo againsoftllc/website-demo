@@ -298,7 +298,7 @@ function ProductForm({ initial, isNew, all, cats, catMap, save, remove, mode }: 
 
           <Card title="Description">
             <div className="ad-fields">
-              <Field label="Summary" optional hint="One sentence for cards and the top of the product page. Empty = generated from the category." count={(p.summary ?? "").length} max={140}>
+              <Field label="Summary" optional hint="One sentence at the top of the product page. Empty = generated from the category." count={(p.summary ?? "").length} max={140}>
                 <input value={p.summary ?? ""} onChange={(e) => set({ summary: e.target.value || undefined })} placeholder={autoSummary({ ...p, summary: undefined })} />
               </Field>
               <Field label="Card bullet points" group optional hint={<>Up to 4 key points on product cards — for PCs and laptops, the parts inside. {!p.highlights?.length && <button type="button" className="ad-link" onClick={() => set({ highlights: autoHighlights({ ...p, highlights: undefined }) })}>Start from the suggested ones</button>}</>}>

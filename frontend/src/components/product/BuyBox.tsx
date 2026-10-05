@@ -34,8 +34,6 @@ export default function BuyBox({ p, offer, variants, siblings, brand, bundle, br
   const [added, setAdded] = useState(false);
   const [emi, setEmi] = useState(false);
   const closeEmi = useCallback(() => setEmi(false), []);
-  const [asked, setAsked] = useState(false);
-  const [question, setQuestion] = useState("");
   const out = p.stock === "Out of stock";
   const left = stockQty(p);
 
@@ -54,7 +52,10 @@ export default function BuyBox({ p, offer, variants, siblings, brand, bundle, br
         </div>
       )}
       <div className="pd-price">
-        <p className="pd-note">All prices include VAT. 0% EMI from <b>{tk(Math.round(p.price / 12))}/mo</b> on 29 banks.</p>
+        <p className="pd-note">
+          All prices include VAT. 0% EMI from <b>{tk(Math.round(p.price / 12))}/mo</b> on 29 banks.
+          <button className="pd-emi-link" onClick={() => setEmi(true)} aria-haspopup="dialog">EMI plans &amp; monthly cost →</button>
+        </p>
         <div>
           {p.old && <span className="tt-save">Save {tk(p.old - p.price)} <em>-{Math.round((1 - p.price / p.old) * 100)}%</em></span>}
           <b>{tk(p.price)}</b>
@@ -119,19 +120,10 @@ export default function BuyBox({ p, offer, variants, siblings, brand, bundle, br
             {bundle && <li>Part of the <Link href={`/bundles/${bundle.slug}`}>{bundle.name}</Link> — buy together and save {bundle.pct}%.</li>}
             <li>Free assembly & testing when you build a PC with our <Link href="/pc-builder">PC Builder</Link>.</li>
           </ul>
-          <button className="pd-more" onClick={() => setEmi(true)} aria-haspopup="dialog">View more <span>EMI plans &amp; monthly cost →</span></button>
         </Acc>
         <Acc title="Confirm availability">
           <p>{p.stock === "In stock" ? "Available now at our Multiplan Center showroom and online." : p.stock === "Pre-order" ? "Arriving in 7–10 days — pre-order to reserve one." : "Currently out of stock — call us for the next shipment date."}</p>
           <p>Call <a href="tel:+8801771833944"><b>01771-833944</b></a> (10am–8pm, Tuesday closed) to confirm before visiting.</p>
-        </Acc>
-        <Acc title="Ask a question">
-          {asked ? <p className="note good">Thanks! Our team will answer within 24 hours — you&apos;ll see it under Questions.</p> : (
-            <form onSubmit={(e) => { e.preventDefault(); if (question.trim().length > 5) setAsked(true); }}>
-              <textarea value={question} onChange={(e) => setQuestion(e.target.value)} rows={3} placeholder={`Ask about the ${p.brand} ${p.name.split(" ").slice(1, 3).join(" ")}…`} />
-              <button className="btn btn-line" disabled={question.trim().length < 6}>Send question</button>
-            </form>
-          )}
         </Acc>
       </div>
 

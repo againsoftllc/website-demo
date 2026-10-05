@@ -79,7 +79,13 @@ footer::after{content:"";position:absolute;z-index:-1;top:-220px;left:50%;width:
 @media(prefers-reduced-motion:reduce){footer::before,.fv-map::after,.fv-status i{animation:none}}
 
 /* bottom bar + big wordmark */
-.f-bot{align-items:center}
+/* bottom bar: copyright left, legal links centre, developer + back-to-top right */
+.f-bot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.fb-links{display:flex;align-items:center;gap:8px}
+.fb-links a:hover{color:#fff}
+.fb-dev{display:flex;align-items:center;justify-content:flex-end;gap:0;flex-wrap:wrap}
+.fb-dev .totop{margin-left:var(--s3)}
+@media(max-width:760px){.f-bot{grid-template-columns:1fr;justify-items:center;text-align:center;gap:var(--s2)}.fb-dev{justify-content:center}}
 .totop{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid #2A2A31;color:#A1A1AA;background:#111114;transition:.2s}
 .totop:hover{border-color:var(--red);color:#fff;background:var(--red);transform:translateY(-3px)}
 .totop svg{width:18px;height:18px}

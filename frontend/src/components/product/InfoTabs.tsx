@@ -2,18 +2,22 @@
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import type { Question, Review } from "@/lib/productInfo";
+import type { Product } from "@/lib/products";
+import RailNav from "../RailNav";
+import ProductCard from "../shop/ProductCard";
 
-type Tab = "specs" | "overview" | "features" | "reviews" | "questions";
-const TABS: [Tab, string][] = [["specs", "Specifications"], ["overview", "Overview"], ["features", "Features"], ["reviews", "Reviews"], ["questions", "Questions"]];
+type Tab = "specs" | "overview" | "reviews" | "questions" | "related";
+const TABS: [Tab, string][] = [["specs", "Specifications"], ["overview", "Overview"], ["reviews", "Reviews"], ["questions", "Questions"], ["related", "Related Products"]];
 
 export const Stars = ({ n, size = 14 }: { n: number; size?: number }) => (
   <span className="stars" style={{ ["--pct" as string]: `${(n / 5) * 100}%`, fontSize: size }} aria-label={`${n} out of 5 stars`}>★★★★★</span>
 );
 
 /** All product sections stacked open; the sticky bar jumps to one and follows the one being read. */
-export default function InfoTabs({ name, overview, specs, features, questions, reviews, avg, count }: {
-  name: string; overview: string; specs: [string, string][]; features: string[]; questions: Question[]; reviews: Review[]; avg: number; count: number;
+export default function InfoTabs({ name, overview, specs, questions, reviews, avg, count, related }: {
+  name: string; overview: string; specs: [string, string][]; questions: Question[]; reviews: Review[]; avg: number; count: number; related: Product[];
 }) {
+  const tabs = related.length ? TABS : TABS.filter(([k]) => k !== "related");
   const [tab, setTab] = useState<Tab>("specs");
   // while a click is smooth-scrolling, ignore the sections it passes on the way
   const jumping = useRef(0);
@@ -57,7 +61,7 @@ export default function InfoTabs({ name, overview, specs, features, questions, r
     <section className="pd-tabs">
       <nav className="pd-tabbar" aria-label="Product details">
         <div className="wrap">
-          {TABS.map(([k, l]) => (
+          {tabs.map(([k, l]) => (
             <a key={k} href={`#pd-${k}`} aria-current={tab === k ? "true" : undefined} className={tab === k ? "on" : ""} onClick={jump(k)}>
               {l}{k === "reviews" && <span>{count + mine.length}</span>}{k === "questions" && <span>{questions.length + qs.length}</span>}
             </a>
@@ -72,21 +76,12 @@ export default function InfoTabs({ name, overview, specs, features, questions, r
               <table key={c}><tbody>{col.map(([k, v], i) => <tr key={k + i}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
             ))}
           </div>
-          <aside className="pd-disclaimer" aria-label="Disclaimer">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
-            <div>
-              <b>Disclaimer</b>
-              <p>Product photos are for illustration only — the actual product may differ in colour, packaging or appearance. Specifications and features can change without notice from the manufacturer, so please confirm anything important with our team before you order. Prices, offers and stock are subject to change.</p>
-            </div>
-          </aside>
+          {/* low-key fine print: kept small and muted, but still readable */}
+          <p className="pd-fine"><b>Disclaimer:</b> Product photos are for illustration only — the actual product may differ in colour, packaging or appearance. Specifications and features can change without notice from the manufacturer, so please confirm anything important with our team before you order. Prices, offers and stock are subject to change.</p>
         </section>
         <section id="pd-overview" className="pd-sec">
           <h2 className="pd-sec-h">Overview</h2>
           <div className="pd-ov"><p>{overview}</p></div>
-        </section>
-        <section id="pd-features" className="pd-sec">
-          <h2 className="pd-sec-h">Features</h2>
-          <ul className="pd-features">{features.map((f) => <li key={f}>{f}</li>)}</ul>
         </section>
         <section id="pd-reviews" className="pd-sec">
           <h2 className="pd-sec-h">Reviews <span>{count + mine.length}</span></h2>
@@ -126,6 +121,12 @@ export default function InfoTabs({ name, overview, specs, features, questions, r
             </ul>
           </div>
         </section>
+        {related.length > 0 && (
+          <section id="pd-related" className="pd-sec">
+            <header className="pd-sec-h pd-rel-h"><h2>Related Products</h2><span>{related.length}</span><RailNav id="pd-related-rail" /></header>
+            <div className="rail together" id="pd-related-rail">{related.map((x) => <ProductCard key={x.id} p={x} />)}</div>
+          </section>
+        )}
       </div>
     </section>
   );
