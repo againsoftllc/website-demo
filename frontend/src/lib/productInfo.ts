@@ -106,7 +106,8 @@ export function highlights(p: Product): string[] {
       p.cat === "desktop" && parts[1] && !/^\d+(GB|TB)/.test(parts[1]) ? parts[1] : "",
     ].filter((x): x is string => !!x).slice(0, 4);
   }
-  const rows = specRows(p).map(([k, v]) => (k === "Feature" || k === "Style" ? v : `${k}: ${v}`));
+  // generic labels ("Feature 2", "Style") or ones the value already says ("Bluetooth: Bluetooth") add nothing
+  const rows = specRows(p).map(([k, v]) => (/^(Feature|Style)/.test(k) || v.toLowerCase().includes(k.toLowerCase()) ? v : `${k}: ${v}`));
   return [...rows, warranty(p)].slice(0, 4);
 }
 

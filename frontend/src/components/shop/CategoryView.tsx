@@ -83,6 +83,19 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
   const [allBrands, setAllBrands] = useState(false);
   const [panel, setPanel] = useState(false);
   const top = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLElement>(null);
+
+  // Sticky filters without an inner scrollbar: a panel that fits sticks under the header; a taller one
+  // scrolls with the page and sticks once its bottom is in view (negative `top`), so every filter stays reachable.
+  useEffect(() => {
+    const el = side.current;
+    if (!el) return;
+    const fit = () => el.style.setProperty("--side-top", `${Math.min(140, window.innerHeight - el.offsetHeight - 16)}px`);
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener("resize", fit);
+    return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
+  }, []);
 
   // products in this category / search, before sidebar filters (drives the counts)
   const base = useMemo(() => {
@@ -179,7 +192,7 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
       </div>
 
       <div className="shop">
-        <aside className={`side ${panel ? "open" : ""}`}>
+        <aside ref={side} className={`side ${panel ? "open" : ""}`}>
           {brand && (
             <div className="side-card">
               <h6 className="side-h">Categories</h6>
