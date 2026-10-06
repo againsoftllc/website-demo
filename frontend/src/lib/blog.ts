@@ -11,6 +11,8 @@ export type Post = {
   author: string;
   icon: IconKey;
   color: string;
+  /** featured photo in /public; the generated cover is used when empty */
+  cover?: string;
   /** shop categories to suggest under the article */
   shop: string[];
   body: Block[];
@@ -23,6 +25,7 @@ export const POSTS: Post[] = [
     title: "How to Build a Gaming PC in Bangladesh: The 2026 Guide",
     excerpt: "Pick parts that work together, split your budget sensibly and avoid the mistakes first-time builders make.",
     tag: "Guides", date: "2026-09-22", mins: 8, author: "Ultra Tech Team", icon: "cpu", color: "#E3121B",
+    cover: "/blog/build-a-gaming-pc-in-bangladesh-2026.jpg", // photo: SDL Sanjaya / Unsplash
     shop: ["processor", "graphics-card", "motherboard"],
     body: [
       { p: "Building your own PC gets you more performance for the money than a prebuilt, and you choose exactly what goes inside. Here's how to plan a build that works the first time." },
@@ -45,6 +48,7 @@ export const POSTS: Post[] = [
     title: "DDR4 vs DDR5: Which RAM Should You Buy?",
     excerpt: "DDR5 is faster, but DDR4 is cheaper. Here's when each makes sense — and why your motherboard decides for you.",
     tag: "Buying Advice", date: "2026-09-15", mins: 5, author: "Ultra Tech Team", icon: "ram", color: "#7C3AED",
+    cover: "/blog/ddr4-vs-ddr5-which-ram-to-buy.jpg", // photo: Liam Briese / Unsplash
     shop: ["ram", "motherboard"],
     body: [
       { p: "The two memory types aren't interchangeable: a motherboard supports either DDR4 or DDR5, never both. So the first question is which platform you're buying." },
@@ -62,6 +66,7 @@ export const POSTS: Post[] = [
     title: "NVMe vs SATA SSD: What's the Real Difference?",
     excerpt: "NVMe drives can be 10× faster on paper. Does it matter for gaming, Windows and everyday use?",
     tag: "Buying Advice", date: "2026-09-08", mins: 4, author: "Ultra Tech Team", icon: "ssd", color: "#F97316",
+    cover: "/blog/nvme-vs-sata-ssd-difference.jpg", // photo: Behnam Norouzi / Unsplash
     shop: ["ssd", "hdd"],
     body: [
       { p: "Both are huge upgrades over a hard disk. The difference is the connection: SATA SSDs top out around 550MB/s, while PCIe 4.0 NVMe drives reach 5,000–7,000MB/s." },
@@ -77,6 +82,7 @@ export const POSTS: Post[] = [
     title: "Choosing the Right UPS for Load-Shedding",
     excerpt: "Offline, line-interactive or online? How to size a UPS for your PC and keep working through power cuts.",
     tag: "Guides", date: "2026-08-30", mins: 6, author: "Ultra Tech Team", icon: "ups", color: "#EAB308",
+    cover: "/blog/choosing-a-ups-for-load-shedding.jpg", // photo: Ludovic Delot / Unsplash
     shop: ["ups", "power-supply"],
     body: [
       { p: "A UPS gives you time to save your work and shut down safely, and it protects expensive parts from voltage spikes." },
@@ -92,6 +98,7 @@ export const POSTS: Post[] = [
     title: "144Hz vs 180Hz vs 240Hz: Picking a Gaming Monitor",
     excerpt: "Higher refresh rates feel smoother — if your graphics card can keep up. How to choose resolution and refresh together.",
     tag: "Buying Advice", date: "2026-08-21", mins: 5, author: "Ultra Tech Team", icon: "mon", color: "#1D4ED8",
+    cover: "/blog/144hz-vs-180hz-vs-240hz-gaming-monitor.jpg", // photo: Joshua Kettle / Unsplash
     shop: ["monitor", "graphics-card"],
     body: [
       { p: "Refresh rate is how many times per second the monitor updates. More updates mean smoother motion — but only if your PC produces enough frames." },
@@ -107,6 +114,7 @@ export const POSTS: Post[] = [
     title: "How 0% EMI Works at Ultra Technology",
     excerpt: "Spread the cost of your laptop or PC over 3 to 36 months with credit cards from 29 banks — no interest.",
     tag: "News", date: "2026-08-12", mins: 3, author: "Ultra Tech Team", icon: "cpu", color: "#22C55E",
+    cover: "/blog/how-0-emi-works-at-ultra-technology.jpg", // photo: Nathana Rebouças / Unsplash
     shop: ["laptop", "desktop"],
     body: [
       { p: "With 0% EMI, the price is divided into equal monthly instalments on your credit card, without interest." },
@@ -121,6 +129,7 @@ export const POSTS: Post[] = [
     title: "Laptop Buying Checklist for Students",
     excerpt: "Battery life, weight, RAM and storage — the specs that actually matter for classes, assignments and a bit of gaming.",
     tag: "Buying Advice", date: "2026-08-03", mins: 5, author: "Ultra Tech Team", icon: "lap", color: "#38BDF8",
+    cover: "/blog/student-laptop-buying-checklist.jpg", // photo: Kelly Sikkema / Unsplash
     shop: ["laptop", "headset"],
     body: [
       { p: "A student laptop should last all day, survive a backpack and stay fast for three or four years." },

@@ -48,6 +48,32 @@ export default function ProductEditor({ id, from }: { id?: number; from?: number
   return <ProductForm key={found?.id ?? `new-${from ?? ""}`} initial={initial} isNew={!found} all={list} cats={cats} catMap={catMap} save={products.save} remove={products.remove} mode={products.mode} />;
 }
 
+/** option name → value rows; kept as rows while editing so a half-typed name can't merge into another option */
+function OptionRows({ value, onChange, names }: { value?: Record<string, string>; onChange: (v?: Record<string, string>) => void; names: string[] }) {
+  const [rows, setRows] = useState<[string, string][]>(() => Object.entries(value ?? {}));
+  const update = (next: [string, string][]) => {
+    setRows(next);
+    const kept = next.map(([k, v]) => [k.trim(), v.trim()]).filter(([k, v]) => k && v);
+    onChange(kept.length ? Object.fromEntries(kept) : undefined);
+  };
+  const edit = (i: number, at: 0 | 1, text: string) => update(rows.map((r, j) => (j !== i ? r : at === 0 ? [text, r[1]] : [r[0], text])));
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      {rows.map(([k, v], i) => (
+        <div key={i} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1.4fr) auto", gap: 8 }}>
+          <input className="ad-in" list="ad-option-names" value={k} onChange={(e) => edit(i, 0, e.target.value)} placeholder="Option, e.g. Color" aria-label={`Option ${i + 1} name`} />
+          <input className="ad-in" value={v} onChange={(e) => edit(i, 1, e.target.value)} placeholder="Value, e.g. Red" aria-label={`Option ${i + 1} value`} />
+          <button type="button" className="ad-ib ad-del" onClick={() => update(rows.filter((_, j) => j !== i))} aria-label={`Remove option ${i + 1}`}><AdIcon n="x" /></button>
+        </div>
+      ))}
+      <div className="ad-add">
+        <button type="button" onClick={() => setRows([...rows, ["", ""]])}><AdIcon n="plus" />Add option</button>
+      </div>
+      <datalist id="ad-option-names">{names.map((n) => <option key={n} value={n} />)}</datalist>
+    </div>
+  );
+}
+
 type Errors = Partial<Record<"name" | "slug" | "cat" | "brand" | "price" | "old" | "qty" | "sku" | "offer", string>>;
 
 function ProductForm({ initial, isNew, all, cats, catMap, save, remove, mode }: {
@@ -75,6 +101,7 @@ function ProductForm({ initial, isNew, all, cats, catMap, save, remove, mode }: 
   const brands = useMemo(() => [...new Set(all.map((x) => x.brand))].sort(), [all]);
   const groups = useMemo(() => [...new Set(all.filter((x) => x.cat === p.cat).map((x) => x.group))].sort(), [all, p.cat]);
   const siblings = all.filter((x) => p.group && x.group === p.group && x.id !== p.id);
+  const optionNames = [...new Set([...siblings.flatMap((s) => Object.keys(s.options ?? {})), "RAM / Storage", "Capacity", "Color"])];
   const highlights = p.spec ? p.spec.split(" · ").filter(Boolean) : [];
   const pct = p.old && p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
   const cat = catMap.get(p.cat);
@@ -253,17 +280,20 @@ function ProductForm({ initial, isNew, all, cats, catMap, save, remove, mode }: 
             </div>
           </Card>
 
-          <Card title="Variants" desc="Products that only differ by capacity or configuration share a group, so shoppers can switch between them.">
+          <Card title="Variants" desc="Products that only differ by capacity, configuration or colour share a group, so shoppers can switch between them.">
             <div className="ad-fields">
               <div className="ad-g2">
                 <Field label="Variant group" optional hint="Pick an existing group to link this product to it.">
                   <input list="ad-groups" value={p.group} onChange={(e) => set({ group: e.target.value })} placeholder={`${p.cat || "category"}|${p.name || "Model name"}`} />
                   <datalist id="ad-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist>
                 </Field>
-                <Field label="Variant label" optional hint="e.g. 1TB, 32GB (2x16GB), 16GB RAM 512GB SSD">
+                <Field label="Variant label" optional hint="e.g. 1TB, 32GB (2x16GB), 16GB RAM 512GB SSD · Silver">
                   <input value={p.variant} onChange={(e) => set({ variant: e.target.value })} />
                 </Field>
               </div>
+              <Field label="Options" group optional hint="Each option becomes a row of choices on the product page — e.g. RAM / Storage → 8GB / 128GB, Color → Red. Give every product in the group the same option names.">
+                <OptionRows value={p.options} onChange={(options) => set({ options })} names={optionNames} />
+              </Field>
               {siblings.length > 0 && (
                 <div className="ad-pills">
                   <small style={{ fontSize: 12, color: "var(--dim)", alignSelf: "center" }}>In this group:</small>

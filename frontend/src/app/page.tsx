@@ -32,9 +32,9 @@ export default function Home() {
       <Hero />
       <Promotions />
       <Categories />
-      <FeaturedProducts />
       <Combos />
       <Builds />
+      <FeaturedProducts />
       <Brands />
       <Stories />
       <LatestPosts />

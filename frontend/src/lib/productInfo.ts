@@ -71,10 +71,11 @@ export function overview(p: Product) {
   return `The ${p.name} is a ${p.condition === "New" ? "brand-new" : p.condition.toLowerCase()} ${cat} from ${p.brand}. ${specRows(p).map(([k, v]) => `${k}: ${v}`).join(", ")}. Every unit sold by Ultra Technology is 100% genuine, comes with ${warranty(p).toLowerCase()}, and is supported by our RMA & service center at Multiplan Center.`;
 }
 
-/** Other variants in the same group (capacity / configuration). */
+/** Other variants in the same group (capacity / configuration / colour). */
 export const variantsOf = (p: Product) => PRODUCTS.filter((x) => x.group === p.group);
-/** Same brand, same category — "switch model". */
-export const siblingsOf = (p: Product) => PRODUCTS.filter((x) => x.cat === p.cat && x.brand === p.brand && x.group !== p.group).slice(0, 6);
+
+/** a variant's options — products without structured ones fall back to their variant label */
+export const optionsOf = (p: Product): Record<string, string> => p.options ?? (p.variant ? { Variant: p.variant } : {});
 
 export function alsoBought(p: Product, n = 10) {
   const cats = GOES_WITH[p.cat] ?? ["keyboard-mouse", "headset", "ssd"];
@@ -97,7 +98,7 @@ export function highlights(p: Product): string[] {
   if (p.cat === "desktop" || p.cat === "laptop") {
     const cpu = p.name.match(CPU)?.[1];
     const gpu = p.name.match(GPU)?.[1];
-    const [ram, storage] = p.variant.split(" RAM ");
+    const [ram, storage] = p.variant.split(" · ")[0].split(" RAM ");
     return [
       cpu && `${cpu.startsWith("Ryzen") ? "AMD" : "Intel"} ${cpu} Processor`,
       gpu && `${gpu.startsWith("RX") ? "AMD Radeon" : "NVIDIA GeForce"} ${gpu} Graphics`,
