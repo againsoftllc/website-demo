@@ -25,7 +25,8 @@
 
 import type { Activity, AdminUser } from "./types";
 
-export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+/* localhost only in `next dev`; a deployed build calls a backend only when NEXT_PUBLIC_API_URL is set */
+export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "development" ? "http://localhost:5000/api" : "")).replace(/\/$/, "");
 
 export type Resource = "products" | "categories" | "bundles" | "bundleRules" | "builds" | "posts" | "faqs" | "banners" | "socials" | "menu" | "uploads" | "auth";
 export type Mode = "api" | "local";
@@ -67,8 +68,7 @@ export const backendStore = {
 export function checkBackend(force = false): Promise<boolean> {
   if (!probe || force) {
     setBackend("checking");
-    probe = fetch(`${API_BASE}/health`, { cache: "no-store", signal: AbortSignal.timeout(2500) })
-      .then(() => true, () => false)
+    probe = (API_BASE ? fetch(`${API_BASE}/health`, { cache: "no-store", signal: AbortSignal.timeout(2500) }).then(() => true, () => false) : Promise.resolve(false))
       .then((ok) => { setBackend(ok ? "online" : "offline"); return ok; });
   }
   return probe;

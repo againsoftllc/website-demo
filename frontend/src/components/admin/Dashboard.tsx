@@ -176,7 +176,7 @@ export default function Dashboard() {
             ) : <p style={{ fontSize: 13, color: "var(--dim)" }}>Nothing yet — changes you save show up here.</p>}
           </Card>
 
-          <Card title="Data sources" desc={<>Backend: <code style={{ fontSize: 12 }}>{API_BASE}</code></>}>
+          <Card title="Data sources" desc={<>Backend: <code style={{ fontSize: 12 }}>{API_BASE || "not configured (NEXT_PUBLIC_API_URL)"}</code></>}>
             <div className="ad-tw" style={{ border: 0 }}>
               <table className="ad-t">
                 <tbody>

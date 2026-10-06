@@ -30,7 +30,7 @@ function BackendPill() {
   const retry = async () => { if (await checkBackend(true)) location.reload(); };
   const label = state === "online" ? "API connected" : state === "offline" ? "API offline · demo data" : "Checking API…";
   return (
-    <span className={`ad-api ${state}`} title={`Backend: ${API_BASE}`}>
+    <span className={`ad-api ${state}`} title={`Backend: ${API_BASE || "not configured"}`}>
       <i aria-hidden /><span className="t">{label}</span>
       {state === "offline" && <button onClick={retry}>Retry</button>}
     </span>
