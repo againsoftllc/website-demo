@@ -10,7 +10,7 @@ import { brandBySlug, brandSlug } from "@/lib/brands";
 import { BUNDLES } from "@/lib/bundles";
 import { specRows } from "@/lib/compare";
 import { tk } from "@/lib/data";
-import { alsoBought, offerOf, overview, questions, rating, reviews, siblingsOf, sku, summary, variantsOf, warranty } from "@/lib/productInfo";
+import { alsoBought, offerOf, overview, questions, rating, reviews, sku, summary, variantsOf, warranty } from "@/lib/productInfo";
 import { PRODUCTS, catBySlug, productBySlug, stockClass } from "@/lib/products";
 
 export function generateStaticParams() {
@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const { avg, count } = rating(p);
   const brand = brandBySlug.get(brandSlug(p.brand));
   const bundle = BUNDLES.find((b) => b.items.some((x) => x.id === p.id));
-  const specs: [string, string][] = [["Brand", p.brand], ["Model", p.name.replace(p.brand + " ", "")], ...specRows(p), ["Condition", p.condition], ["Warranty", warranty(p)]];
+  const specs: [string, string][] = [["Brand", p.brand], ["Model", p.name.replace(p.brand + " ", "")], ...specRows(p), ...(p.options?.Color ? [["Color", p.options.Color] as [string, string]] : []), ["Condition", p.condition], ["Warranty", warranty(p)]];
   const qa = questions(p);
   const offer = offerOf(p);
 
@@ -77,7 +77,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             <Gallery p={p} offer={offer} />
             <CategoryBanner cat={p.cat} href={`/category/${p.cat}`} />
           </div>
-          <BuyBox p={p} offer={offer} variants={variantsOf(p)} siblings={siblingsOf(p)} brand={brand} bundle={bundle} brandCount={brand?.count ?? 0} />
+          <BuyBox p={p} offer={offer} variants={variantsOf(p)} brand={brand} bundle={bundle} brandCount={brand?.count ?? 0} />
         </div>
       </div>
 

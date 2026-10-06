@@ -1,8 +1,19 @@
+import Image from "next/image";
 import type { Post } from "@/lib/blog";
 import { ic } from "@/lib/data";
 
-/** Generated cover art (stand-in for a real featured image). */
+/** The post's featured photo, or generated cover art in its colour when it has none. */
 export default function PostCover({ post, big }: { post: Post; big?: boolean }) {
+  if (post.cover) return (
+    <Image
+      className="post-cover photo"
+      src={post.cover}
+      alt=""
+      fill
+      sizes={big ? "(max-width: 1320px) 100vw, 1320px" : "(max-width: 680px) 100vw, (max-width: 1200px) 50vw, 420px"}
+      preload={big}
+    />
+  );
   const id = `pc-${post.slug}${big ? "-b" : ""}`;
   return (
     <svg className="post-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden>

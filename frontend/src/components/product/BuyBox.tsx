@@ -6,12 +6,15 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Brand } from "@/lib/brands";
 import type { Bundle } from "@/lib/bundles";
 import { tk } from "@/lib/data";
-import { productHref, type Product } from "@/lib/products";
+import type { Product } from "@/lib/products";
 import BrandLogo from "../brands/BrandLogo";
 import { useCart } from "../cart/CartProvider";
 import CompareButton from "../compare/CompareButton";
 import { OfferTimer } from "../shop/Offer";
+import BundleDeal from "./BundleDeal";
 import EmiModal from "./EmiModal";
+import KeyFeatures from "./KeyFeatures";
+import VariantPicker from "./VariantPicker";
 
 function Acc({ title, icon, open: start = false, children }: { title: string; icon?: ReactNode; open?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(start);
@@ -23,8 +26,8 @@ function Acc({ title, icon, open: start = false, children }: { title: string; ic
   );
 }
 
-export default function BuyBox({ p, offer, variants, siblings, brand, bundle, brandCount }: {
-  p: Product; offer?: string | null; variants: Product[]; siblings: Product[]; brand?: Brand; bundle?: Bundle; brandCount: number;
+export default function BuyBox({ p, offer, variants, brand, bundle, brandCount }: {
+  p: Product; offer?: string | null; variants: Product[]; brand?: Brand; bundle?: Bundle; brandCount: number;
 }) {
   const { add, setDrawer } = useCart();
   const router = useRouter();
@@ -49,6 +52,7 @@ export default function BuyBox({ p, offer, variants, siblings, brand, bundle, br
           <OfferTimer p={p} big />
         </div>
       )}
+      {bundle && <BundleDeal bundle={bundle} current={p.id} />}
       <div className="pd-price">
         <p className="pd-note">
           All prices include VAT. 0% EMI from <b>{tk(Math.round(p.price / 12))}/mo</b> on 29 banks.
@@ -60,36 +64,16 @@ export default function BuyBox({ p, offer, variants, siblings, brand, bundle, br
           {p.old && <s>Was {tk(p.old)}</s>}
         </div>
       </div>
-      <div className="pd-badges">
-        {bundle && <Link href={`/bundles/${bundle.slug}`} className="pd-badge promo">+ Bundle deal: save {tk(bundle.save)}</Link>}
-        {p.stock === "Pre-order" && <span className="pd-badge warn">Pre-order · ETA 7–10 days</span>}
-        {p.condition !== "New" && <span className="pd-badge">{p.condition}</span>}
-      </div>
-
-      {(variants.length > 1 || siblings.length > 0) && (
-        <div className="pd-variants">
-          {variants.length > 1 && (
-            <div>
-              <span className="eyebrow">Choose variant</span>
-              <div className="pd-chips">
-                {variants.map((v) => (
-                  <Link key={v.id} href={productHref(v)} className={v.id === p.id ? "on" : ""} scroll={false}>
-                    {v.variant}<em>{tk(v.price)}</em>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-          {siblings.length > 0 && (
-            <div>
-              <span className="eyebrow">Other {p.brand} models</span>
-              <div className="pd-chips">
-                {siblings.map((s) => <Link key={s.id} href={productHref(s)}>{s.name.replace(p.brand + " ", "").split(" ").slice(0, 4).join(" ")}</Link>)}
-              </div>
-            </div>
-          )}
+      {(p.stock === "Pre-order" || p.condition !== "New") && (
+        <div className="pd-badges">
+          {p.stock === "Pre-order" && <span className="pd-badge warn">Pre-order · ETA 7–10 days</span>}
+          {p.condition !== "New" && <span className="pd-badge">{p.condition}</span>}
         </div>
       )}
+
+      <KeyFeatures p={p} />
+
+      <VariantPicker p={p} variants={variants} />
 
       <div className="pd-cta">
         <div className="qty">

@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = postBySlug.get((await params).slug);
   if (!post) return {};
-  return { title: post.title, description: post.excerpt };
+  return { title: post.title, description: post.excerpt, ...(post.cover ? { openGraph: { images: [post.cover] } } : {}) };
 }
 
 export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
@@ -29,6 +29,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const more = POSTS.filter((p) => p.slug !== post.slug).sort((a, b) => +(b.tag === post.tag) - +(a.tag === post.tag)).slice(0, 3);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.excerpt,
+    ...(post.cover ? { image: `https://www.ultratech.com.bd${post.cover}` } : {}),
     datePublished: post.date, author: { "@type": "Organization", name: post.author }, publisher: { "@type": "Organization", name: "Ultra Technology" },
   };
 

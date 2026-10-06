@@ -26,10 +26,13 @@ export type AdminProduct = {
   old?: number;
   condition: Condition;
   stock: Stock;
-  /** variants (capacity / configuration) of one model share a group */
+  /** variants (capacity / configuration / colour) of one model share a group */
   group: string;
   /** label within the group, e.g. "1TB"; "" when there's one */
   variant: string;
+  /** what sets this variant apart, one entry per option — e.g. { "RAM / Storage": "8GB / 128GB", Color: "Red" }.
+      The product page shows one row of choices per option across the group. */
+  options?: Record<string, string>;
   /** main photo url */
   image?: string;
   sku: string;
@@ -134,8 +137,6 @@ export type AdminBuild = {
 
 export type AdminPost = Post & {
   status: "published" | "draft";
-  /** uploaded featured image; the generated cover is used when empty */
-  cover?: string;
   seoTitle: string;
   seoDescription: string;
 };

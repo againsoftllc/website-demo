@@ -24,6 +24,7 @@ export const ic = {
   mouse: '<rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/>',
   shirt: '<path d="M8 3 3 6l2 5 3-1v11h8V10l3 1 2-5-5-3c0 2-1.8 3.2-4 3.2S8 5 8 3z"/>',
   bag: '<path d="M5 9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v12H5z"/><path d="M9 6V4.5a3 3 0 0 1 6 0V6M5 13h14M10 13v2h4v-2"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
 } as const;
 
 export type IconKey = keyof typeof ic;

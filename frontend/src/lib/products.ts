@@ -20,10 +20,12 @@ export type Product = {
   old?: number;
   condition: Condition;
   stock: Stock;
-  /** products that differ only by variant (capacity / configuration) share a group */
+  /** products that differ only by variant (capacity / configuration / colour) share a group */
   group: string;
-  /** variant label within the group, e.g. "1TB" or "16GB RAM 512GB SSD" ("" when there's one) */
+  /** variant label within the group, e.g. "1TB" or "16GB RAM 512GB SSD · Silver" ("" when there's one) */
   variant: string;
+  /** what sets this variant apart within its group, one entry per option — e.g. { "RAM / Storage": "16GB / 512GB", Color: "Silver" } */
+  options?: Record<string, string>;
   /** product photo (transparent PNG in /public/products, shared per category) */
   image?: string;
   /* Optional catalogue extras; when missing, lib/productInfo derives demo values from the spec. */
@@ -77,17 +79,18 @@ const READY = new Set<string>(["laptop", "desktop", "cpu", "gpu", "motherboard",
 
 export const catBySlug = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
 
-/* [brand, model, base price, spec line] */
-type Model = [string, string, number, string];
-/* [name suffix, spec suffix, price multiplier] */
-type Variant = [string, string, number];
+/* [brand, model, base price, spec line, colours (the first one is the default)] */
+type Model = [string, string, number, string, string[]?];
+/* [name suffix, spec suffix, price multiplier, option value (defaults to the name suffix)] */
+type Variant = [string, string, number, string?];
 
-const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
+/* `option` names what the variants differ by, e.g. "Capacity" */
+const SEED: Record<string, { models: Model[]; variants?: Variant[]; option?: string }> = {
   laptop: {
     models: [
-      ["ASUS", "TUF Gaming A15 Ryzen 7 7435HS RTX 4050", 118000, '15.6" FHD 144Hz'],
-      ["ASUS", "Vivobook 15 Core i5-1335U", 64500, '15.6" FHD IPS'],
-      ["Lenovo", "IdeaPad Slim 3 Ryzen 5 7520U", 56000, '15.6" FHD'],
+      ["ASUS", "TUF Gaming A15 Ryzen 7 7435HS RTX 4050", 118000, '15.6" FHD 144Hz', ["Graphite Black", "Jaeger Gray"]],
+      ["ASUS", "Vivobook 15 Core i5-1335U", 64500, '15.6" FHD IPS', ["Quiet Blue", "Cool Silver"]],
+      ["Lenovo", "IdeaPad Slim 3 Ryzen 5 7520U", 56000, '15.6" FHD', ["Arctic Grey", "Abyss Blue"]],
       ["Lenovo", "LOQ 15IRX9 Core i5-13450HX RTX 4060", 142000, '15.6" FHD 144Hz'],
       ["HP", "Victus 15 Core i5-12450H RTX 3050", 98000, '15.6" FHD 144Hz'],
       ["HP", "Pavilion x360 14 Core i5-1335U", 82000, '14" FHD Touch 2-in-1'],
@@ -95,7 +98,8 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
       ["Acer", "Nitro V 15 Core i5-13420H RTX 4050", 112000, '15.6" FHD 144Hz'],
       ["MSI", "Katana A15 AI Ryzen 7 8845HS RTX 4060", 165000, '15.6" FHD 144Hz'],
     ],
-    variants: [["16GB RAM 512GB SSD", "16GB · 512GB SSD", 1], ["16GB RAM 1TB SSD", "16GB · 1TB SSD", 1.08]],
+    variants: [["16GB RAM 512GB SSD", "16GB · 512GB SSD", 1, "16GB / 512GB"], ["16GB RAM 1TB SSD", "16GB · 1TB SSD", 1.08, "16GB / 1TB"]],
+    option: "RAM / Storage",
   },
   desktop: {
     models: [
@@ -106,7 +110,8 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
       ["ASUS", "NUC 14 Essential N250 Mini PC", 32000, "Mini PC · VESA mount"],
       ["HP", "All-in-One 24 Core i5-1335U", 86000, '23.8" FHD AIO'],
     ],
-    variants: [["8GB RAM 512GB SSD", "8GB · 512GB SSD", 1], ["16GB RAM 1TB SSD", "16GB · 1TB SSD", 1.12]],
+    variants: [["8GB RAM 512GB SSD", "8GB · 512GB SSD", 1, "8GB / 512GB"], ["16GB RAM 1TB SSD", "16GB · 1TB SSD", 1.12, "16GB / 1TB"]],
+    option: "RAM / Storage",
   },
   processor: {
     models: [
@@ -168,6 +173,7 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
       ["Corsair", "Vengeance LPX DDR4 3200MHz", 3800, "CL16 · Black"],
     ],
     variants: [["16GB (1x16GB)", "16GB", 1], ["32GB (2x16GB)", "32GB kit", 2.05]],
+    option: "Capacity",
   },
   ssd: {
     models: [
@@ -179,6 +185,7 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
       ["Samsung", "870 EVO 2.5\" SATA SSD", 8200, "SATA III · 560MB/s"],
     ],
     variants: [["500GB", "500GB", 0.62], ["1TB", "1TB", 1], ["2TB", "2TB", 1.85]],
+    option: "Capacity",
   },
   monitor: {
     models: [
@@ -212,9 +219,9 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
   },
   casing: {
     models: [
-      ["Lian Li", "O11 Dynamic EVO Mid Tower", 17500, "ATX · Dual chamber"],
-      ["NZXT", "H5 Flow Mid Tower", 11500, "ATX · Mesh front"],
-      ["Corsair", "3500X ARGB Mid Tower", 12800, "ATX · 3x ARGB fans"],
+      ["Lian Li", "O11 Dynamic EVO Mid Tower", 17500, "ATX · Dual chamber", ["Black", "White"]],
+      ["NZXT", "H5 Flow Mid Tower", 11500, "ATX · Mesh front", ["Black", "White"]],
+      ["Corsair", "3500X ARGB Mid Tower", 12800, "ATX · 3x ARGB fans", ["Black", "White"]],
       ["Antec", "C8 ARGB Full Tower", 14500, "E-ATX · Panoramic glass"],
       ["Deepcool", "CH560 Digital Mid Tower", 10800, "ATX · Temp display"],
       ["Montech", "Air 903 Max Mid Tower", 9800, "E-ATX · 4 fans"],
@@ -238,13 +245,13 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
   },
   "keyboard-mouse": {
     models: [
-      ["Logitech", "G102 Lightsync Gaming Mouse", 1800, "8000 DPI · RGB"],
-      ["Logitech", "G Pro X Superlight 2 Wireless Mouse", 15500, "32K DPI · 60g"],
+      ["Logitech", "G102 Lightsync Gaming Mouse", 1800, "8000 DPI · RGB", ["Black", "White", "Lilac"]],
+      ["Logitech", "G Pro X Superlight 2 Wireless Mouse", 15500, "32K DPI · 60g", ["Black", "White", "Magenta"]],
       ["Logitech", "MK270 Wireless Keyboard & Mouse Combo", 2600, "2.4GHz · Full size"],
       ["Razer", "Huntsman Mini Keyboard", 11500, "60% · Optical switches"],
-      ["Razer", "DeathAdder Essential Mouse", 2200, "6400 DPI · Wired"],
+      ["Razer", "DeathAdder Essential Mouse", 2200, "6400 DPI · Wired", ["Black", "White"]],
       ["Fantech", "MAXFIT61 Mechanical Keyboard", 3800, "60% · Hot-swap"],
-      ["Fantech", "Helios XD3 Wireless Mouse", 2900, "16K DPI · Tri-mode"],
+      ["Fantech", "Helios XD3 Wireless Mouse", 2900, "16K DPI · Tri-mode", ["Black", "White", "Mint Green"]],
       ["Redragon", "K552 Kumara Mechanical Keyboard", 3400, "TKL · Red switch"],
       ["HyperX", "Alloy Origins Core Keyboard", 8900, "TKL · HyperX Red"],
       ["A4Tech", "Bloody B930 RGB Keyboard", 5200, "Full size · Light strike"],
@@ -254,9 +261,9 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
   },
   headset: {
     models: [
-      ["HyperX", "Cloud III Gaming Headset", 9800, "53mm drivers · DTS:X"],
+      ["HyperX", "Cloud III Gaming Headset", 9800, "53mm drivers · DTS:X", ["Black", "Red"]],
       ["HyperX", "Cloud Stinger 2 Core", 4200, "40mm drivers · Wired"],
-      ["Logitech", "G435 Lightspeed Wireless Headset", 7500, "Bluetooth · 165g"],
+      ["Logitech", "G435 Lightspeed Wireless Headset", 7500, "Bluetooth · 165g", ["Black", "Off-White", "Blue"]],
       ["Logitech", "G Pro X 2 Wireless Headset", 26500, "Graphene drivers"],
       ["Razer", "BlackShark V2 X", 5600, "7.1 Surround · Wired"],
       ["Razer", "Kraken V4 X", 7900, "RGB · USB"],
@@ -285,6 +292,7 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
       ["Toshiba", 'P300 3.5" SATA HDD', 4900, "7200RPM · 64MB cache"],
     ],
     variants: [["1TB", "1TB", 1], ["2TB", "2TB", 1.35], ["4TB", "4TB", 2.1]],
+    option: "Capacity",
   },
   software: {
     models: [
@@ -339,8 +347,8 @@ const SEED: Record<string, { models: Model[]; variants?: Variant[] }> = {
   },
   controller: {
     models: [
-      ["Sony", "DualSense Wireless Controller", 8200, "PS5 · PC"],
-      ["Microsoft", "Xbox Wireless Controller", 6500, "Xbox · PC · Bluetooth"],
+      ["Sony", "DualSense Wireless Controller", 8200, "PS5 · PC", ["White", "Midnight Black", "Cosmic Red", "Galactic Purple"]],
+      ["Microsoft", "Xbox Wireless Controller", 6500, "Xbox · PC · Bluetooth", ["Carbon Black", "Robot White", "Shock Blue", "Velocity Green"]],
       ["Fantech", "EOS Pro WGP13 Wireless Controller", 2800, "PC · Android"],
       ["Logitech", "F310 Wired Gamepad", 2400, "PC · USB"],
       ["8BitDo", "Ultimate 2C Wireless Controller", 3600, "PC · Switch"],
@@ -368,32 +376,44 @@ const round = (n: number) => Math.round(n / 100) * 100;
 
 function build(): Product[] {
   const out: Product[] = [];
-  let id = 1;
+  const add = (p: Omit<Product, "id" | "slug" | "old" | "condition" | "stock">) => {
+    const id = out.length + 1;
+    const r = rnd(id);
+    out.push({
+      ...p,
+      id,
+      slug: `${slugify(p.name)}-${id}`,
+      old: r < 0.45 ? round(p.price * (1.06 + rnd(id + 7) * 0.14)) : undefined,
+      condition: r > 0.93 ? "Refurbished" : r > 0.86 ? "Open Box" : "New",
+      stock: rnd(id + 3) > 0.9 ? "Out of stock" : rnd(id + 3) > 0.78 ? "Pre-order" : "In stock",
+    });
+  };
+  // other colours are numbered after the whole catalogue, so the ids of the default colour stay put
+  const recolor: [Product, string, string][] = [];
   for (const c of CATEGORIES) {
-    const { models, variants = [["", "", 1] as Variant] } = SEED[c.slug];
-    for (const [brand, model, base, spec] of models) {
-      for (const [vName, vSpec, mul] of variants) {
-        const r = rnd(id);
-        const name = `${brand} ${model}${vName ? " " + vName : ""}`;
-        const price = round(base * mul);
-        out.push({
-          id,
-          slug: `${slugify(name)}-${id}`,
-          name,
+    const { models, variants = [["", "", 1] as Variant], option } = SEED[c.slug];
+    for (const [brand, model, base, spec, colors = []] of models) {
+      for (const [vName, vSpec, mul, vValue = vName] of variants) {
+        const options: Record<string, string> = {};
+        if (option && vName) options[option] = vValue;
+        if (colors.length) options.Color = colors[0];
+        add({
+          name: `${brand} ${model}${vName ? " " + vName : ""}`,
           cat: c.slug,
           brand,
           spec: vSpec ? `${spec} · ${vSpec}` : spec,
-          price,
-          old: r < 0.45 ? round(price * (1.06 + rnd(id + 7) * 0.14)) : undefined,
-          condition: r > 0.93 ? "Refurbished" : r > 0.86 ? "Open Box" : "New",
-          stock: rnd(id + 3) > 0.9 ? "Out of stock" : rnd(id + 3) > 0.78 ? "Pre-order" : "In stock",
+          price: round(base * mul),
           group: `${c.slug}|${brand} ${model}`,
-          variant: vName,
+          variant: [vName, colors[0]].filter(Boolean).join(" · "),
+          options: Object.keys(options).length ? options : undefined,
           image: READY.has(PHOTO[c.slug]) ? `/products/${PHOTO[c.slug]}.png` : undefined,
         });
-        id++;
+        for (const color of colors.slice(1)) recolor.push([out[out.length - 1], vName, color]);
       }
     }
+  }
+  for (const [p, vName, color] of recolor) {
+    add({ ...p, name: `${p.name} ${color}`, variant: [vName, color].filter(Boolean).join(" · "), options: { ...p.options, Color: color } });
   }
   return out;
 }
