@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SLOTS, allPicked, checks, decodeBuild, encodeBuild, power, slotByKey, type Build, type SlotKey, type Tab } from "@/lib/builder";
 import { tk } from "@/lib/data";
 import type { Product } from "@/lib/products";
@@ -9,13 +9,15 @@ import { useCart } from "../cart/CartProvider";
 import ConfirmDialog from "../ConfirmDialog";
 import ProductArt from "../shop/ProductArt";
 import Overview from "./Overview";
-import Picker from "./Picker";
+import Picker, { type View } from "./Picker";
 import BuilderSkeleton from "./Skeleton";
 
 /** how long the loading skeleton shows at least */
 const SKELETON_MS = 1000;
 
 const KEY = "ultratech-build";
+/** list / grid choice for the parts list, remembered in this browser */
+const VIEW_KEY = "ultratech-build-view";
 const TABS: [Tab, string][] = [["overview", "Overview"], ["components", "Components"], ["extras", "Extras"], ["peripherals", "Peripherals"]];
 
 export type BuilderApi = {
@@ -37,6 +39,9 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
   const [slot, setSlot] = useState<SlotKey>(initialSlot ?? (initialTab === "extras" ? "fans" : initialTab === "peripherals" ? "monitor" : "chassis"));
   const [toast, setToast] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [view, setView] = useState<View>("list");
+  const page = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const cancelReset = useCallback(() => setConfirmReset(false), []);
 
   // restore: a shared ?b= link wins over the build saved in this browser
@@ -49,6 +54,7 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setBuild(data.build ?? {});
       }
+      if (localStorage.getItem(VIEW_KEY) === "grid") setView("grid");
     } catch {}
     setLoaded(true);
   }, []);
@@ -57,6 +63,29 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
     if (!loaded) return;
     try { localStorage.setItem(KEY, JSON.stringify({ build })); } catch {}
   }, [build, loaded]);
+
+  const pickView = (v: View) => {
+    setView(v);
+    try { localStorage.setItem(VIEW_KEY, v); } catch {}
+  };
+
+  const ready = loaded && !minWait;
+  // the tab bar sticks flush under the site header, whose height changes with the screen width — measure both
+  // so the bar never moves and the slot list / filter bar stick just below it (builder.css: --hdr-h, --bar-h)
+  useEffect(() => {
+    const hdr = document.querySelector<HTMLElement>(".site-hdr");
+    if (!ready || !hdr || !bar.current || !page.current) return;
+    const el = page.current, b = bar.current;
+    const measure = () => {
+      el.style.setProperty("--hdr-h", `${hdr.getBoundingClientRect().height}px`);
+      el.style.setProperty("--bar-h", `${b.getBoundingClientRect().height}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(hdr);
+    ro.observe(b);
+    return () => ro.disconnect();
+  }, [ready]);
 
   // Escape folds the cart card back to its slim row
   useEffect(() => {
@@ -99,12 +128,6 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
     const has = cur.some((x) => x.id === p.id);
     const next: Build = { ...build, [k]: s.multi ? (has ? cur.filter((x) => x.id !== p.id) : [...cur, { id: p.id, qty: 1 }]) : has ? [] : [{ id: p.id, qty: 1 }] };
     setBuild(next);
-    // after choosing a single part, jump to the next empty slot on this tab
-    if (!s.multi && !has) {
-      const after = SLOTS.filter((x) => x.tab === s.tab);
-      const nextEmpty = [...after.slice(after.indexOf(s) + 1), ...after.slice(0, after.indexOf(s))].find((x) => !(next[x.key] ?? []).length);
-      if (nextEmpty) setTimeout(() => setSlot(nextEmpty.key), 350);
-    }
   }, [build]);
 
   const setQty = useCallback((k: SlotKey, id: number, qty: number) =>
@@ -141,11 +164,21 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
 
   const api: BuilderApi = { build, choose, setQty, drop, open };
 
-  if (minWait || !loaded) return <BuilderSkeleton tab={tab} />;
+  if (!ready) return <BuilderSkeleton tab={tab} />;
+
+  const actions = (
+    <>
+      <span className="watt" title="Estimated peak power draw / recommended PSU">
+        <svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg>{draw}W <em>· PSU {recommended}W+</em>
+      </span>
+      <button className="ib" onClick={share} disabled={!picked.length} aria-label="Share build" title="Share build"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg></button>
+      <button className="ib" onClick={reset} aria-label="Reset build" title="Reset build"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button>
+    </>
+  );
 
   return (
-    <div className="wrap pcb-page pcb-in">
-      <div className="pcb-bar">
+    <div className="wrap pcb-page pcb-in" ref={page}>
+      <div className="pcb-bar" ref={bar}>
         <nav className="pcb-tabs" role="tablist" aria-label="Builder sections">
           {TABS.map(([t, label]) => {
             const n = t === "overview" ? picked.length : picked.filter((x) => x.slot.tab === t).length;
@@ -157,20 +190,16 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
             );
           })}
         </nav>
-        <div className="pcb-actions">
-          <span className="watt" title="Estimated peak power draw / recommended PSU">
-            <svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg>{draw}W <em>· PSU {recommended}W+</em>
-          </span>
-          <button className="ib" onClick={share} disabled={!picked.length} aria-label="Share build" title="Share build"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg></button>
-          <button className="ib" onClick={reset} aria-label="Reset build" title="Reset build"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button>
-        </div>
+        <div className="pcb-actions">{actions}</div>
       </div>
+      {/* phones: only the tabs stay pinned; the power / share / reset row scrolls with the page */}
+      <div className="pcb-actions pcb-actions-m">{actions}</div>
 
       {tab === "overview"
         ? <Overview api={api} issues={issues} />
         : (() => {
             const active = slotByKey.get(slot)!.tab === tab ? slot : SLOTS.find((s) => s.tab === tab)!.key;
-            return <Picker key={active} api={api} tab={tab} slot={active} setSlot={setSlot} />;
+            return <Picker key={active} api={api} tab={tab} slot={active} setSlot={setSlot} view={view} setView={pickView} />;
           })()}
 
       {/* compact cart card: one slim row (total + cart); click it to open the details above */}

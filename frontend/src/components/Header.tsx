@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { pad2 } from "@/lib/data";
-import { useMenu } from "@/lib/menu";
+import { useMenu, type MenuColumn, type MenuLink } from "@/lib/menu";
 import { OPEN_MENU_EVENT } from "@/lib/nav";
 import AccountMenu from "./auth/AccountMenu";
 import { useCart } from "./cart/CartProvider";
@@ -16,6 +16,53 @@ import SearchBox from "./SearchBox";
 import { BRANCHES, directionsUrl, tel } from "@/lib/stores";
 
 const DEAL_START = 16 * 3600 + 16 * 60 + 27;
+const MEGA_COLS = 4;
+
+type MegaRow = { head: string } | { link: MenuLink };
+
+/* Up to four groups get a column each; more flow down the columns like a newspaper,
+   continuing a group in the next column but never leaving a heading at the foot of one. */
+function megaColumns(groups: MenuColumn[]): MegaRow[][] {
+  const rows = (g: MenuColumn): MegaRow[] => [{ head: g.title }, ...g.links.map((link) => ({ link }))];
+  if (groups.length <= MEGA_COLS) return groups.map(rows);
+  const all = groups.flatMap(rows);
+  const per = Math.ceil(all.length / MEGA_COLS);
+  const cols: MegaRow[][] = [[]];
+  for (const r of all) {
+    const cur = cols[cols.length - 1];
+    if (cur.length < per || cols.length === MEGA_COLS) { cur.push(r); continue; }
+    cols.push("head" in cur[cur.length - 1] ? [cur.pop()!, r] : [r]);
+  }
+  return cols;
+}
+
+/** A mega-menu link; one with children shows ▸ and opens them in a flyout beside it. */
+function MegaLink({ l }: { l: MenuLink }) {
+  if (!l.children?.length) return <Link href={l.href}>{l.label}</Link>;
+  return (
+    <div className="mg-sub">
+      <Link href={l.href}>{l.label}<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg></Link>
+      <div className="mg-fly">
+        <Link href={l.href}>All {l.label}</Link>
+        {l.children.map((c, i) => <Link key={i} href={c.href}>{c.label}</Link>)}
+      </div>
+    </div>
+  );
+}
+
+function Mega({ groups }: { groups: MenuColumn[] }) {
+  const cols = megaColumns(groups);
+  return (
+    <div className="mega"><div className="wrap">
+      {cols.map((rows, j) => (
+        // the right-most column opens its flyouts leftwards so they stay on screen
+        <div key={j} className={j === MEGA_COLS - 1 ? "flip" : undefined}>
+          {rows.map((r, k) => ("head" in r ? <h6 key={k} className="eyebrow">{r.head}</h6> : <MegaLink key={k} l={r.link} />))}
+        </div>
+      ))}
+    </div></div>
+  );
+}
 
 export default function Header() {
   const [t, setT] = useState(DEAL_START);
@@ -102,13 +149,7 @@ export default function Header() {
         {menuItems.map((m, i) => (
           <li key={i}>
             <Link href={m.href}>{m.label}{m.columns.length > 0 && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
-            {m.columns.length > 0 && (
-              <div className="mega"><div className="wrap">
-                {m.columns.map((c, j) => (
-                  <div key={j}><h6 className="eyebrow">{c.title}</h6>{c.links.map((x, k) => <Link key={k} href={x.href}>{x.label}</Link>)}</div>
-                ))}
-              </div></div>
-            )}
+            {m.columns.length > 0 && <Mega groups={m.columns} />}
           </li>
         ))}
       </ul></div></nav>

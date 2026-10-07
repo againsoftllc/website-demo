@@ -157,7 +157,9 @@ a.cat-banner{transition:transform .2s,box-shadow .2s}a.cat-banner:hover{transfor
 .cat-tag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--red)}
 .cr{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}.cr b{font-size:17px;white-space:nowrap}
 .rm-link{font-size:13px;font-weight:700;color:var(--red)}.rm-link:hover{text-decoration:underline}
-.empty-cart{margin-top:var(--s4);color:var(--muted)}
+.empty-cart{margin-top:var(--s4);height:40px;padding:0 16px;font-size:13px;color:var(--muted)}
+.empty-cart svg{width:16px;height:16px}
+.empty-cart:hover{background:color-mix(in srgb,var(--red) 8%,var(--s-1))}
 .cart-side{display:grid;gap:var(--s4);position:sticky;top:140px}
 .sum>div{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);padding:6px 0}
 .sum .disc{color:var(--green)}
@@ -226,3 +228,17 @@ html.scroll-locked .cart-toast{right:calc(20px + var(--sbw))}
 .ct-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,var(--red),var(--amber));transform-origin:left;animation:ct-bar 3s linear forwards}
 @keyframes ct-bar{to{transform:scaleX(0)}}
 @media(max-width:600px){.cart-toast{top:12px;right:12px;left:12px;width:auto}.ct-x{opacity:1}}
+
+/* "latest {category} price list in BD" block under the products */
+.price-list{margin-top:var(--s7);padding:var(--s5);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--s-1)}
+.price-list h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:6px 0 var(--s3)}
+.price-list p{font-size:14px;line-height:1.75;color:var(--muted);margin-bottom:var(--s4)}
+.pl-table{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.pl-table table{width:100%;border-collapse:collapse;font-size:14px}
+.pl-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--s-2)}
+.pl-table td{padding:10px 14px;border-top:1px solid var(--line)}
+.pl-table th:last-child,.pl-table td:last-child{width:1%;white-space:nowrap;text-align:right;border-left:1px solid var(--line)}
+.pl-table td:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.pl-table tbody tr:hover{background:var(--s-2)}
+.pl-table td a{color:var(--text)}.pl-table td a:hover{color:var(--red);text-decoration:underline}
+@media(max-width:600px){.price-list{padding:var(--s4)}.price-list h2{font-size:17px}.pl-table th,.pl-table td{padding:9px 10px}}

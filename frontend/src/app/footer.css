@@ -68,8 +68,9 @@ footer::after{content:"";position:absolute;z-index:-1;top:-220px;left:50%;width:
 .fc-list b{font-size:14px;color:#fff;font-variant-numeric:tabular-nums;transition:color .15s}
 .fc-list a:hover{background:#141418}.fc-list a:hover b{color:#ff4d55}
 
-/* membership logos */
-.f-members{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+/* membership logos — sit under the social icons; one card per row when the column is narrow */
+.f-follow .f-mem-h{margin-top:var(--s5)}
+.f-members{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--s2)}
 .f-members li{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r);background:#111114;border:1px solid #232329}
 .f-members span{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:var(--r-sm);background:#fff}
 .f-members img{width:40px;height:38px;object-fit:contain;display:block}
@@ -78,10 +79,14 @@ footer::after{content:"";position:absolute;z-index:-1;top:-220px;left:50%;width:
 .f-members small{display:block;font-size:11px;line-height:1.35;color:#8A8A93}
 @media(prefers-reduced-motion:reduce){footer::before,.fv-map::after,.fv-status i{animation:none}}
 
+/* payment methods — centred strip across the full footer width */
+.f-pay{border-top:1px solid #1F1F24;padding-block:var(--s5);text-align:center}
+.f-pay .pays{justify-content:center}
+
 /* bottom bar + big wordmark */
 /* bottom bar: copyright left, legal links centre, developer + back-to-top right */
 .f-bot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.fb-links{display:flex;align-items:center;gap:8px}
+.fb-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px}
 .fb-links a:hover{color:#fff}
 .fb-dev{display:flex;align-items:center;justify-content:flex-end;gap:0;flex-wrap:wrap}
 .fb-dev .totop{margin-left:var(--s3)}
@@ -103,4 +108,6 @@ footer::after{content:"";position:absolute;z-index:-1;top:-220px;left:50%;width:
 }
 @media(max-width:680px){
  .f-visit{padding:var(--s5);margin-top:var(--s6)}.fv-cards{grid-template-columns:1fr}
+ /* important links go full width, links in two columns */
+ .f-links{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--s4)}.f-links h5{grid-column:1/-1}
 }

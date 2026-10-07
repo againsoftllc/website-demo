@@ -10,8 +10,8 @@ import { AdIcon } from "./icons";
 import { useToast } from "./Toast";
 import { Card, ErrorBox, Field, Note, Order, PageHead, Skeleton, SourceTag, Toggle, useUnsaved } from "./ui";
 
-/** the store's dropdown is a 4-column grid */
-const MAX_COLS = 4;
+/** the store's dropdown has 4 columns; past 4 groups they flow down them */
+const MAX_COLS = 8;
 /** link suggestions besides the category pages */
 const PAGES: [string, string][] = [
   ["/all", "All products"], ["/pc-builder", "PC Builder"], ["/bundles", "Bundle offers"], ["/bundles/create", "Make a bundle"],
@@ -32,7 +32,8 @@ function tidy(list: SiteMenu): SiteMenu {
     label: m.label.trim(),
     href: m.href.trim(),
     columns: m.columns
-      .map((c) => ({ title: c.title.trim(), links: c.links.map((l) => ({ label: l.label.trim(), href: l.href.trim() })).filter((l) => l.label || l.href) }))
+      // `...l` keeps a link's flyout entries, which this page doesn't edit
+      .map((c) => ({ title: c.title.trim(), links: c.links.map((l) => ({ ...l, label: l.label.trim(), href: l.href.trim() })).filter((l) => l.label || l.href) }))
       .filter((c) => c.title || c.links.length),
   }));
 }
@@ -190,8 +191,7 @@ function ItemEditor({ m, set, tried }: { m: MenuItem; set: (f: (m: MenuItem) => 
               <div key={k} className="ad-ml">
                 <Order i={k} n={c.links.length} onMove={(d) => putCol(j, (x) => ({ ...x, links: move(x.links, k, d) }))} label={l.label || "link"} />
                 <Cell label="Link text" value={l.label} onChange={(label) => putLink(j, k, { label })} error={req(l.label, "Add the text")} placeholder="Link text" />
-                <Cell label="Link URL" value={l.href} onChange={(href) => putLink(j, k, { href })} error={hrefErr(l.href)} placeholder="/…" list="ad-menu-links" />
-                <button className="ad-ib ad-del" onClick={() => putCol(j, (x) => ({ ...x, links: without(x.links, k) }))} aria-label={`Remove link ${l.label}`}><AdIcon n="trash" /></button>
+                <Cell label="Link URL" value={l.href} onChange={(href) => putLink(j, k, { href })} error={hrefErr(l.href)} placeholder="/…" list="ad-menu-links" />                <button className="ad-ib ad-del" onClick={() => putCol(j, (x) => ({ ...x, links: without(x.links, k) }))} aria-label={`Remove link ${l.label}`}><AdIcon n="trash" /></button>
               </div>
             ))}
             {tried && !c.links.length && <small className="ad-mcol-msg">Add at least one link</small>}

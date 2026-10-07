@@ -66,12 +66,25 @@ export default function MobileMenu({ open, onClose, onTheme }: { open: boolean; 
                       {isOpen && (
                         <div className="mm-sub">
                           <Link href={m.href} onClick={onClose} className="mm-all">View all {m.label} →</Link>
-                          {m.columns.map((c, j) => (
-                            <div key={j}>
-                              <span className="eyebrow">{c.title}</span>
-                              <div className="mm-links">{c.links.map((x, k) => <Link key={k} href={x.href} onClick={onClose}>{x.label}</Link>)}</div>
-                            </div>
-                          ))}
+                          {m.columns.map((c, j) => {
+                            const plain = c.links.filter((x) => !x.children?.length);
+                            return (
+                              <div key={j}>
+                                <span className="eyebrow">{c.title}</span>
+                                {plain.length > 0 && <div className="mm-links">{plain.map((x, k) => <Link key={k} href={x.href} onClick={onClose}>{x.label}</Link>)}</div>}
+                                {/* links with a flyout on desktop expand in place here */}
+                                {c.links.filter((x) => x.children?.length).map((x, k) => (
+                                  <details key={k} className="mm-more">
+                                    <summary>{x.label}<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></summary>
+                                    <div className="mm-links">
+                                      <Link href={x.href} onClick={onClose}>All {x.label}</Link>
+                                      {x.children!.map((s, n) => <Link key={n} href={s.href} onClick={onClose}>{s.label}</Link>)}
+                                    </div>
+                                  </details>
+                                ))}
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
                     </>

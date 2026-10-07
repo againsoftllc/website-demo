@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ic, tk } from "@/lib/data";
 import { categoryIntro } from "@/lib/productInfo";
 import { PRODUCTS, catBySlug, type Product, type Stock } from "@/lib/products";
@@ -66,7 +66,8 @@ function Check({ label, count, on, toggle }: { label: string; count: number; on:
 }
 
 /** slug: category page. brand: brand page — products locked to that brand, categories become a filter. */
-export default function CategoryView({ slug, query, brand }: { slug: string; query: Query; brand?: Brand }) {
+/** `children` go under the products and pagination, e.g. the server-rendered price list. */
+export default function CategoryView({ slug, query, brand, children }: { slug: string; query: Query; brand?: Brand; children?: ReactNode }) {
   const [catSel, setCatSel] = useState(brand && brand.cats.includes(query.cat ?? "") ? query.cat! : "");
   const cat = catBySlug(brand ? catSel : slug);
   const q = (query.q ?? "").trim();
@@ -265,6 +266,7 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
           )}
 
           <Pagination page={cur} total={pagesTotal} onChange={goPage} />
+          {children}
         </section>
       </div>
       {panel && <div className="scrim on" onClick={() => setPanel(false)} />}

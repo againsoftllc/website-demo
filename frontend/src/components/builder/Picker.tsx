@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { SLOTS, clash, pickedIn, slotByKey, slotProducts, type SlotKey, type Tab } from "@/lib/builder";
 import { ic, tk } from "@/lib/data";
 import { productHref, stockClass, type Product } from "@/lib/products";
+import { lockScroll } from "@/lib/scrollLock";
 import CompareButton from "../compare/CompareButton";
 import ProductArt from "../shop/ProductArt";
 import SlotArt from "./SlotArt";
@@ -12,10 +14,14 @@ import type { BuilderApi } from "./PcBuilder";
 const SORTS = [["popular", "Most popular"], ["price-asc", "Price: Low to High"], ["price-desc", "Price: High to Low"], ["discount", "Biggest discount"]] as const;
 type Sort = (typeof SORTS)[number][0];
 
+export type View = "list" | "grid";
+
 // stable pseudo-popularity so "Most popular" isn't just catalogue order
 const pop = (p: Product) => (Math.sin(p.id * 12.9898) * 43758.5453) % 1;
 
-export default function Picker({ api, tab, slot, setSlot }: { api: BuilderApi; tab: Exclude<Tab, "overview">; slot: SlotKey; setSlot: (k: SlotKey) => void }) {
+export default function Picker({ api, tab, slot, setSlot, view, setView }: {
+  api: BuilderApi; tab: Exclude<Tab, "overview">; slot: SlotKey; setSlot: (k: SlotKey) => void; view: View; setView: (v: View) => void;
+}) {
   const { build, choose, setQty, drop } = api;
   const s = slotByKey.get(slot)!;
   const [q, setQ] = useState("");
@@ -44,6 +50,17 @@ export default function Picker({ api, tab, slot, setSlot }: { api: BuilderApi; t
   const hidden = rows.filter((r) => r.why).length;
   const shown = compatOnly ? rows.filter((r) => !r.why) : rows;
   const chosen = new Set((build[slot] ?? []).map((x) => x.id));
+  const active = (brand ? 1 : 0) + (inStock ? 1 : 0) + (compatOnly ? 0 : 1);
+  const clearFilters = () => { setBrand(""); setInStock(false); setCompatOnly(true); };
+
+  // the filter drawer: Escape closes it, the page behind doesn't scroll
+  useEffect(() => {
+    if (!filters) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFilters(false);
+    window.addEventListener("keydown", onKey);
+    const unlock = lockScroll();
+    return () => { window.removeEventListener("keydown", onKey); unlock(); };
+  }, [filters]);
 
   return (
     <div className="pkr">
@@ -95,23 +112,22 @@ export default function Picker({ api, tab, slot, setSlot }: { api: BuilderApi; t
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Quick filter" aria-label={`Filter ${s.label}`} />
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           </label>
-          <button className={`btn btn-line pk-fbtn ${filters || brand || inStock ? "on" : ""}`} onClick={() => setFilters((f) => !f)}>
-            <svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4" /></svg>Filter
+          <div className="pk-view" role="group" aria-label="Layout">
+            <button className={view === "list" ? "on" : ""} aria-pressed={view === "list"} onClick={() => setView("list")} aria-label="List view" title="List view">
+              <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
+            </button>
+            <button className={view === "grid" ? "on" : ""} aria-pressed={view === "grid"} onClick={() => setView("grid")} aria-label="Grid view" title="Grid view">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>
+            </button>
+          </div>
+          <button className={`btn btn-line pk-fbtn ${active ? "on" : ""}`} onClick={() => setFilters(true)} aria-haspopup="dialog" aria-expanded={filters}>
+            <svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4" /></svg>Filter{active > 0 && <span>{active}</span>}
           </button>
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
             {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </div>
 
-        {filters && (
-          <div className="pk-filters">
-            <div className="chips">
-              <button className={!brand ? "on" : ""} onClick={() => setBrand("")}>All brands</button>
-              {brands.map((b) => <button key={b} className={brand === b ? "on" : ""} onClick={() => setBrand(brand === b ? "" : b)}>{b}</button>)}
-            </div>
-            <label className="agree"><input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} /><span className="box" /><span>In stock only</span></label>
-          </div>
-        )}
 
         {hidden > 0 && (
           <div className="pk-compat">
@@ -121,7 +137,7 @@ export default function Picker({ api, tab, slot, setSlot }: { api: BuilderApi; t
           </div>
         )}
 
-        <ul className="pk-list">
+        <ul className={`pk-list ${view}`}>
           {shown.map(({ p, why }) => {
             const on = chosen.has(p.id);
             const out = p.stock === "Out of stock";
@@ -132,7 +148,7 @@ export default function Picker({ api, tab, slot, setSlot }: { api: BuilderApi; t
                   <h3><a href={productHref(p)} target="_blank" rel="noreferrer">{p.name}</a></h3>
                   <div className="pk-tags"><span>{p.brand}</span>{p.spec.split(" · ").map((t) => <span key={t}>{t}</span>)}</div>
                   {why && <p className="pk-why"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>{why}</p>}
-                  <p className="pk-ship"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.stock === "In stock" ? <em>Ships in 1–2 business days</em> : p.stock === "Pre-order" ? <em>ETA 7–10 days</em> : null}<CompareButton id={p.id} variant="text" /></p>
+                  <p className="pk-ship"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.stock === "Pre-order" && <em>ETA 7–10 days</em>}<CompareButton id={p.id} variant="text" /></p>
                 </div>
                 <div className="pk-buy">
                   {p.old && <span className="tt-save">Save {tk(p.old - p.price)} <em>-{Math.round((1 - p.price / p.old) * 100)}%</em></span>}
@@ -148,6 +164,43 @@ export default function Picker({ api, tab, slot, setSlot }: { api: BuilderApi; t
           {!shown.length && <li className="empty"><b>Nothing matches</b><p>Clear the quick filter or show incompatible parts.</p></li>}
         </ul>
       </section>
+
+      {/* portalled: the builder is zoomed on desktop, which would shrink a fixed drawer inside it */}
+      {createPortal(
+        <>
+          <div className={`scrim ${filters ? "on" : ""}`} onClick={() => setFilters(false)} />
+          <aside className={`drawer pk-drawer ${filters ? "on" : ""}`} role="dialog" aria-modal="true" aria-labelledby="pk-dr-h" aria-hidden={!filters} inert={!filters}>
+            <div className="dr-head">
+              <b id="pk-dr-h">Filter {s.label}</b>
+              <button className="ib" onClick={() => setFilters(false)} aria-label="Close filters"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+            <div className="pk-dr-body">
+              <fieldset>
+                <legend>Brand</legend>
+                <div className="chips">
+                  <button className={!brand ? "on" : ""} onClick={() => setBrand("")}>All brands</button>
+                  {brands.map((b) => <button key={b} className={brand === b ? "on" : ""} onClick={() => setBrand(brand === b ? "" : b)}>{b}</button>)}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Availability</legend>
+                <label className="agree"><input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} /><span className="box" /><span>In stock only</span></label>
+              </fieldset>
+              <fieldset>
+                <legend>Compatibility</legend>
+                <label className="agree"><input type="checkbox" checked={compatOnly} onChange={(e) => setCompatOnly(e.target.checked)} /><span className="box" /><span>Only parts that fit my build</span></label>
+              </fieldset>
+            </div>
+            <div className="dr-foot">
+              <div className="dr-btns">
+                <button className="btn btn-line" onClick={clearFilters} disabled={!active}>Clear all</button>
+                <button className="btn btn-red" onClick={() => setFilters(false)}>Show {shown.length} part{shown.length === 1 ? "" : "s"}</button>
+              </div>
+            </div>
+          </aside>
+        </>,
+        document.body,
+      )}
     </div>
   );
 }

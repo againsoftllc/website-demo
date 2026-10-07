@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { COUPONS, SHIPPING, discountFor, type ShipKey } from "@/lib/checkout";
 import { tk } from "@/lib/data";
 import CompareButton from "../compare/CompareButton";
+import ConfirmDialog from "../ConfirmDialog";
 import LineArt from "./LineArt";
 import { stockClass } from "@/lib/products";
 import { useCart } from "./CartProvider";
@@ -19,6 +20,8 @@ export default function CartView() {
   const [code, setCode] = useState("");
   const [promo, setPromo] = useState<{ code: string; pct: number } | null>(null);
   const [promoMsg, setPromoMsg] = useState("");
+  const [confirmEmpty, setConfirmEmpty] = useState(false);
+  const cancelEmpty = useCallback(() => setConfirmEmpty(false), []);
 
   const discount = discountFor(subtotal, promo?.code);
   const ship = delivery ? SHIPPING[delivery].fee : 0;
@@ -71,7 +74,9 @@ export default function CartView() {
                 </li>
               ))}
             </ul>
-            <button className="rm-link empty-cart" onClick={clear}>Empty cart</button>
+            <button className="btn btn-line empty-cart" onClick={() => setConfirmEmpty(true)}>
+              <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>Empty cart
+            </button>
           </div>
 
           <aside className="cart-side">
@@ -114,6 +119,25 @@ export default function CartView() {
           </aside>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmEmpty}
+        tone="danger"
+        title="Empty your cart?"
+        message={<>All <b>{count} item{count > 1 ? "s" : ""}</b> will be removed from your cart. This can&apos;t be undone.</>}
+        confirmLabel="Yes, empty cart"
+        cancelLabel="Keep my items"
+        onConfirm={() => { clear(); setConfirmEmpty(false); }}
+        onCancel={cancelEmpty}
+      >
+        <div className="cf-sum">
+          <div className="cf-thumbs">
+            {lines.slice(0, 6).map((p) => <span key={p.key} title={p.name}><LineArt line={p} /></span>)}
+            {lines.length > 6 && <span className="more">+{lines.length - 6}</span>}
+          </div>
+          <div className="cf-total"><small>Cart total</small><b>{tk(subtotal)}</b></div>
+        </div>
+      </ConfirmDialog>
     </div>
   );
 }

@@ -49,7 +49,6 @@ export default function Overview({ api, issues }: { api: BuilderApi; issues: Che
                     <div className="ov-name">
                       <b>{p.name}</b>
                       <span><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>
-                        {p.stock === "In stock" && <em>Ships in 1–2 business days</em>}
                         {qty > 1 && <em>× {qty}</em>}</span>
                     </div>
                     <div className="ov-price">

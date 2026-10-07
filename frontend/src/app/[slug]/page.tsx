@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductView, { productMetadata } from "@/components/product/ProductView";
 import CategoryView, { type Query } from "@/components/shop/CategoryView";
+import PriceList from "@/components/shop/PriceList";
 import { CATEGORIES, PRODUCTS, catBySlug, productBySlug } from "@/lib/products";
 
 /* one top-level address space: /all, /{category}, /{product} — a category wins if both match */
@@ -40,5 +41,9 @@ export default async function SlugPage({ params, searchParams }: PageProps<"/[sl
   }
 
   // remount on category/search change so filter state starts fresh
-  return <CategoryView key={`${slug}|${query.q ?? ""}|${query.brand ?? ""}`} slug={slug} query={query} />;
+  return (
+    <CategoryView key={`${slug}|${query.q ?? ""}|${query.brand ?? ""}`} slug={slug} query={query}>
+      {slug !== "all" && <PriceList slug={slug} />}
+    </CategoryView>
+  );
 }

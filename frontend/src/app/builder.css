@@ -18,7 +18,8 @@
 
 /* the builder runs to the bottom of the window: no site footer on this page (mobile bottom nav + contact button stay) */
 body:has(.pcb-bg)>footer{display:none}
-.pcb-page{padding-top:var(--s3)}
+/* --z: the desktop zoom below (1 elsewhere); --hdr-h / --bar-h: site header and tab bar heights in screen px, measured by PcBuilder */
+.pcb-page{--z:1}
 /* the cart card owns the bottom-left corner here, so the minimised compare button sits bottom-right and the
    support button sits above it — they must not overlap, or the
    support button's (invisible) item stack swallows clicks meant for the compare button */
@@ -26,15 +27,17 @@ body:has(.pcb-bg){--float-b:20px}
 body:has(.pcb-bg) .cmp-mini{left:auto;right:22px;bottom:var(--float-b)}
 /* large screens: the support button always sits one slot up, so it never jumps when the compare button comes and goes */
 body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
-.pcb-bar{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:6px;border-radius:var(--r-lg);background:var(--s-1);border:1px solid var(--line);margin-bottom:var(--s3)}
+/* the tab bar hangs from the site header: flush under it from the start and pinned there, so it never moves */
+.pcb-bar{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:6px;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--s-1);border:1px solid var(--line);border-top:0;margin-bottom:var(--s3);position:sticky;top:calc(var(--hdr-h,126px) / var(--z));z-index:30;box-shadow:0 10px 24px rgba(0,0,0,.28)}
 .pcb-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .pcb-tabs button{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
 .pcb-tabs button svg{width:16px;height:16px}
 .pcb-tabs button span{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--s-3);font-size:11px;font-weight:800;display:grid;place-items:center;color:var(--text)}
 .pcb-tabs button:hover{color:var(--text);background:var(--s-2)}
-.pcb-tabs button.on{background:var(--s-2);color:var(--text);box-shadow:inset 0 -2px 0 var(--red)}
+.pcb-tabs button.on{background:var(--s-2);color:var(--text)}
 .pcb-tabs button.on span{background:var(--red);color:#fff}
 .pcb-actions{display:flex;align-items:center;gap:4px}
+.pcb-actions-m{display:none}
 .pcb-actions .ib:disabled{opacity:.4;cursor:default}
 .watt{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:800;white-space:nowrap;margin-right:6px}
 .watt svg{width:14px;height:14px}.watt em{font-style:normal;font-weight:600;opacity:.85}
@@ -78,7 +81,8 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
 
 /* ===== PICKER (components / extras / peripherals) ===== */
 .pkr{display:grid;grid-template-columns:340px 1fr;gap:var(--s4);align-items:start}
-.pk-slots{display:grid;gap:var(--s2);position:sticky;top:136px;max-height:calc(100vh - 250px);overflow:auto;scrollbar-width:thin;padding-right:4px}
+/* slot list + filter bar stick just under the tab bar; the slot list stops above the cart card */
+.pk-slots{display:grid;gap:var(--s2);position:sticky;top:calc((var(--hdr-h,126px) + var(--bar-h,54px)) / var(--z) + 12px);max-height:calc((100vh - var(--hdr-h,126px) - var(--bar-h,54px) - 96px) / var(--z));overflow:auto;scrollbar-width:thin;padding-right:4px}
 .pk-card{background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);transition:border-color .15s,box-shadow .15s}
 .pk-card.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 10px 24px rgba(227,18,27,.12)}
 .pk-head{display:flex;gap:var(--s3);align-items:center;width:100%;padding:var(--s3) var(--s4);text-align:left}
@@ -106,7 +110,7 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
 .pk-chosen em i{font-style:normal;font-size:12px;font-weight:500;color:var(--dim)}
 .pk-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;vertical-align:3px}
 .pk-main{min-width:0}
-.pk-top{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:var(--s3);position:sticky;top:132px;z-index:4}
+.pk-top{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:var(--s3);position:sticky;top:calc((var(--hdr-h,126px) + var(--bar-h,54px)) / var(--z) + 12px);z-index:4}
 .pk-title{display:flex;align-items:center;gap:10px;margin-right:auto}
 .pk-title svg{width:26px;height:26px;color:var(--red)}
 .pk-title b{font-size:16px}
@@ -119,10 +123,21 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
 .pk-top select{padding:0 10px;cursor:pointer}
 .pk-fbtn{height:38px;padding:0 12px;font-size:13px;gap:6px}.pk-fbtn svg{width:16px;height:16px}
 .pk-fbtn.on{border-color:var(--red);color:var(--red)}
-.pk-filters{display:grid;gap:var(--s3);padding:var(--s4);margin-bottom:var(--s3);border-radius:var(--r-lg);border:1px solid var(--line);background:var(--s-1)}
-.pk-filters .chips{margin:0}
-.pk-filters .chips button{background:var(--s-2);color:var(--muted)}
-.pk-filters .chips button.on{background:var(--red);color:#fff}
+.pk-fbtn span{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+/* list / grid switch next to the quick filter */
+.pk-view{display:flex;height:38px;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;flex:none}
+.pk-view button{width:38px;display:grid;place-items:center;color:var(--muted);background:var(--bg)}
+.pk-view button+button{border-left:1px solid var(--line)}
+.pk-view button:hover{color:var(--text)}
+.pk-view button.on{background:var(--red-soft);color:var(--red)}
+.pk-view svg{width:17px;height:17px}
+/* filter drawer (portalled to <body>, styled by .drawer in shop.css) */
+.pk-dr-body{flex:1;overflow:auto;padding:var(--s5);display:grid;align-content:start;gap:var(--s5)}
+.pk-dr-body fieldset{border:0;display:grid;gap:var(--s3)}
+.pk-dr-body legend{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:var(--s3)}
+.pk-drawer .chips{margin:0}
+.pk-drawer .chips button{background:var(--s-2);color:var(--muted)}
+.pk-drawer .chips button.on{background:var(--red);color:#fff}
 .pk-compat{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:10px 14px;margin-bottom:var(--s3);border-radius:var(--r);background:var(--s-1);border:1px solid var(--line)}
 .pk-compat svg{width:18px;height:18px;color:var(--green)}
 .pk-compat button{margin-left:auto;font-weight:700;color:var(--red)}
@@ -141,6 +156,16 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
 .pk-ship{margin-top:auto;display:flex;gap:12px;align-items:center;font-size:12px;color:var(--muted)}.pk-ship em{font-style:normal}
 .pk-buy{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:2px;min-width:140px}
 .pk-buy b{font-size:22px;font-weight:800;letter-spacing:-.01em}.pk-buy s{font-size:11px;color:var(--dim);margin-bottom:6px}
+/* grid view: the same rows as cards — photo on top, price and button at the bottom */
+.pk-list.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--s3)}
+.pk-list.grid .pk-row{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;gap:var(--s3);padding:var(--s3)}
+.pk-list.grid .pk-info h3{font-size:14px}
+.pk-list.grid .pk-tags span:nth-child(n+4){display:none}
+.pk-list.grid .pk-buy{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:2px 8px;min-width:0}
+.pk-list.grid .pk-buy .tt-save{flex-basis:100%}
+.pk-list.grid .pk-buy b{font-size:19px}.pk-list.grid .pk-buy s{margin:0}
+.pk-list.grid .pick{flex-basis:100%;justify-content:center;margin-top:6px}
+.pk-list.grid .empty{grid-column:1/-1}
 .pick{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--s-1);font-weight:700;font-size:14px;transition:.15s}
 .pick i{width:18px;height:18px;border:1.5px solid var(--dim);border-radius:4px;display:grid;place-items:center;transition:.15s}
 .pick.single i{border-radius:50%}
@@ -215,7 +240,10 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
  .pcb-total{width:auto}
 }
 @media(max-width:680px){
- .pcb-bar{flex-direction:column;align-items:stretch}.pcb-actions{justify-content:space-between}
+ /* only the tabs stay pinned on phones; the power / share / reset row sits under them and scrolls away */
+ .pcb-bar .pcb-actions{display:none}.pcb-actions-m{display:flex;justify-content:space-between;margin:0 2px var(--s3)}
+ .pcb-tabs button{padding:0 12px;font-size:13px}
+ .pk-list.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
  .ov-row{grid-template-columns:64px 1fr;padding:var(--s3)}.ov-slot .slot-art{width:44px;height:44px}.ov-slot>span:last-child{font-size:9px}
  .ov-add{grid-column:2;justify-self:start}
  .ov-pick{grid-template-columns:48px 1fr auto}.ov-pick .thumb{width:48px;height:48px}.ov-price{grid-column:2}.ov-price{justify-items:start}
@@ -235,9 +263,4 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
    and the sticky offsets / heights are divided too so they still land just under the header. */
 @media(min-width:1100px){
  .pcb-page{--z:.75;zoom:var(--z);max-width:calc(var(--max) / var(--z));padding-inline:calc(var(--gut) / var(--z))}
- /* Overview / Components / Extras / Peripherals bar stays pinned under the site header (126px) */
- .pcb-bar{position:sticky;top:calc(126px / var(--z));z-index:30;box-shadow:0 10px 24px rgba(0,0,0,.28)}
- /* slot list + filter bar stick just under that bar (54px bar + 12px gap) and the slot list stops above the cart card */
- .pk-slots{top:calc(126px / var(--z) + 66px);max-height:calc((100vh - 262px) / var(--z))}
- .pk-top{top:calc(126px / var(--z) + 66px)}
 }

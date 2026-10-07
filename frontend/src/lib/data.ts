@@ -41,14 +41,81 @@ export const tk = (n: number) => {
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
-/* menu */
-type MegaCol = [string, string[]];
+/* menu: [top item, dropdown groups?] — a group is [heading, entries]; an entry is a name, or [name, sub-entries]
+   for a flyout beside it (a brand there filters the entry's page, anything else searches it) */
+type MegaEntry = string | [string, string[]];
+type MegaCol = [string, MegaEntry[]];
 export const MENU: [string, MegaCol[]?][] = [
-  ["Laptop", [["Brand", ["ASUS", "Lenovo", "HP", "Dell", "Acer", "MSI"]], ["Type", ["Gaming Laptop", "Business", "Ultrabook", "2-in-1"]], ["Budget", ["Under ৳50K", "৳50K–80K", "৳80K–1.2L", "Above ৳1.2L"]], ["Accessories", ["Laptop Bag", "Cooling Pad", "Adapter"]]]],
-  ["PC Components", [["Core", ["Processor", "Motherboard", "Desktop RAM", "Graphics Card", "Power Supply", "Casing"]], ["Storage", ["NVMe SSD", "SATA SSD", "Internal HDD", "External SSD"]], ["Cooling", ["CPU Air Cooler", "AIO Liquid Cooler", "Casing Fan", "Thermal Paste"]], ["Top Brands", ["AMD", "Intel", "ASUS", "MSI", "Gigabyte"]]]],
-  ["Desktop", [["Brand PC", ["HP", "Dell", "Lenovo", "Acer"]], ["Custom PC", ["Budget PC", "Gaming PC", "Workstation"]], ["Compact", ["Mini PC", "All-in-One"]], ["Server", ["Tower Server", "Rack Server"]]]],
-  ["Monitor", [["Size", ['22"', '24"', '27"', '32"+']], ["Type", ["Gaming 144Hz+", "4K UHD", "Ultrawide", "IPS"]], ["Brand", ["ASUS", "LG", "Samsung", "Dell"]], ["Accessories", ["Monitor Arm", "Cable"]]]],
-  ["UPS"], ["Accessories"], ["Gaming Gear"], ["Network"], ["Gadget"], ["Office Equipment"], ["Camera"], ["Tablet"], ["Software"],
+  ["Laptop", [
+    ["Laptop", [["Gaming Laptop", ["ASUS", "Lenovo", "HP", "Acer", "MSI"]], ["Everyday Laptop", ["ASUS", "Lenovo", "HP", "Dell"]], ["Business Laptop", ["Lenovo", "HP", "Dell"]], "2-in-1 Laptop"]],
+    ["Brand", ["ASUS", "Lenovo", "HP", "Dell", "Acer", "MSI"]],
+    ["Budget", ["Under ৳50K", "৳50K–80K", "৳80K–1.2L", "Above ৳1.2L"]],
+    ["Accessories", ["Laptop Bag", "Cooling Pad", "Adapter"]],
+  ]],
+  ["PC Components", [
+    ["Core", [
+      ["Processor", ["AMD", "Intel"]], ["Motherboard", ["ASUS", "MSI", "Gigabyte", "ASRock"]],
+      ["Desktop RAM", ["DDR5", "DDR4", "Corsair", "G.Skill", "Kingston", "TeamGroup", "ADATA"]],
+      ["Graphics Card", ["GeForce RTX", "Radeon RX", "ASUS", "MSI", "Gigabyte", "Zotac", "Sapphire"]],
+      ["Power Supply", ["Corsair", "Antec", "MSI", "Gigabyte", "Thermaltake", "Deepcool", "Cooler Master"]],
+      ["Casing", ["Lian Li", "NZXT", "Corsair", "Antec", "Deepcool", "Montech", "Cooler Master"]],
+    ]],
+    ["Storage", [["NVMe SSD", ["Samsung", "Kingston", "WD", "Crucial", "ADATA"]], "SATA SSD", ["Internal HDD", ["Seagate", "WD", "Toshiba"]], "External SSD"]],
+    ["Cooling", [["CPU Air Cooler", ["Deepcool", "Cooler Master", "Thermalright", "ID-Cooling"]], ["AIO Liquid Cooler", ["Deepcool", "Lian Li", "NZXT", "Corsair"]], ["Casing Fan", ["ARCTIC", "Lian Li", "Montech", "Deepcool", "Corsair"]], "Thermal Paste"]],
+    ["Top Brands", ["AMD", "Intel", "ASUS", "MSI", "Gigabyte"]],
+  ]],
+  ["Desktop", [
+    ["Desktop PC", [["Brand PC", ["Acer", "ASUS", "Dell", "HP", "Lenovo"]], ["All-in-One PC", ["HP", "Dell", "Lenovo"]], ["Mini PC", ["ASUS", "HP", "Lenovo"]], "Gaming PC", "Workstation PC"]],
+    ["Desktop Component", [["Processor", ["AMD", "Intel"]], ["Motherboard", ["ASUS", "MSI", "Gigabyte", "ASRock"]], ["Desktop RAM", ["DDR5", "DDR4"]], ["Graphics Card", ["GeForce RTX", "Radeon RX"]], "Power Supply", "Casing", ["CPU Cooler", ["Air Cooler", "AIO Cooler"]], "Casing Fan"]],
+    ["Server", [["Tower Server", ["Dell", "HP", "Lenovo"]], ["Rack Server", ["Dell", "HP", "Lenovo"]]]],
+    ["Desktop Accessories", ["Keyboard & Mouse", "Mouse Pad", "UPS", "WiFi Adapter", "PC Accessories"]],
+    ["Storage", [["SSD", ["NVMe", "SATA"]], ["Hard Disk", ["Seagate", "WD", "Toshiba"]]]],
+  ]],
+  ["Monitor", [
+    ["Size", ['22"', '24"', '27"', '32"+']],
+    ["Type", [["Gaming Monitor", ["ASUS", "LG", "Samsung", "MSI", "AOC", "Gigabyte"]], ["4K Monitor", ["Samsung", "LG", "Dell"]], "Ultrawide", "Curved", "IPS"]],
+    ["Brand", ["ASUS", "LG", "Samsung", "Dell", "AOC", "MSI", "Gigabyte"]],
+    ["Accessories", ["Monitor Arm", "Cable", "Webcam"]],
+  ]],
+  ["UPS", [
+    ["UPS", [["Offline UPS", ["APC", "Power Guard"]], ["Line Interactive UPS", ["APC", "Maxgreen", "Apollo", "Prolink"]], ["Online UPS", ["APC", "Power Guard"]]]],
+    ["Brand", ["APC", "Power Guard", "Maxgreen", "Apollo", "Prolink"]],
+    ["Power Solution", ["IPS", "Voltage Stabilizer", "UPS Battery", "Power Station"]],
+  ]],
+  ["Accessories", [
+    ["Input Devices", [["Keyboard", ["Logitech", "Razer", "Fantech", "Redragon", "HyperX", "Corsair"]], ["Mouse", ["Logitech", "Razer", "Fantech"]], ["Keyboard & Mouse Combo", ["Logitech", "Rapoo"]], "Mouse Pad"]],
+    ["Audio", [["Headset", ["HyperX", "Logitech", "Razer", "Fantech", "Corsair", "SteelSeries"]], "Microphone", "Speaker", "Earphone"]],
+    ["Computer Accessories", ["WiFi Adapter", "PC Accessories", "Webcam", "USB Hub", "Card Reader"]],
+  ]],
+  ["Gaming Gear", [
+    ["Gaming Peripherals", [["Headset", ["HyperX", "Logitech", "Razer", "SteelSeries"]], ["Keyboard & Mouse", ["Logitech", "Razer", "Fantech", "Redragon"]], "Mouse Pad", "Controller", "Microphone"]],
+    ["Gaming Brands", ["HyperX", "Logitech", "Razer", "Fantech", "SteelSeries"]],
+  ]],
+  ["Network", [
+    ["Networking", [["Router", ["TP-Link", "Tenda", "Mercusys", "ASUS"]], ["WiFi Adapter", ["TP-Link", "ASUS", "Mercusys", "Tenda"]], "Network Switch", "Access Point", "Range Extender"]],
+    ["Cable & Tools", ["LAN Cable", "Connector", "Crimping Tool"]],
+  ]],
+  ["Gadget", [
+    ["Smart Gadget", [["Smart Watch", ["Apple", "Samsung", "Amazfit", "Xiaomi"]], ["Earbuds", ["Apple", "Samsung", "JBL", "Soundcore"]], "Power Bank", "Bluetooth Speaker"]],
+  ]],
+  ["Office Equipment", [
+    ["Printer & Scanner", [["Printer", ["HP", "Canon", "Epson", "Brother"]], "Scanner", "Toner & Ink"]],
+    ["Presentation", ["Projector", "Projector Screen", "Interactive Display"]],
+    ["Office Essentials", ["Photocopier", "Money Counter", "Paper Shredder"]],
+  ]],
+  ["Camera", [
+    ["Camera", [["DSLR Camera", ["Canon", "Nikon"]], ["Mirrorless Camera", ["Sony", "Canon", "Fujifilm"]], "Action Camera", "IP Camera"]],
+    ["Camera Accessories", ["Lens", "Tripod", "Memory Card"]],
+  ]],
+  ["Tablet", [
+    ["Tablet", [["Android Tablet", ["Samsung", "Lenovo", "Xiaomi"]], "iPad", "Graphics Tablet"]],
+    ["Tablet Accessories", ["Tablet Cover", "Stylus Pen"]],
+  ]],
+  ["Software", [
+    ["Operating System", [["Windows", ["Windows 11 Home", "Windows 11 Pro"]]]],
+    ["Office", ["Office Home 2024", "Microsoft 365"]],
+    ["Security", [["Antivirus", ["Kaspersky", "ESET"]]]],
+  ]],
 ];
 
 /* hero banners (stand-ins for real 1320×440 banner images) */

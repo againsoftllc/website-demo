@@ -21,7 +21,3 @@ export default function PaymentLogos({ extra }: { extra?: React.ReactNode }) {
     </div>
   );
 }
-
-export function SslcommerzLogo() {
-  return <span className="sslbox"><Image src="/payments/sslcommerz.png" alt="SSLCOMMERZ" width={505} height={96} /></span>;
-}

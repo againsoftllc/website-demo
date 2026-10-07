@@ -6,7 +6,7 @@ import { WhatsApp } from "./Icon";
 import BottomNav from "./BottomNav";
 import ContactFab from "./ContactFab";
 import { BRANCHES, PHONES, directionsUrl, tel } from "@/lib/stores";
-import PaymentLogos, { SslcommerzLogo } from "./PaymentLogos";
+import PaymentLogos from "./PaymentLogos";
 
 const PHONE_IC = <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" /></svg>;
 
@@ -81,18 +81,10 @@ export default function Footer() {
           </div>
 
           <div className="f-main">
-            <div>
-              <h5>SECURE PAYMENT</h5>
-              <div className="ssl"><span className="lbl"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Secured payment by</span><SslcommerzLogo /></div>
-              <PaymentLogos extra={<i className="emi">EMI · 29 Banks</i>} />
-              <h5 style={{ marginTop: "var(--s5)" }}>MEMBERSHIP</h5>
-              <ul className="f-members">
-                {MEMBERSHIPS.map(([src, short, full, w, h]) => (
-                  <li key={short}><span><Image src={src} alt={`${full} logo`} width={w} height={h} /></span><p><b>{short} Member</b><small>{full}</small></p></li>
-                ))}
-              </ul>
-            </div>
-            <div>
+            <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><Link href="/shipping" className="l">Shipping &amp; Delivery</Link><Link href="/emi" className="l">EMI Details</Link><Link href="/warranty" className="l">Warranty &amp; RMA</Link><Link href="/refund" className="l">Refund &amp; Returns</Link></nav>
+            <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about" className="l">About Ultratech</Link><Link href="/contact" className="l">Contact Us</Link><Link href="/help" className="l">Help Center</Link><Link href="/blog" className="l">Blog</Link></nav>
+            <nav aria-label="Important links" className="f-links"><h5>IMPORTANT LINKS</h5><Link href="/pc-builder" className="l">PC Builder</Link><Link href="/brands" className="l">Brands</Link><Link href="/#deals" className="l">Deal Zone</Link><Link href="/bundles" className="l">Bundle Deals</Link><Link href="/compare" className="l">Compare Products</Link></nav>
+            <div className="f-follow">
               <h5>FOLLOW US</h5>
               <div className="soc">
                 <a style={{ background: "#1877F2" }} aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg></a>
@@ -101,14 +93,23 @@ export default function Footer() {
                 <a style={{ background: "linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)" }} aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /></svg></a>
                 <a style={{ background: "#222" }} aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V2c1 3 3 4 6 4" /></svg></a>
               </div>
+              <h5 className="f-mem-h">MEMBERSHIP</h5>
+              <ul className="f-members">
+                {MEMBERSHIPS.map(([src, short, full, w, h]) => (
+                  <li key={short}><span><Image src={src} alt={`${full} logo`} width={w} height={h} /></span><p><b>{short} Member</b><small>{full}</small></p></li>
+                ))}
+              </ul>
             </div>
-            <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><Link href="/shipping" className="l">Shipping &amp; Delivery</Link><Link href="/terms#payment" className="l">Payment Terms</Link><Link href="/emi" className="l">EMI Details</Link><Link href="/warranty" className="l">Warranty &amp; RMA</Link><Link href="/refund" className="l">Refund &amp; Returns</Link></nav>
-            <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about" className="l">About Ultratech</Link><Link href="/contact" className="l">Contact Us</Link><Link href="/help" className="l">Help Center</Link><Link href="/brands" className="l">All Brands</Link><Link href="/blog" className="l">Blog</Link><Link href="/terms" className="l">Terms &amp; Conditions</Link><Link href="/privacy" className="l">Privacy Policy</Link></nav>
+          </div>
+
+          <div className="f-pay">
+            <h5>PAYMENT METHODS</h5>
+            <PaymentLogos extra={<i className="emi">EMI · 29 Banks</i>} />
           </div>
 
           <div className="f-bot">
             <span className="fb-copy">© 2026 Ultra Technology. All rights reserved.</span>
-            <nav className="fb-links" aria-label="Legal"><a>Sitemap</a><span aria-hidden>·</span><Link href="/privacy">Privacy</Link><span aria-hidden>·</span><Link href="/terms">Terms</Link></nav>
+            <nav className="fb-links" aria-label="Legal"><Link href="/terms">Terms &amp; Conditions</Link><span aria-hidden>·</span><Link href="/terms#payment">Payment Terms</Link><span aria-hidden>·</span><Link href="/privacy">Privacy Policy</Link><span aria-hidden>·</span><a>Sitemap</a></nav>
             <span className="fb-dev">Developed by&nbsp;<a href="https://againsoft.com" target="_blank" rel="noopener" className="dev">Againsoft</a><ToTop /></span>
           </div>
           <div className="f-mark" aria-hidden>ULTRA<span>TECH</span></div>
