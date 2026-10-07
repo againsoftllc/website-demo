@@ -31,7 +31,4 @@ export type SocialLink = { key: SocialKey; url: string; enabled: boolean };
 export const SOCIAL_LINKS: SocialLink[] = [
   { key: "facebook", url: FACEBOOK_URL, enabled: true },
   { key: "youtube", url: YOUTUBE_URL, enabled: true },
-  { key: "whatsapp", url: WA_URL, enabled: true },
-  { key: "instagram", url: "", enabled: true },
-  { key: "tiktok", url: "", enabled: true },
-];
+  { key: "whatsapp", url: WA_URL, enabled: true },];

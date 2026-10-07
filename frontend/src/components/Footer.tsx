@@ -90,10 +90,7 @@ export default function Footer() {
               <div className="soc">
                 <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" style={{ background: "#1877F2" }} aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg></a>
                 <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" style={{ background: "#FF0000" }} aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M22.5 6.4a2.8 2.8 0 0 0-2-2C18.9 4 12 4 12 4s-6.9 0-8.5.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 5.6 2.8 2.8 0 0 0 2 2c1.6.4 8.5.4 8.5.4s6.9 0 8.5-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-5.6z" /><path d="m10 15 5-3-5-3z" /></svg></a>
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" style={{ background: "#25D366" }} aria-label="WhatsApp"><WhatsApp /></a>
-                <a style={{ background: "linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)" }} aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /></svg></a>
-                <a style={{ background: "#222" }} aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V2c1 3 3 4 6 4" /></svg></a>
-              </div>
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" style={{ background: "#25D366" }} aria-label="WhatsApp"><WhatsApp /></a>              </div>
               <h5 className="f-mem-h">MEMBERSHIP</h5>
               <ul className="f-members">
                 {MEMBERSHIPS.map(([src, short, full, w, h]) => (
