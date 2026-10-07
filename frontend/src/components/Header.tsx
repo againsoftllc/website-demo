@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { pad2 } from "@/lib/data";
 import { useMenu, type MenuColumn, type MenuLink } from "@/lib/menu";
 import { OPEN_MENU_EVENT } from "@/lib/nav";
@@ -73,6 +73,19 @@ export default function Header() {
   const path = usePathname();
   const closeMenu = useCallback(() => setMenu(false), []);
 
+  /* The mega menus and the ⋮ menu open on CSS hover / focus, so after a link inside is clicked they'd stay open under
+     the pointer. A link click shuts that menu until the pointer leaves it (or the keyboard moves back in). */
+  const [shut, setShut] = useState<string | null>(null);
+  const hoverMenu = (key: string) => ({
+    onClick: (e: MouseEvent) => {
+      if (!(e.target as Element).closest("a")) return;
+      setShut(key);
+      (document.activeElement as HTMLElement | null)?.blur();
+    },
+    onMouseLeave: () => setShut((s) => (s === key ? null : s)),
+    onFocus: () => setShut((s) => (s === key ? null : s)),
+  });
+
   // close the mobile menu whenever the page changes
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMenu(false), [path]);
@@ -111,7 +124,7 @@ export default function Header() {
           <Link href="/compare" className="ib hide-m" aria-label={`Compare, ${compareIds.length} products`} title="Product comparison"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" /></svg>{compareReady && compareIds.length > 0 && <i>{compareIds.length}</i>}</Link>
           <AccountMenu />
           <button className="ib" aria-label={`Cart, ${count} items`} onClick={() => setDrawer(true)}><Cart />{count > 0 && <i>{count > 99 ? "99+" : count}</i>}</button>
-          <div className="more"><button className="ib" aria-label="More menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" /></svg></button>
+          <div className={`more${shut === "more" ? " shut" : ""}`} {...hoverMenu("more")}><button className="ib" aria-label="More menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" /></svg></button>
             <div className="drop">
               <Link href="/bundles"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="1" /><path d="M12 8v13M3 12h18" /></svg>Bundles &amp; Combos</Link>
               <Link href="/#deals"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /></svg>Promotions</Link>
@@ -147,7 +160,7 @@ export default function Header() {
       </div></div>
       <nav className="cat" aria-label="Categories"><div className="wrap"><ul className="menu" id="menu">
         {menuItems.map((m, i) => (
-          <li key={i}>
+          <li key={i} className={shut === `m${i}` ? "shut" : undefined} {...hoverMenu(`m${i}`)}>
             <Link href={m.href}>{m.label}{m.columns.length > 0 && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
             {m.columns.length > 0 && <Mega groups={m.columns} />}
           </li>

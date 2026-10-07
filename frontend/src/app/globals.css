@@ -95,6 +95,8 @@ nav.cat{position:relative;z-index:2;border-bottom:1px solid var(--line);backgrou
 .menu>li:hover>a{color:var(--text);border-bottom-color:var(--red)}
 .mega{visibility:hidden;opacity:0;transition:.12s;position:absolute;left:0;right:0;top:100%;background:var(--s-1);border-bottom:1px solid var(--line);box-shadow:0 30px 50px rgba(0,0,0,.4)}
 .menu>li:hover .mega,.menu>li:focus-within .mega{visibility:visible;opacity:1}
+/* a link inside was clicked (Header.tsx): stay closed until the pointer leaves — flyouts set their own visibility, so hide them too */
+.shut .mega,.shut .mg-fly,.shut .drop,.shut .drop-fly{visibility:hidden !important;opacity:0 !important}
 .mega .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s6);padding-block:var(--s6);align-items:start}
 .mega h6{margin-bottom:var(--s3)}.mega h6:not(:first-child){margin-top:var(--s5)}
 .mega a{display:block;padding:5px 0;font-size:14px}.mega a:hover{color:var(--red)}
