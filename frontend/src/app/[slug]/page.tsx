@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import ProductView, { productMetadata } from "@/components/product/ProductView";
 import CategoryView, { type Query } from "@/components/shop/CategoryView";
-import { CATEGORIES, catBySlug } from "@/lib/products";
+import { CATEGORIES, PRODUCTS, catBySlug, productBySlug } from "@/lib/products";
+
+/* one top-level address space: /all, /{category}, /{product} — a category wins if both match */
+const isListing = (slug: string) => slug === "all" || !!catBySlug(slug);
 
 export function generateStaticParams() {
-  return [{ slug: "all" }, ...CATEGORIES.map((c) => ({ slug: c.slug }))];
+  return [{ slug: "all" }, ...CATEGORIES.map((c) => ({ slug: c.slug })), ...PRODUCTS.map((p) => ({ slug: p.slug }))];
 }
 
-export async function generateMetadata({ params }: PageProps<"/category/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  if (!isListing(slug)) {
+    const p = productBySlug.get(slug);
+    return p ? productMetadata(p) : {};
+  }
   const name = catBySlug(slug)?.name ?? "All Products";
   return {
     title: `${name} Price in Bangladesh`,
@@ -16,9 +24,13 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   };
 }
 
-export default async function CategoryPage({ params, searchParams }: PageProps<"/category/[slug]">) {
+export default async function SlugPage({ params, searchParams }: PageProps<"/[slug]">) {
   const { slug } = await params;
-  if (slug !== "all" && !catBySlug(slug)) notFound();
+  if (!isListing(slug)) {
+    const p = productBySlug.get(slug);
+    if (!p) notFound();
+    return <ProductView p={p} />;
+  }
 
   const sp = await searchParams;
   const query: Query = {};

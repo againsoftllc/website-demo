@@ -135,7 +135,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
             <li className="tot"><span>Total · {PAYMENTS[placed.pay].label} · {SHIPPING[placed.ship].label}</span><b>{tk(placed.total)}</b></li>
           </ul>
           <p className="co-demo">This is a demo store — no payment was taken.</p>
-          <div className="co-done-btns"><Link href="/" className="btn btn-line">Back to home</Link><Link href="/category/all" className="btn btn-red">Continue shopping</Link></div>
+          <div className="co-done-btns"><Link href="/" className="btn btn-line">Back to home</Link><Link href="/all" className="btn btn-red">Continue shopping</Link></div>
         </div>
       </div>
     );
@@ -149,7 +149,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
           <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
           <b>Your cart is empty</b>
           <p>Add some products before checking out.</p>
-          <Link href="/category/all" className="btn btn-red">Browse products</Link>
+          <Link href="/all" className="btn btn-red">Browse products</Link>
         </div>
       </div>
     );

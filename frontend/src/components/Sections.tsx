@@ -14,10 +14,10 @@ import ProductCard from "./shop/ProductCard";
 export function Categories() {
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Browse</span><h2>Shop by Category</h2></div><Link href="/category/all" className="more-link">All categories <Arrow /></Link></div>
+      <div className="head"><div><span className="eyebrow">Browse</span><h2>Shop by Category</h2></div><Link href="/all" className="more-link">All categories <Arrow /></Link></div>
       <div className="cats" id="cats">
         {CATEGORIES.slice(0, 12).map((c) => (
-          <Link key={c.slug} href={`/category/${c.slug}`} className="cat"><div className="ic"><Icon k={c.icon} /></div><b>{c.name}</b><span>{countIn(c.slug)} products</span></Link>
+          <Link key={c.slug} href={`/${c.slug}`} className="cat"><div className="ic"><Icon k={c.icon} /></div><b>{c.name}</b><span>{countIn(c.slug)} products</span></Link>
         ))}
       </div>
     </section>
@@ -27,7 +27,7 @@ export function Categories() {
 export function FeaturedProducts() {
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Trending now</span><h2>Popular Products</h2></div><Link href="/category/all" className="more-link">View all products <Arrow /></Link></div>
+      <div className="head"><div><span className="eyebrow">Trending now</span><h2>Popular Products</h2></div><Link href="/all" className="more-link">View all products <Arrow /></Link></div>
       <div className="grid">{featuredProducts(12).map((p) => <ProductCard key={p.id} p={p} />)}</div>
     </section>
   );

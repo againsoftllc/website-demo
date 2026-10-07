@@ -95,10 +95,10 @@ export default function CategoriesAdmin() {
                 <span className="ad-cat-ic" style={{ background: `color-mix(in srgb,${c.color} 16%,transparent)`, color: c.color }}><Icon k={c.icon} /></span>
                 <div>
                   <b><Link href={`/admin/categories/${c.slug}`}>{c.name}</Link></b>
-                  <small>/category/{c.slug}{c.parent && ` · in ${catMap.get(c.parent)?.name ?? c.parent}`}</small>
+                  <small>/{c.slug}{c.parent && ` · in ${catMap.get(c.parent)?.name ?? c.parent}`}</small>
                 </div>
                 <div className="ad-cat-acts">
-                  <a className="ad-ib" href={`/category/${c.slug}`} target="_blank" rel="noreferrer" aria-label={`View ${c.name} in store`} title="View in store"><AdIcon n="eye" /></a>
+                  <a className="ad-ib" href={`/${c.slug}`} target="_blank" rel="noreferrer" aria-label={`View ${c.name} in store`} title="View in store"><AdIcon n="eye" /></a>
                   <Link className="ad-ib" href={`/admin/categories/${c.slug}`} aria-label={`Edit ${c.name}`} title="Edit"><AdIcon n="edit" /></Link>
                   <button className="ad-ib ad-del" onClick={() => setDel(c)} aria-label={`Delete ${c.name}`} title="Delete"><AdIcon n="trash" /></button>
                 </div>

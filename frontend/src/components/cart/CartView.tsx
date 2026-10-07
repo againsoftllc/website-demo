@@ -41,7 +41,7 @@ export default function CartView() {
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Cart</b></nav>
       <div className="shop-head">
         <div><span className="eyebrow">Your order so far</span><h1>Shopping Cart</h1></div>
-        <Link href="/category/all" className="cont">Continue shopping</Link>
+        <Link href="/all" className="cont">Continue shopping</Link>
       </div>
 
       {!lines.length ? (
@@ -49,7 +49,7 @@ export default function CartView() {
           <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
           <b>Your cart is empty</b>
           <p>Browse our categories and tap the cart icon on any product to add it here.</p>
-          <Link href="/category/all" className="btn btn-red">Browse products</Link>
+          <Link href="/all" className="btn btn-red">Browse products</Link>
         </div>
       ) : (
         <div className="cart-grid">

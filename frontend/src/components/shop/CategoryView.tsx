@@ -122,7 +122,7 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
   const cur = Math.min(page, pagesTotal);
   const shown = filtered.slice((cur - 1) * per, cur * per);
 
-  // keep the URL shareable: /category/x?brand=ASUS&sort=price-asc&page=2
+  // keep the URL shareable: /x?brand=ASUS&sort=price-asc&page=2
   // debounced so dragging the price slider doesn't hit the browser's replaceState rate limit
   useEffect(() => {
     const t = setTimeout(() => {
@@ -175,7 +175,7 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
           <><Link href="/brands">Brands</Link><span>/</span><b>{brand.name}</b></>
         ) : (
           <>
-            {cat || q ? <Link href="/category/all">All Products</Link> : <b>All Products</b>}
+            {cat || q ? <Link href="/all">All Products</Link> : <b>All Products</b>}
             {(cat || q) && <><span>/</span><b>{q ? "Search" : cat!.name}</b></>}
           </>
         )}

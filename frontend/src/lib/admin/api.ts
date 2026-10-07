@@ -25,8 +25,8 @@
 
 import type { Activity, AdminUser } from "./types";
 
-/* localhost only in `next dev`; a deployed build calls a backend only when NEXT_PUBLIC_API_URL is set */
-export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "development" ? "http://localhost:5000/api" : "")).replace(/\/$/, "");
+/* set NEXT_PUBLIC_API_URL in frontend/.env.local (or the host's env); unset = no backend, screens use the browser copy */
+export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 export type Resource = "products" | "categories" | "bundles" | "bundleRules" | "builds" | "posts" | "faqs" | "banners" | "socials" | "menu" | "uploads" | "auth";
 export type Mode = "api" | "local";

@@ -11,10 +11,10 @@ const ITEM: Record<string, string> = {
   ...Object.fromEntries(CATEGORIES.map((c) => [c.name, c.slug])),
 };
 
-export const topHref = (name: string) => `/category/${TOP[name] ?? "all"}`;
+export const topHref = (name: string) => `/${TOP[name] ?? "all"}`;
 
 export function megaHref(top: string, col: string, item: string) {
-  if (ITEM[item]) return `/category/${ITEM[item]}`;
+  if (ITEM[item]) return `/${ITEM[item]}`;
   if (col === "Brand" || col === "Top Brands") return `${topHref(top === "PC Components" ? "" : top)}?brand=${encodeURIComponent(item)}`;
   return topHref(top);
 }

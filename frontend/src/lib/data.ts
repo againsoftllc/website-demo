@@ -54,24 +54,24 @@ export const MENU: [string, MegaCol[]?][] = [
 /* hero banners (stand-ins for real 1320×440 banner images) */
 /* hero banners: [image in /public, alt text, link] — all 2828×1052 */
 export const BANNERS: [string, string, string][] = [
-  ["/banner1.webp", "Pimax Dream Air — Headset on. Reality off. Micro-OLED VR headset", "/category/headset"],
-  ["/banner2.webp", "Scyrox wireless gaming mice — Light control. Distinct colour.", "/category/keyboard-mouse?q=mouse"],
-  ["/banner3.webp", "Get CONTROL Resonant with select GeForce RTX 50 Series graphics cards", "/category/graphics-card?q=geforce"],
-  ["/banner4.webp", "Get Onimusha: Way of the Sword with select AMD Ryzen and Radeon products", "/category/processor?brand=AMD"],
+  ["/banner1.webp", "Pimax Dream Air — Headset on. Reality off. Micro-OLED VR headset", "/headset"],
+  ["/banner2.webp", "Scyrox wireless gaming mice — Light control. Distinct colour.", "/keyboard-mouse?q=mouse"],
+  ["/banner3.webp", "Get CONTROL Resonant with select GeForce RTX 50 Series graphics cards", "/graphics-card?q=geforce"],
+  ["/banner4.webp", "Get Onimusha: Way of the Sword with select AMD Ryzen and Radeon products", "/processor?brand=AMD"],
 ];
 
 /* promotions: [line1, line2, sub, from, to, icon, seconds left (0 = ongoing)] */
 /* promotions: [line1, line2, sub, from, to, icon, seconds left (0 = ongoing), link]
    sub may use {off:<category>} (biggest % off there) or {from:<category>:<search>} (lowest matching price) */
 export const PROMOS: [string, string, string, string, string, IconKey, number, string][] = [
-  ["SSD", "DEALS", "Up to {off:ssd}% off NVMe", "#1e1b4b", "#6d28d9", "ssd", 2 * 86400 + 5 * 3600, "/category/ssd?sort=discount"],
-  ["GAMING", "HEADSETS", "HyperX · Logitech · Fantech", "#042f2e", "#0f766e", "head", 14 * 3600, "/category/headset?brand=HyperX,Logitech,Fantech"],
-  ["MECHANICAL", "KEYBOARDS", "From {from:keyboard-mouse:mechanical}", "#1c0a02", "#c2410c", "kb", 5 * 86400, "/category/keyboard-mouse?q=mechanical&sort=price-asc"],
-  ["GRAPHICS", "CARD FEST", "RTX 5060 from {from:graphics-card:5060}", "#1a0305", "#b91c1c", "gpu", 0, "/category/graphics-card?sort=discount"],
-  ["MONITOR", "WEEK", "180Hz gaming monitors", "#020617", "#1d4ed8", "mon", 3 * 86400 + 9 * 3600, "/category/monitor?q=180hz"],
-  ["DDR5", "RAM FEST", "Corsair · G.Skill · TeamGroup", "#1a0b2e", "#7c3aed", "ram", 4 * 86400 + 2 * 3600, "/category/ram?q=ddr5"],
-  ["LAPTOP", "CARNIVAL", "Up to {off:laptop}% off laptops", "#0c0a09", "#0e7490", "lap", 6 * 86400, "/category/laptop?sort=discount"],
-  ["UPS", "POWER DAYS", "Online UPS from {from:ups:online}", "#1c1917", "#a16207", "ups", 0, "/category/ups?q=online"],
+  ["SSD", "DEALS", "Up to {off:ssd}% off NVMe", "#1e1b4b", "#6d28d9", "ssd", 2 * 86400 + 5 * 3600, "/ssd?sort=discount"],
+  ["GAMING", "HEADSETS", "HyperX · Logitech · Fantech", "#042f2e", "#0f766e", "head", 14 * 3600, "/headset?brand=HyperX,Logitech,Fantech"],
+  ["MECHANICAL", "KEYBOARDS", "From {from:keyboard-mouse:mechanical}", "#1c0a02", "#c2410c", "kb", 5 * 86400, "/keyboard-mouse?q=mechanical&sort=price-asc"],
+  ["GRAPHICS", "CARD FEST", "RTX 5060 from {from:graphics-card:5060}", "#1a0305", "#b91c1c", "gpu", 0, "/graphics-card?sort=discount"],
+  ["MONITOR", "WEEK", "180Hz gaming monitors", "#020617", "#1d4ed8", "mon", 3 * 86400 + 9 * 3600, "/monitor?q=180hz"],
+  ["DDR5", "RAM FEST", "Corsair · G.Skill · TeamGroup", "#1a0b2e", "#7c3aed", "ram", 4 * 86400 + 2 * 3600, "/ram?q=ddr5"],
+  ["LAPTOP", "CARNIVAL", "Up to {off:laptop}% off laptops", "#0c0a09", "#0e7490", "lap", 6 * 86400, "/laptop?sort=discount"],
+  ["UPS", "POWER DAYS", "Online UPS from {from:ups:online}", "#1c1917", "#a16207", "ups", 0, "/ups?q=online"],
 ];
 
 

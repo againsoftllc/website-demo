@@ -68,7 +68,7 @@ export default function Header() {
             <div className="drop">
               <Link href="/bundles"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="1" /><path d="M12 8v13M3 12h18" /></svg>Bundles &amp; Combos</Link>
               <Link href="/#deals"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /></svg>Promotions</Link>
-              <Link href="/category/all?sort=discount"><svg viewBox="0 0 24 24"><path d="m23 18-9.5-9.5-5 5L1 6" /><path d="M17 18h6v-6" /></svg>Price Drops</Link>
+              <Link href="/all?sort=discount"><svg viewBox="0 0 24 24"><path d="m23 18-9.5-9.5-5 5L1 6" /><path d="M17 18h6v-6" /></svg>Price Drops</Link>
               <Link href="/emi"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg>EMI Details</Link>
               <a><svg viewBox="0 0 24 24"><rect x="1" y="6" width="14" height="11" /><path d="M15 10h4l3 3v4h-7" /></svg>Track Order</a>
               <hr />

@@ -7,7 +7,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { Icon } from "@/components/Icon";
 import { errorText, logActivity } from "@/lib/admin/api";
 import { useCatalog } from "@/lib/admin/catalog";
-import { SLUG_RE, slugify } from "@/lib/admin/format";
+import { RESERVED_SLUGS, SLUG_RE, slugify } from "@/lib/admin/format";
 import type { AdminCategory, AdminProduct } from "@/lib/admin/types";
 import { ic } from "@/lib/data";
 import { AdIcon } from "../icons";
@@ -70,7 +70,9 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
     if (!c.slug) e.slug = "Enter a URL slug.";
     else if (!SLUG_RE.test(c.slug)) e.slug = "Use lowercase letters, numbers and single hyphens only.";
     else if (c.slug === "all") e.slug = "“all” is reserved for the All Products page.";
+    else if (RESERVED_SLUGS.has(c.slug)) e.slug = `“${c.slug}” is already a store page address — pick another slug.`;
     else if (others.some((x) => x.slug === c.slug)) e.slug = "Another category already uses this slug.";
+    else if (products.some((x) => x.slug === c.slug)) e.slug = "A product already uses this address — pick another slug.";
     return e;
   };
 
@@ -106,7 +108,7 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
         crumbs={[["Categories", "/admin/categories"], [isNew ? "Add category" : "Edit"]]}
         title={isNew ? "Add category" : base.name}
         desc={isNew ? "Create a new place in the catalogue for products." : <>{inCat.length} products · <Link className="ad-link" href={`/admin/products?cat=${base.slug}`}>view products</Link></>}
-        actions={!isNew && <a href={`/category/${base.slug}`} target="_blank" rel="noreferrer" className="btn btn-line"><AdIcon n="eye" />View in store</a>}
+        actions={!isNew && <a href={`/${base.slug}`} target="_blank" rel="noreferrer" className="btn btn-line"><AdIcon n="eye" />View in store</a>}
       />
 
       <div className="ad-form">
@@ -117,9 +119,9 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
                 <Field label="Name" error={errors.name}>
                   <input value={c.name} onChange={(e) => set({ name: e.target.value, ...(slugTouched ? {} : { slug: slugify(e.target.value) }) })} placeholder="e.g. Gaming Chair" />
                 </Field>
-                <Field label="URL slug" error={errors.slug} hint={slugChanged ? "Changing the slug changes the page address — old links will stop working." : `ultratech.com.bd/category/${c.slug || "…"}`}>
+                <Field label="URL slug" error={errors.slug} hint={slugChanged ? "Changing the slug changes the page address — old links will stop working." : `ultratech.com.bd/${c.slug || "…"}`}>
                   <div className="ad-pre">
-                    <span>/category/</span>
+                    <span>/</span>
                     <input value={c.slug} onChange={(e) => { setSlugTouched(true); set({ slug: e.target.value.toLowerCase().replace(/\s+/g, "-") }); }} placeholder="auto from name" />
                   </div>
                 </Field>
@@ -145,7 +147,7 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
                     <input value={c.banner.alt} onChange={(e) => set({ banner: { ...c.banner!, alt: e.target.value } })} placeholder="e.g. RTX 50 Series — free game with select cards" />
                   </Field>
                   <Field label="Link" optional hint="Where a click on the banner goes. Empty = this category.">
-                    <input value={c.banner.href ?? ""} onChange={(e) => set({ banner: { ...c.banner!, href: e.target.value || undefined } })} placeholder={`/category/${c.slug || "…"}`} />
+                    <input value={c.banner.href ?? ""} onChange={(e) => set({ banner: { ...c.banner!, href: e.target.value || undefined } })} placeholder={`/${c.slug || "…"}`} />
                   </Field>
                 </div>
               )}
@@ -165,7 +167,7 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
 
           <Card title="Search engine listing">
             <SeoFields
-              title={c.seoTitle} desc={c.seoDescription} path={`/category/${c.slug || "…"}`}
+              title={c.seoTitle} desc={c.seoDescription} path={`/${c.slug || "…"}`}
               fallbackTitle={`${c.name || "Category"} Price in Bangladesh`}
               fallbackDesc={c.name ? `Buy genuine ${c.name.toLowerCase()} at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.` : ""}
               onTitle={(seoTitle) => set({ seoTitle })} onDesc={(seoDescription) => set({ seoDescription })}
@@ -210,7 +212,7 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
       <ConfirmDialog
         open={renaming}
         title="Change the category URL?"
-        message={<>{inCat.length} products will move from <b>/category/{base.slug}</b> to <b>/category/{c.slug}</b>. Links to the old address will stop working.</>}
+        message={<>{inCat.length} products will move from <b>/{base.slug}</b> to <b>/{c.slug}</b>. Links to the old address will stop working.</>}
         confirmLabel="Change URL"
         onCancel={() => setRenaming(false)}
         onConfirm={() => submit(true)}

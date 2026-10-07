@@ -14,7 +14,7 @@ import { Card, ErrorBox, Field, Note, Order, PageHead, Skeleton, SourceTag, Togg
 const MAX_COLS = 4;
 /** link suggestions besides the category pages */
 const PAGES: [string, string][] = [
-  ["/category/all", "All products"], ["/pc-builder", "PC Builder"], ["/bundles", "Bundle offers"], ["/bundles/create", "Make a bundle"],
+  ["/all", "All products"], ["/pc-builder", "PC Builder"], ["/bundles", "Bundle offers"], ["/bundles/create", "Make a bundle"],
   ["/brands", "Brands"], ["/blog", "Blog"], ["/emi", "EMI"], ["/contact", "Contact"],
 ];
 
@@ -123,7 +123,7 @@ function MenuForm({ initial, save, mode }: { initial: SiteMenu; save: (v: SiteMe
             <button type="button" onClick={addItem}><AdIcon n="plus" />Add menu item</button>
           </div>
           <datalist id="ad-menu-links">
-            {(cats.items ?? []).map((c) => <option key={c.slug} value={`/category/${c.slug}`}>{c.name}</option>)}
+            {(cats.items ?? []).map((c) => <option key={c.slug} value={`/${c.slug}`}>{c.name}</option>)}
             {PAGES.map(([href, label]) => <option key={href} value={href}>{label}</option>)}
           </datalist>
         </Card>
@@ -151,7 +151,7 @@ function MenuForm({ initial, save, mode }: { initial: SiteMenu; save: (v: SiteMe
             {shown.length} of {list.length} items visible · {preview?.columns.length ? `${preview.label || "Untitled item"} dropdown` : "open an item to preview its dropdown"}
           </p>
         </Card>
-        <Note>Links starting with <code>/</code> open store pages — type <code>/category/</code> to pick a category. Use <code>https://</code> for other sites.</Note>
+        <Note>Links starting with <code>/</code> open store pages — pick a category from the suggestions, e.g. <code>/laptop</code>. Use <code>https://</code> for other sites.</Note>
       </aside>
     </div>
   );
@@ -170,7 +170,7 @@ function ItemEditor({ m, set, tried }: { m: MenuItem; set: (f: (m: MenuItem) => 
           <input value={m.label} onChange={(e) => set((x) => ({ ...x, label: e.target.value }))} placeholder="e.g. Laptop" autoFocus={!m.label} />
         </Field>
         <Field label="Link" error={hrefErr(m.href)} hint={m.columns.length ? "Opens on click; the dropdown shows on hover" : undefined}>
-          <input value={m.href} onChange={(e) => set((x) => ({ ...x, href: e.target.value }))} list="ad-menu-links" placeholder="/category/laptop" />
+          <input value={m.href} onChange={(e) => set((x) => ({ ...x, href: e.target.value }))} list="ad-menu-links" placeholder="/laptop" />
         </Field>
       </div>
 
@@ -190,7 +190,7 @@ function ItemEditor({ m, set, tried }: { m: MenuItem; set: (f: (m: MenuItem) => 
               <div key={k} className="ad-ml">
                 <Order i={k} n={c.links.length} onMove={(d) => putCol(j, (x) => ({ ...x, links: move(x.links, k, d) }))} label={l.label || "link"} />
                 <Cell label="Link text" value={l.label} onChange={(label) => putLink(j, k, { label })} error={req(l.label, "Add the text")} placeholder="Link text" />
-                <Cell label="Link URL" value={l.href} onChange={(href) => putLink(j, k, { href })} error={hrefErr(l.href)} placeholder="/category/…" list="ad-menu-links" />
+                <Cell label="Link URL" value={l.href} onChange={(href) => putLink(j, k, { href })} error={hrefErr(l.href)} placeholder="/…" list="ad-menu-links" />
                 <button className="ad-ib ad-del" onClick={() => putCol(j, (x) => ({ ...x, links: without(x.links, k) }))} aria-label={`Remove link ${l.label}`}><AdIcon n="trash" /></button>
               </div>
             ))}

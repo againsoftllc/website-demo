@@ -7,7 +7,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import ProductCard from "@/components/shop/ProductCard";
 import { errorText, logActivity } from "@/lib/admin/api";
 import { useCatalog } from "@/lib/admin/catalog";
-import { SLUG_RE, slugify } from "@/lib/admin/format";
+import { RESERVED_SLUGS, SLUG_RE, slugify } from "@/lib/admin/format";
 import type { AdminCategory, AdminProduct } from "@/lib/admin/types";
 import { EMI_MIN } from "@/lib/checkout";
 import { specRows } from "@/lib/compare";
@@ -111,7 +111,9 @@ function ProductForm({ initial, isNew, all, cats, catMap, save, remove, mode }: 
     if (p.name.trim().length < 3) e.name = "Enter the product name (at least 3 characters).";
     if (!p.slug) e.slug = "Enter a URL slug.";
     else if (!SLUG_RE.test(p.slug)) e.slug = "Use lowercase letters, numbers and single hyphens only.";
+    else if (RESERVED_SLUGS.has(p.slug)) e.slug = `“${p.slug}” is already a store page address — pick another slug.`;
     else if (all.some((x) => x.slug === p.slug && x.id !== p.id)) e.slug = "Another product already uses this slug.";
+    else if (cats.some((x) => x.slug === p.slug)) e.slug = "A category already uses this address — pick another slug.";
     if (!p.cat) e.cat = "Choose a category.";
     if (!p.brand.trim()) e.brand = "Enter the brand.";
     if (!(p.price > 0)) e.price = "Enter a price above ৳0.";
@@ -198,9 +200,9 @@ function ProductForm({ initial, isNew, all, cats, catMap, save, remove, mode }: 
                 </Field>
               </div>
               <div className="ad-g2">
-                <Field label="URL slug" error={errors.slug} hint={`ultratech.com.bd/product/${p.slug || "…"}`}>
+                <Field label="URL slug" error={errors.slug} hint={`ultratech.com.bd/${p.slug || "…"}`}>
                   <div className="ad-pre">
-                    <span>/product/</span>
+                    <span>/</span>
                     <input value={p.slug} onChange={(e) => { setSlugTouched(true); set({ slug: e.target.value.toLowerCase().replace(/\s+/g, "-") }); }} placeholder="auto from name" />
                   </div>
                 </Field>
@@ -354,7 +356,7 @@ function ProductForm({ initial, isNew, all, cats, catMap, save, remove, mode }: 
 
           <Card title="Search engine listing">
             <SeoFields
-              title={p.seoTitle} desc={p.seoDescription} path={`/product/${p.slug || "…"}`}
+              title={p.seoTitle} desc={p.seoDescription} path={`/${p.slug || "…"}`}
               fallbackTitle={`${p.name || "Product name"} Price in Bangladesh`}
               fallbackDesc={p.name ? `Buy ${p.name} at ${tk(p.price)} in Bangladesh. ${p.spec}. ${p.warranty}, 0% EMI and fast delivery.` : ""}
               onTitle={(seoTitle) => set({ seoTitle })} onDesc={(seoDescription) => set({ seoDescription })}

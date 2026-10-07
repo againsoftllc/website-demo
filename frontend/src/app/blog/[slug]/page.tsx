@@ -67,7 +67,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
             )}
             <div className="post-cta">
               <span><b>Ready to shop?</b>Browse {post.shop.map((c) => catBySlug(c)?.name).join(", ")} with official warranty and 0% EMI.</span>
-              <div>{post.shop.map((c) => <Link key={c} href={`/category/${c}`} className="btn btn-line">{catBySlug(c)?.name}</Link>)}</div>
+              <div>{post.shop.map((c) => <Link key={c} href={`/${c}`} className="btn btn-line">{catBySlug(c)?.name}</Link>)}</div>
             </div>
           </div>
         </div>
