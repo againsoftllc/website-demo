@@ -22,8 +22,6 @@ const SORTS = [
 ] as const;
 type Sort = (typeof SORTS)[number][0];
 const PER_PAGE = [12, 24, 48];
-// brands listed before "Show all" — keeps the filter panel within one screen
-const BRANDS_SHOWN = 6;
 
 export type Query = Partial<Record<"q" | "brand" | "cat" | "stock" | "min" | "max" | "sort" | "per" | "page", string>>;
 
@@ -79,7 +77,6 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
   const [sort, setSort] = useState<Sort>(SORTS.some((s) => s[0] === query.sort) ? (query.sort as Sort) : "newest");
   const [per, setPer] = useState(PER_PAGE.includes(+(query.per ?? 0)) ? +query.per! : 12);
   const [page, setPage] = useState(Math.max(1, +(query.page ?? 1) || 1));
-  const [allBrands, setAllBrands] = useState(false);
   const [panel, setPanel] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLElement>(null);
@@ -213,10 +210,11 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
             </fieldset>
 
             {!brand && <fieldset className="grp"><legend>Brand</legend>
-              {(allBrands ? brandList : brandList.slice(0, BRANDS_SHOWN)).map(([b, n]) => (
-                <Check key={b} label={b} count={n} on={brands.includes(b)} toggle={() => toggle(brands, setBrands, b)} />
-              ))}
-              {brandList.length > BRANDS_SHOWN && <button className="show-more" onClick={() => setAllBrands((v) => !v)}>{allBrands ? "Show less" : `Show all ${brandList.length} brands`}</button>}
+              <div className="brand-scroll">
+                {brandList.map(([b, n]) => (
+                  <Check key={b} label={b} count={n} on={brands.includes(b)} toggle={() => toggle(brands, setBrands, b)} />
+                ))}
+              </div>
             </fieldset>}
           </div>
           <button className="btn btn-red side-done" onClick={() => setPanel(false)}>Show {filtered.length} products</button>

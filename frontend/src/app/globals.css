@@ -310,6 +310,8 @@ footer{margin-top:var(--s8);background:#08080A;color:#E4E4E7;border-top:3px soli
 /* each theme gets its own logo: dark text on light, white text on dark */
 [data-theme=dark] .logo .logo-light,[data-theme=light] .logo .logo-dark{display:none}
 @media(max-width:680px){.logo img{height:40px}}
+/* small phones: a slightly smaller logo keeps the theme / cart / more icons on the logo's row */
+@media(max-width:360px){.logo img{height:34px}}
 
 /* ===== RESPONSIVE FIXES (homepage) ===== */
 /* grid/flex children default to min-width:auto and push cards past the screen edge */
