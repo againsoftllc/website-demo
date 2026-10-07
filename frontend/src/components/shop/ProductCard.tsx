@@ -7,12 +7,14 @@ import { highlights, offerOf } from "@/lib/productInfo";
 import { productHref, stockClass, type Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
 import CompareButton from "../compare/CompareButton";
+import { useWishlist } from "../wishlist/WishlistProvider";
 import { OfferSeal, OfferTimer } from "./Offer";
 import ProductArt from "./ProductArt";
 
 export default function ProductCard({ p }: { p: Product }) {
   const { add } = useCart();
-  const [fav, setFav] = useState(false);
+  const wish = useWishlist();
+  const fav = wish.has(p.id);
   const [added, setAdded] = useState(false);
   const out = p.stock === "Out of stock";
   const offer = offerOf(p);
@@ -25,7 +27,7 @@ export default function ProductCard({ p }: { p: Product }) {
 
   return (
     <article className="prod">
-      <button className={`fav ${fav ? "on" : ""}`} aria-label={fav ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={fav} onClick={() => setFav((f) => !f)}>
+      <button className={`fav ${fav ? "on" : ""}`} aria-label={fav ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={fav} onClick={() => wish.toggle(p.id)}>
         <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" /></svg>
       </button>
       <CompareButton id={p.id} />
