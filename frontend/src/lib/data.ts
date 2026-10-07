@@ -41,37 +41,104 @@ export const tk = (n: number) => {
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
-/* menu */
-type MegaCol = [string, string[]];
+/* menu: [top item, dropdown groups?] — a group is [heading, entries]; an entry is a name, or [name, sub-entries]
+   for a flyout beside it (a brand there filters the entry's page, anything else searches it) */
+type MegaEntry = string | [string, string[]];
+type MegaCol = [string, MegaEntry[]];
 export const MENU: [string, MegaCol[]?][] = [
-  ["Laptop", [["Brand", ["ASUS", "Lenovo", "HP", "Dell", "Acer", "MSI"]], ["Type", ["Gaming Laptop", "Business", "Ultrabook", "2-in-1"]], ["Budget", ["Under ৳50K", "৳50K–80K", "৳80K–1.2L", "Above ৳1.2L"]], ["Accessories", ["Laptop Bag", "Cooling Pad", "Adapter"]]]],
-  ["PC Components", [["Core", ["Processor", "Motherboard", "Desktop RAM", "Graphics Card", "Power Supply", "Casing"]], ["Storage", ["NVMe SSD", "SATA SSD", "Internal HDD", "External SSD"]], ["Cooling", ["CPU Air Cooler", "AIO Liquid Cooler", "Casing Fan", "Thermal Paste"]], ["Top Brands", ["AMD", "Intel", "ASUS", "MSI", "Gigabyte"]]]],
-  ["Desktop", [["Brand PC", ["HP", "Dell", "Lenovo", "Acer"]], ["Custom PC", ["Budget PC", "Gaming PC", "Workstation"]], ["Compact", ["Mini PC", "All-in-One"]], ["Server", ["Tower Server", "Rack Server"]]]],
-  ["Monitor", [["Size", ['22"', '24"', '27"', '32"+']], ["Type", ["Gaming 144Hz+", "4K UHD", "Ultrawide", "IPS"]], ["Brand", ["ASUS", "LG", "Samsung", "Dell"]], ["Accessories", ["Monitor Arm", "Cable"]]]],
-  ["UPS"], ["Accessories"], ["Gaming Gear"], ["Network"], ["Gadget"], ["Office Equipment"], ["Camera"], ["Tablet"], ["Software"],
+  ["Laptop", [
+    ["Laptop", [["Gaming Laptop", ["ASUS", "Lenovo", "HP", "Acer", "MSI"]], ["Everyday Laptop", ["ASUS", "Lenovo", "HP", "Dell"]], ["Business Laptop", ["Lenovo", "HP", "Dell"]], "2-in-1 Laptop"]],
+    ["Brand", ["ASUS", "Lenovo", "HP", "Dell", "Acer", "MSI"]],
+    ["Budget", ["Under ৳50K", "৳50K–80K", "৳80K–1.2L", "Above ৳1.2L"]],
+    ["Accessories", ["Laptop Bag", "Cooling Pad", "Adapter"]],
+  ]],
+  ["PC Components", [
+    ["Core", [
+      ["Processor", ["AMD", "Intel"]], ["Motherboard", ["ASUS", "MSI", "Gigabyte", "ASRock"]],
+      ["Desktop RAM", ["DDR5", "DDR4", "Corsair", "G.Skill", "Kingston", "TeamGroup", "ADATA"]],
+      ["Graphics Card", ["GeForce RTX", "Radeon RX", "ASUS", "MSI", "Gigabyte", "Zotac", "Sapphire"]],
+      ["Power Supply", ["Corsair", "Antec", "MSI", "Gigabyte", "Thermaltake", "Deepcool", "Cooler Master"]],
+      ["Casing", ["Lian Li", "NZXT", "Corsair", "Antec", "Deepcool", "Montech", "Cooler Master"]],
+    ]],
+    ["Storage", [["NVMe SSD", ["Samsung", "Kingston", "WD", "Crucial", "ADATA"]], "SATA SSD", ["Internal HDD", ["Seagate", "WD", "Toshiba"]], "External SSD"]],
+    ["Cooling", [["CPU Air Cooler", ["Deepcool", "Cooler Master", "Thermalright", "ID-Cooling"]], ["AIO Liquid Cooler", ["Deepcool", "Lian Li", "NZXT", "Corsair"]], ["Casing Fan", ["ARCTIC", "Lian Li", "Montech", "Deepcool", "Corsair"]], "Thermal Paste"]],
+    ["Top Brands", ["AMD", "Intel", "ASUS", "MSI", "Gigabyte"]],
+  ]],
+  ["Desktop", [
+    ["Desktop PC", [["Brand PC", ["Acer", "ASUS", "Dell", "HP", "Lenovo"]], ["All-in-One PC", ["HP", "Dell", "Lenovo"]], ["Mini PC", ["ASUS", "HP", "Lenovo"]], "Gaming PC", "Workstation PC"]],
+    ["Desktop Component", [["Processor", ["AMD", "Intel"]], ["Motherboard", ["ASUS", "MSI", "Gigabyte", "ASRock"]], ["Desktop RAM", ["DDR5", "DDR4"]], ["Graphics Card", ["GeForce RTX", "Radeon RX"]], "Power Supply", "Casing", ["CPU Cooler", ["Air Cooler", "AIO Cooler"]], "Casing Fan"]],
+    ["Server", [["Tower Server", ["Dell", "HP", "Lenovo"]], ["Rack Server", ["Dell", "HP", "Lenovo"]]]],
+    ["Desktop Accessories", ["Keyboard & Mouse", "Mouse Pad", "UPS", "WiFi Adapter", "PC Accessories"]],
+    ["Storage", [["SSD", ["NVMe", "SATA"]], ["Hard Disk", ["Seagate", "WD", "Toshiba"]]]],
+  ]],
+  ["Monitor", [
+    ["Size", ['22"', '24"', '27"', '32"+']],
+    ["Type", [["Gaming Monitor", ["ASUS", "LG", "Samsung", "MSI", "AOC", "Gigabyte"]], ["4K Monitor", ["Samsung", "LG", "Dell"]], "Ultrawide", "Curved", "IPS"]],
+    ["Brand", ["ASUS", "LG", "Samsung", "Dell", "AOC", "MSI", "Gigabyte"]],
+    ["Accessories", ["Monitor Arm", "Cable", "Webcam"]],
+  ]],
+  ["UPS", [
+    ["UPS", [["Offline UPS", ["APC", "Power Guard"]], ["Line Interactive UPS", ["APC", "Maxgreen", "Apollo", "Prolink"]], ["Online UPS", ["APC", "Power Guard"]]]],
+    ["Brand", ["APC", "Power Guard", "Maxgreen", "Apollo", "Prolink"]],
+    ["Power Solution", ["IPS", "Voltage Stabilizer", "UPS Battery", "Power Station"]],
+  ]],
+  ["Accessories", [
+    ["Input Devices", [["Keyboard", ["Logitech", "Razer", "Fantech", "Redragon", "HyperX", "Corsair"]], ["Mouse", ["Logitech", "Razer", "Fantech"]], ["Keyboard & Mouse Combo", ["Logitech", "Rapoo"]], "Mouse Pad"]],
+    ["Audio", [["Headset", ["HyperX", "Logitech", "Razer", "Fantech", "Corsair", "SteelSeries"]], "Microphone", "Speaker", "Earphone"]],
+    ["Computer Accessories", ["WiFi Adapter", "PC Accessories", "Webcam", "USB Hub", "Card Reader"]],
+  ]],
+  ["Gaming Gear", [
+    ["Gaming Peripherals", [["Headset", ["HyperX", "Logitech", "Razer", "SteelSeries"]], ["Keyboard & Mouse", ["Logitech", "Razer", "Fantech", "Redragon"]], "Mouse Pad", "Controller", "Microphone"]],
+    ["Gaming Brands", ["HyperX", "Logitech", "Razer", "Fantech", "SteelSeries"]],
+  ]],
+  ["Network", [
+    ["Networking", [["Router", ["TP-Link", "Tenda", "Mercusys", "ASUS"]], ["WiFi Adapter", ["TP-Link", "ASUS", "Mercusys", "Tenda"]], "Network Switch", "Access Point", "Range Extender"]],
+    ["Cable & Tools", ["LAN Cable", "Connector", "Crimping Tool"]],
+  ]],
+  ["Gadget", [
+    ["Smart Gadget", [["Smart Watch", ["Apple", "Samsung", "Amazfit", "Xiaomi"]], ["Earbuds", ["Apple", "Samsung", "JBL", "Soundcore"]], "Power Bank", "Bluetooth Speaker"]],
+  ]],
+  ["Office Equipment", [
+    ["Printer & Scanner", [["Printer", ["HP", "Canon", "Epson", "Brother"]], "Scanner", "Toner & Ink"]],
+    ["Presentation", ["Projector", "Projector Screen", "Interactive Display"]],
+    ["Office Essentials", ["Photocopier", "Money Counter", "Paper Shredder"]],
+  ]],
+  ["Camera", [
+    ["Camera", [["DSLR Camera", ["Canon", "Nikon"]], ["Mirrorless Camera", ["Sony", "Canon", "Fujifilm"]], "Action Camera", "IP Camera"]],
+    ["Camera Accessories", ["Lens", "Tripod", "Memory Card"]],
+  ]],
+  ["Tablet", [
+    ["Tablet", [["Android Tablet", ["Samsung", "Lenovo", "Xiaomi"]], "iPad", "Graphics Tablet"]],
+    ["Tablet Accessories", ["Tablet Cover", "Stylus Pen"]],
+  ]],
+  ["Software", [
+    ["Operating System", [["Windows", ["Windows 11 Home", "Windows 11 Pro"]]]],
+    ["Office", ["Office Home 2024", "Microsoft 365"]],
+    ["Security", [["Antivirus", ["Kaspersky", "ESET"]]]],
+  ]],
 ];
 
 /* hero banners (stand-ins for real 1320×440 banner images) */
 /* hero banners: [image in /public, alt text, link] — all 2828×1052 */
 export const BANNERS: [string, string, string][] = [
-  ["/banner1.webp", "Pimax Dream Air — Headset on. Reality off. Micro-OLED VR headset", "/category/headset"],
-  ["/banner2.webp", "Scyrox wireless gaming mice — Light control. Distinct colour.", "/category/keyboard-mouse?q=mouse"],
-  ["/banner3.webp", "Get CONTROL Resonant with select GeForce RTX 50 Series graphics cards", "/category/graphics-card?q=geforce"],
-  ["/banner4.webp", "Get Onimusha: Way of the Sword with select AMD Ryzen and Radeon products", "/category/processor?brand=AMD"],
+  ["/banner1.webp", "Pimax Dream Air — Headset on. Reality off. Micro-OLED VR headset", "/headset"],
+  ["/banner2.webp", "Scyrox wireless gaming mice — Light control. Distinct colour.", "/keyboard-mouse?q=mouse"],
+  ["/banner3.webp", "Get CONTROL Resonant with select GeForce RTX 50 Series graphics cards", "/graphics-card?q=geforce"],
+  ["/banner4.webp", "Get Onimusha: Way of the Sword with select AMD Ryzen and Radeon products", "/processor?brand=AMD"],
 ];
 
 /* promotions: [line1, line2, sub, from, to, icon, seconds left (0 = ongoing)] */
 /* promotions: [line1, line2, sub, from, to, icon, seconds left (0 = ongoing), link]
    sub may use {off:<category>} (biggest % off there) or {from:<category>:<search>} (lowest matching price) */
 export const PROMOS: [string, string, string, string, string, IconKey, number, string][] = [
-  ["SSD", "DEALS", "Up to {off:ssd}% off NVMe", "#1e1b4b", "#6d28d9", "ssd", 2 * 86400 + 5 * 3600, "/category/ssd?sort=discount"],
-  ["GAMING", "HEADSETS", "HyperX · Logitech · Fantech", "#042f2e", "#0f766e", "head", 14 * 3600, "/category/headset?brand=HyperX,Logitech,Fantech"],
-  ["MECHANICAL", "KEYBOARDS", "From {from:keyboard-mouse:mechanical}", "#1c0a02", "#c2410c", "kb", 5 * 86400, "/category/keyboard-mouse?q=mechanical&sort=price-asc"],
-  ["GRAPHICS", "CARD FEST", "RTX 5060 from {from:graphics-card:5060}", "#1a0305", "#b91c1c", "gpu", 0, "/category/graphics-card?sort=discount"],
-  ["MONITOR", "WEEK", "180Hz gaming monitors", "#020617", "#1d4ed8", "mon", 3 * 86400 + 9 * 3600, "/category/monitor?q=180hz"],
-  ["DDR5", "RAM FEST", "Corsair · G.Skill · TeamGroup", "#1a0b2e", "#7c3aed", "ram", 4 * 86400 + 2 * 3600, "/category/ram?q=ddr5"],
-  ["LAPTOP", "CARNIVAL", "Up to {off:laptop}% off laptops", "#0c0a09", "#0e7490", "lap", 6 * 86400, "/category/laptop?sort=discount"],
-  ["UPS", "POWER DAYS", "Online UPS from {from:ups:online}", "#1c1917", "#a16207", "ups", 0, "/category/ups?q=online"],
+  ["SSD", "DEALS", "Up to {off:ssd}% off NVMe", "#1e1b4b", "#6d28d9", "ssd", 2 * 86400 + 5 * 3600, "/ssd?sort=discount"],
+  ["GAMING", "HEADSETS", "HyperX · Logitech · Fantech", "#042f2e", "#0f766e", "head", 14 * 3600, "/headset?brand=HyperX,Logitech,Fantech"],
+  ["MECHANICAL", "KEYBOARDS", "From {from:keyboard-mouse:mechanical}", "#1c0a02", "#c2410c", "kb", 5 * 86400, "/keyboard-mouse?q=mechanical&sort=price-asc"],
+  ["GRAPHICS", "CARD FEST", "RTX 5060 from {from:graphics-card:5060}", "#1a0305", "#b91c1c", "gpu", 0, "/graphics-card?sort=discount"],
+  ["MONITOR", "WEEK", "180Hz gaming monitors", "#020617", "#1d4ed8", "mon", 3 * 86400 + 9 * 3600, "/monitor?q=180hz"],
+  ["DDR5", "RAM FEST", "Corsair · G.Skill · TeamGroup", "#1a0b2e", "#7c3aed", "ram", 4 * 86400 + 2 * 3600, "/ram?q=ddr5"],
+  ["LAPTOP", "CARNIVAL", "Up to {off:laptop}% off laptops", "#0c0a09", "#0e7490", "lap", 6 * 86400, "/laptop?sort=discount"],
+  ["UPS", "POWER DAYS", "Online UPS from {from:ups:online}", "#1c1917", "#a16207", "ups", 0, "/ups?q=online"],
 ];
 
 

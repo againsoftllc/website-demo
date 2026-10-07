@@ -3,15 +3,15 @@
    Every admin screen reads and writes through a Collection (list / get / save / remove) or a
    Singleton (get / put). SOURCE decides where each one lives:
 
-     "api"    REST calls to API_BASE — the backend on localhost while it's being built. If the server
-              can't be reached at all, screens fall back to the browser copy below and the top bar
-              says "offline", so the dashboard stays usable before the backend is up.
+     "api"    REST calls to API_BASE — the backend on localhost while it's being built. There is no
+              health check: a localhost API_BASE is only used when the admin itself runs on localhost
+              (on the live site it's skipped, so browsers never try to reach their own machine), and if
+              the server can't be reached at all, screens fall back to the browser copy below.
      "local"  a demo copy in this browser's localStorage, seeded from the storefront's static data.
 
    Flip a resource to "api" once its endpoints are live.
 
    Contract (JSON bodies are the types in ./types.ts):
-     GET    /health                      any HTTP response = server is reachable
      GET    /{path}                      → T[]   (or { data: T[] })
      GET    /{path}/{id}                 → T
      POST   /{path}                      T → T   (backend assigns product ids)
@@ -25,7 +25,8 @@
 
 import type { Activity, AdminUser } from "./types";
 
-export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+/* set NEXT_PUBLIC_API_URL in frontend/.env.local (or the host's env); unset = no backend, screens use the browser copy */
+export const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 export type Resource = "products" | "categories" | "bundles" | "bundleRules" | "builds" | "posts" | "faqs" | "banners" | "socials" | "menu" | "uploads" | "auth";
 export type Mode = "api" | "local";
@@ -52,32 +53,22 @@ export class ApiError extends Error {
 }
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong");
 
-/* ---------- is the backend reachable? (checked once per session, re-checked on demand) ---------- */
-export type Backend = "unknown" | "checking" | "online" | "offline";
-let backend: Backend = "unknown";
-let probe: Promise<boolean> | null = null;
-const subs = new Set<() => void>();
-const setBackend = (b: Backend) => { backend = b; subs.forEach((f) => f()); };
+/* ---------- is there a backend to use? (no network check) ---------- */
+const LOCALHOST = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i;
+/** set once a request can't connect at all; the rest of this visit uses the browser copy */
+let unreachable = false;
 
-export const backendStore = {
-  subscribe: (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; },
-  get: () => backend,
-};
-
-export function checkBackend(force = false): Promise<boolean> {
-  if (!probe || force) {
-    setBackend("checking");
-    probe = fetch(`${API_BASE}/health`, { cache: "no-store", signal: AbortSignal.timeout(2500) })
-      .then(() => true, () => false)
-      .then((ok) => { setBackend(ok ? "online" : "offline"); return ok; });
-  }
-  return probe;
+/** API_BASE is set, hasn't failed to connect, and isn't someone else's localhost (a localhost backend only exists on the dev machine). */
+export function apiEnabled() {
+  if (!API_BASE || unreachable || typeof window === "undefined") return false;
+  return !LOCALHOST.test(API_BASE) || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 }
 
 export const usesApi = (r: Resource) => SOURCE[r] === "api";
 async function modeOf(r: Resource): Promise<Mode> {
-  return usesApi(r) && (await checkBackend()) ? "api" : "local";
+  return usesApi(r) && apiEnabled() ? "api" : "local";
 }
+const cantConnect = (e: unknown) => e instanceof ApiError && e.status === 0;
 
 async function http<T>(method: string, path: string, body?: unknown): Promise<T> {
   const form = body instanceof FormData;
@@ -91,8 +82,7 @@ async function http<T>(method: string, path: string, body?: unknown): Promise<T>
       signal: AbortSignal.timeout(15000),
     });
   } catch {
-    probe = Promise.resolve(false);
-    setBackend("offline");
+    unreachable = true;
     throw new ApiError(0, `Can't reach the server at ${API_BASE}`);
   }
   if (!res.ok) {
@@ -145,10 +135,15 @@ export type Collection<T, K extends Key = Key> = {
 
 const enc = (k: Key) => encodeURIComponent(String(k));
 
+/* reads that can't connect fall through to the browser copy */
 export async function listItems<T, K extends Key>(c: Collection<T, K>): Promise<{ items: T[]; mode: Mode }> {
   if ((await modeOf(c.name)) === "api") {
-    const r = await http<T[] | { data: T[] }>("GET", c.path);
-    return { items: Array.isArray(r) ? r : r?.data ?? [], mode: "api" };
+    try {
+      const r = await http<T[] | { data: T[] }>("GET", c.path);
+      return { items: Array.isArray(r) ? r : r?.data ?? [], mode: "api" };
+    } catch (e) {
+      if (!cantConnect(e)) throw e;
+    }
   }
   return { items: readLocal(c.name, c.seed), mode: "local" };
 }
@@ -159,7 +154,7 @@ export async function getItem<T, K extends Key>(c: Collection<T, K>, key: K): Pr
       return { item: await http<T>("GET", `${c.path}/${enc(key)}`), mode: "api" };
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) return { item: undefined, mode: "api" };
-      throw e;
+      if (!cantConnect(e)) throw e;
     }
   }
   return { item: readLocal(c.name, c.seed).find((t) => c.key(t) === key), mode: "local" };
@@ -196,7 +191,13 @@ export async function removeItem<T, K extends Key>(c: Collection<T, K>, key: K):
 export type Singleton<T> = { name: Resource; path: string; seed: () => T };
 
 export async function getSingleton<T>(s: Singleton<T>): Promise<{ value: T; mode: Mode }> {
-  if ((await modeOf(s.name)) === "api") return { value: await http<T>("GET", s.path), mode: "api" };
+  if ((await modeOf(s.name)) === "api") {
+    try {
+      return { value: await http<T>("GET", s.path), mode: "api" };
+    } catch (e) {
+      if (!cantConnect(e)) throw e;
+    }
+  }
   return { value: readLocal(s.name, s.seed), mode: "local" };
 }
 export async function putSingleton<T>(s: Singleton<T>, value: T): Promise<T> {

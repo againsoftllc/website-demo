@@ -74,7 +74,7 @@ export default function AboutPage() {
         </div>
         <div className="ab-visit-btns">
           <a href="tel:+8801771833944" className="btn btn-red">Call 01771-833944</a>
-          <Link href="/category/all" className="btn btn-line">Shop products</Link>
+          <Link href="/all" className="btn btn-line">Shop products</Link>
           <Link href="/pc-builder" className="btn btn-line">Build a PC</Link>
         </div>
       </section>

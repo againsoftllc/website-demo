@@ -65,7 +65,10 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 .drop a:hover{background:var(--s-2);color:var(--text)}.drop svg{width:17px;height:17px}
 .drop-sub{position:relative}
 .drop-sub .sub-chev{margin-left:auto;width:14px !important;height:14px !important;color:var(--dim)}
-.drop-fly{visibility:hidden;opacity:0;transform:translateX(6px);transition:.15s;position:absolute;right:calc(100% + 8px);top:-8px;width:300px;display:grid;gap:var(--s2);padding:var(--s2);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 24px 48px rgba(0,0,0,.45)}
+/* branches side by side, bottom-aligned with the Store Location row so the card sits beside the menu, not below it */
+.drop-fly{visibility:hidden;opacity:0;transform:translateX(6px);transition:.15s;position:absolute;right:calc(100% + 8px);bottom:-8px;display:grid;grid-template-columns:repeat(2,270px);gap:var(--s2);padding:var(--s2);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 24px 48px rgba(0,0,0,.45)}
+/* too narrow for two side by side: stack them — still bottom-aligned, so the column grows upward beside the menu */
+@media(max-width:1240px){.drop-fly{grid-template-columns:280px}}
 .drop-fly::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:12px}
 .drop-sub:hover .drop-fly,.drop-sub:focus-within .drop-fly{visibility:visible;opacity:1;transform:none}
 .drop-sub:hover>a{background:var(--s-2);color:var(--text)}
@@ -91,9 +94,23 @@ nav.cat{position:relative;z-index:2;border-bottom:1px solid var(--line);backgrou
 .menu>li>a svg{width:14px;height:14px}
 .menu>li:hover>a{color:var(--text);border-bottom-color:var(--red)}
 .mega{visibility:hidden;opacity:0;transition:.12s;position:absolute;left:0;right:0;top:100%;background:var(--s-1);border-bottom:1px solid var(--line);box-shadow:0 30px 50px rgba(0,0,0,.4)}
-.menu>li:hover .mega{visibility:visible;opacity:1}
-.mega .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s6);padding-block:var(--s6)}
-.mega h6{margin-bottom:var(--s3)}.mega a{display:block;padding:5px 0;font-size:14px}.mega a:hover{color:var(--red)}
+.menu>li:hover .mega,.menu>li:focus-within .mega{visibility:visible;opacity:1}
+.mega .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s6);padding-block:var(--s6);align-items:start}
+.mega h6{margin-bottom:var(--s3)}.mega h6:not(:first-child){margin-top:var(--s5)}
+.mega a{display:block;padding:5px 0;font-size:14px}.mega a:hover{color:var(--red)}
+/* a link with children: ▸ after it, its flyout opens beside it (leftwards in the .flip column) */
+.mg-sub{position:relative;width:fit-content}
+.mg-sub>a{display:flex;align-items:center;gap:6px}
+.mg-sub>a svg{width:12px;height:12px;color:var(--dim)}
+.mg-sub:hover>a,.mg-sub:focus-within>a{color:var(--red)}.mg-sub:hover>a svg{color:var(--red)}
+.mg-sub::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:14px}
+.mg-fly{visibility:hidden;opacity:0;transform:translateX(-4px);transition:.12s;position:absolute;left:calc(100% + 10px);top:-8px;z-index:1;min-width:190px;max-height:min(60vh,420px);overflow-y:auto;padding:6px;background:var(--s-1);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.mg-sub:hover>.mg-fly,.mg-sub:focus-within>.mg-fly{visibility:visible;opacity:1;transform:none}
+.mega .mg-fly a{padding:7px 10px;border-radius:var(--r-sm);white-space:nowrap;color:var(--muted)}
+.mega .mg-fly a:hover{background:var(--s-2);color:var(--text)}
+.mega .mg-fly a:first-child{font-weight:700;color:var(--text)}
+.flip .mg-sub::after{left:auto;right:100%}
+.flip .mg-fly{left:auto;right:calc(100% + 10px);transform:translateX(4px)}
 
 /* ===== SECTION RHYTHM ===== */
 .sec{padding-top:var(--s8);scroll-margin-top:80px}
@@ -219,20 +236,16 @@ nav.cat{position:relative;z-index:2;border-bottom:1px solid var(--line);backgrou
 /* ===== FOOTER ===== */
 footer{margin-top:var(--s8);background:#08080A;color:#E4E4E7;border-top:3px solid var(--red)}
 [data-theme=light] footer{background:#111114}
-.f-main{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr;gap:var(--s6);padding-block:var(--s7)}
-.f-main h5{font-size:12px;letter-spacing:.16em;font-weight:800;color:#fff;margin-bottom:var(--s4)}
+.f-main{display:grid;grid-template-columns:1fr 1fr 1fr 1.45fr;gap:var(--s6);padding-block:var(--s7)}
+.f-main h5,.f-pay h5{font-size:12px;letter-spacing:.16em;font-weight:800;color:#fff;margin-bottom:var(--s4)}
 .f-main a.l{display:block;color:#A1A1AA;font-size:14px;padding:5px 0}.f-main a.l:hover{color:#fff}
 .soc{display:flex;gap:var(--s2);flex-wrap:wrap}
 .soc a{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff}
 .soc svg{width:18px;height:18px}
-.ssl{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s3)}
-.ssl .lbl{font-size:12px;color:#8A8A93;display:flex;gap:6px;align-items:center}.ssl .lbl svg{width:16px;height:16px;color:var(--green)}
-.sslbox{background:#fff;border-radius:6px;padding:7px 12px;display:flex;align-items:center}
-.sslbox img{height:20px;width:auto;display:block}
 .pays{display:flex;flex-wrap:wrap;gap:6px}
 .pays i{font-style:normal;height:34px;min-width:56px;padding:0 10px;display:grid;place-items:center;border-radius:5px;background:#fff;color:#111;font-weight:800;font-size:11px}
 .pays i img{height:22px;width:auto;max-width:72px;object-fit:contain;display:block}
-.pays i.emi{background:var(--amber)}
+.pays i.emi{background:var(--amber);margin:0}
 .f-bot{border-top:1px solid #1F1F24;padding-block:var(--s4);display:flex;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;font-size:12px;color:#71717A}
 .f-bot .dev{color:#A1A1AA;font-weight:700;text-decoration:underline;text-underline-offset:3px}.f-bot .dev:hover{color:var(--red)}
 .fab{position:fixed;right:20px;bottom:20px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
@@ -280,7 +293,7 @@ footer{margin-top:var(--s8);background:#08080A;color:#E4E4E7;border-top:3px soli
  .cats{grid-template-columns:repeat(3,1fr);gap:var(--s3)}.cat{padding:var(--s4) var(--s2)}.cat .ic{width:52px;height:52px}
  .builds .pc{flex-basis:82%}.stories .story{flex-basis:62%}
  .seo{padding:var(--s5)}.head{margin-bottom:var(--s5)}
- .f-main{grid-template-columns:1fr 1fr}.f-main>:nth-child(-n+2){grid-column:1/-1}
+ .f-main{grid-template-columns:1fr 1fr;gap:var(--s6) var(--s4)}.f-main>.f-links,.f-main>.f-follow{grid-column:1/-1}
  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:95;background:var(--s-1);border-top:1px solid var(--line);padding:6px 0 10px}
  .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
  .bnav a.on{color:var(--red)}
@@ -300,6 +313,8 @@ footer{margin-top:var(--s8);background:#08080A;color:#E4E4E7;border-top:3px soli
 /* each theme gets its own logo: dark text on light, white text on dark */
 [data-theme=dark] .logo .logo-light,[data-theme=light] .logo .logo-dark{display:none}
 @media(max-width:680px){.logo img{height:40px}}
+/* small phones: a slightly smaller logo keeps the theme / cart / more icons on the logo's row */
+@media(max-width:360px){.logo img{height:34px}}
 
 /* ===== RESPONSIVE FIXES (homepage) ===== */
 /* grid/flex children default to min-width:auto and push cards past the screen edge */
@@ -350,6 +365,12 @@ nav.cat:hover{transform:none;border-color:var(--line)}
 .mm-links{display:flex;flex-wrap:wrap;gap:6px}
 .mm-links a{padding:6px 10px;border-radius:999px;background:var(--s-2);font-size:13px;color:var(--muted)}
 .mm-links a:hover{color:var(--text);background:var(--red-soft)}
+.mm-links+.mm-more{margin-top:6px}
+.mm-more summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px;font-weight:600;cursor:pointer}
+.mm-more summary::-webkit-details-marker{display:none}
+.mm-more summary svg{width:16px;height:16px;color:var(--dim);transition:transform .2s}
+.mm-more[open]>summary{color:var(--red)}.mm-more[open]>summary svg{transform:rotate(180deg);color:var(--red)}
+.mm-more>.mm-links{padding-bottom:var(--s2)}
 .mm-rows{display:grid}
 .mm-rows>*{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;text-align:left;width:100%}
 .mm-rows em{font-style:normal;font-size:11px;font-weight:800;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;display:grid;place-items:center}

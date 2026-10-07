@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Stars } from "@/components/product/InfoTabs";
 import BuyBox from "@/components/product/BuyBox";
 import Gallery from "@/components/product/Gallery";
@@ -11,25 +10,17 @@ import { BUNDLES } from "@/lib/bundles";
 import { specRows } from "@/lib/compare";
 import { tk } from "@/lib/data";
 import { alsoBought, offerOf, overview, questions, rating, reviews, sku, summary, variantsOf, warranty } from "@/lib/productInfo";
-import { PRODUCTS, catBySlug, productBySlug, stockClass } from "@/lib/products";
+import { catBySlug, stockClass, type Product } from "@/lib/products";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
-}
-
-export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
-  const p = productBySlug.get((await params).slug);
-  if (!p) return {};
+/* product page body; routed from src/app/[slug] */
+export function productMetadata(p: Product): Metadata {
   return {
     title: `${p.name} Price in Bangladesh`,
     description: `Buy ${p.name} at ${tk(p.price)} in Bangladesh. ${p.spec}. ${warranty(p)}, 0% EMI and fast delivery.`,
   };
 }
 
-export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
-  const p = productBySlug.get((await params).slug);
-  if (!p) notFound();
-
+export default function ProductView({ p }: { p: Product }) {
   const cat = catBySlug(p.cat)!;
   const { avg, count } = rating(p);
   const brand = brandBySlug.get(brandSlug(p.brand));
@@ -61,7 +52,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <div className="wrap pd-page">
         <nav className="crumb" aria-label="Breadcrumb">
-          <Link href="/">Home</Link><span>/</span><Link href="/category/all">Hardware</Link><span>/</span><Link href={`/category/${p.cat}`}>{cat.name}</Link>
+          <Link href="/">Home</Link><span>/</span><Link href="/all">Hardware</Link><span>/</span><Link href={`/${p.cat}`}>{cat.name}</Link>
         </nav>
         <h1 className="pd-title">{p.name}</h1>
         <p className="pd-lead">{summary(p)}</p>
@@ -75,7 +66,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               <div><dt>Questions</dt><dd><a href="#pd-questions" className="pd-qlink">{qa.length} answered</a></dd></div>
             </dl>
             <Gallery p={p} offer={offer} />
-            <CategoryBanner cat={p.cat} href={`/category/${p.cat}`} />
+            <CategoryBanner cat={p.cat} href={`/${p.cat}`} />
           </div>
           <BuyBox p={p} offer={offer} variants={variantsOf(p)} brand={brand} bundle={bundle} brandCount={brand?.count ?? 0} />
         </div>

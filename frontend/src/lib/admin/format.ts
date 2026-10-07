@@ -1,5 +1,9 @@
-export const slugify = (s: string) => s.toLowerCase().replace(/["']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+import type { AdminCategory } from "./types";
+
+export const slugify =(s: string) => s.toLowerCase().replace(/["']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/* categories and products both live at /{slug}, so a slug can't take the name of a top-level page in src/app */
+export const RESERVED_SLUGS = new Set(["all", "about", "about-ultra-technology", "admin", "blog", "brand", "brands", "bundles", "cart", "category", "checkout", "compare", "contact", "emi", "help", "login", "pc-builder", "privacy", "product", "refund", "register", "shipping", "terms", "warranty"]);
 
 /** 1,284 → "1.3K", 4_200_000 → "4.2M" */
 export const compact = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
@@ -21,6 +25,9 @@ export function scheduleOf(on: boolean, startsAt: string, endsAt: string, now = 
   if (endsAt && new Date(endsAt).getTime() < now) return "ended";
   return "live";
 }
+
+/** A category's banners, reading the single `banner` that older saves still carry. */
+export const bannersOf = (c: AdminCategory) => c.banners ?? (c.banner ? [c.banner] : []);
 
 export const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;

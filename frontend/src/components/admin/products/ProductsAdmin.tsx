@@ -173,7 +173,7 @@ export default function ProductsAdmin({ initial }: { initial: ProductFilters }) 
                         {p.featured && <span className="ad-b warn plain" style={{ marginLeft: 4 }} title="Featured">★</span>}
                       </td>
                       <td className="acts">
-                        {productBySlug.has(p.slug) && <a className="ad-ib" style={{ display: "inline-grid" }} href={`/product/${p.slug}`} target="_blank" rel="noreferrer" aria-label={`View ${p.name} in store`} title="View in store"><AdIcon n="eye" /></a>}
+                        {productBySlug.has(p.slug) && <a className="ad-ib" style={{ display: "inline-grid" }} href={`/${p.slug}`} target="_blank" rel="noreferrer" aria-label={`View ${p.name} in store`} title="View in store"><AdIcon n="eye" /></a>}
                         <Link className="ad-ib" style={{ display: "inline-grid" }} href={`/admin/products/${p.id}`} aria-label={`Edit ${p.name}`} title="Edit"><AdIcon n="edit" /></Link>
                         <button className="ad-ib ad-del" style={{ display: "inline-grid" }} onClick={() => setDel([p])} aria-label={`Delete ${p.name}`} title="Delete"><AdIcon n="trash" /></button>
                       </td>

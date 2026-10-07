@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { COUPONS, GIFTS, ORDERS_KEY, PAYMENTS, REGIONS, SHIPPING, discountFor, type Order, type PayKey, type ShipKey } from "@/lib/checkout";
+import { COUPONS, DISTRICTS, GIFTS, ORDERS_KEY, PAYMENTS, SHIPPING, discountFor, type Order, type PayKey, type ShipKey } from "@/lib/checkout";
 import { tk } from "@/lib/data";
 import { useAuth } from "../auth/AuthProvider";
 import { useCart } from "../cart/CartProvider";
@@ -23,6 +23,10 @@ function Field({ label, error, req = true, children }: { label: string; error?: 
     </label>
   );
 }
+
+const districtOptions = Object.entries(DISTRICTS).map(([division, list]) => (
+  <optgroup key={division} label={`${division} Division`}>{list.map((d) => <option key={d}>{d}</option>)}</optgroup>
+));
 
 function Card({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
   return <section className={`co-card ${className}`}><h2>{title}</h2>{children}</section>;
@@ -87,10 +91,8 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
     if (f.name.trim().length < 2) e.name = "Enter your full name";
     if (f.email.trim() && !EMAIL.test(f.email.trim())) e.email = "Enter a valid email, or leave it empty";
     if (!BD_PHONE.test(f.phone.replace(/[\s-]/g, ""))) e.phone = "Enter a valid mobile number, e.g. 01712345678";
-    if (shipEff !== "pickup") {
-      if (f.address.trim().length < 6) e.address = "Enter your full address";
-      if (!f.same && f.dAddress.trim().length < 6) e.dAddress = "Enter the delivery address";
-    }
+    if (f.address.trim().length < 6) e.address = "Enter your full address";
+    if (!f.same && f.dAddress.trim().length < 6) e.dAddress = "Enter the delivery address";
     if (!agree) e.agree = "Please accept the Privacy Policy and Terms & Conditions";
     setErrs(e);
     if (Object.keys(e).length) {
@@ -135,7 +137,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
             <li className="tot"><span>Total · {PAYMENTS[placed.pay].label} · {SHIPPING[placed.ship].label}</span><b>{tk(placed.total)}</b></li>
           </ul>
           <p className="co-demo">This is a demo store — no payment was taken.</p>
-          <div className="co-done-btns"><Link href="/" className="btn btn-line">Back to home</Link><Link href="/category/all" className="btn btn-red">Continue shopping</Link></div>
+          <div className="co-done-btns"><Link href="/" className="btn btn-line">Back to home</Link><Link href="/all" className="btn btn-red">Continue shopping</Link></div>
         </div>
       </div>
     );
@@ -149,7 +151,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
           <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
           <b>Your cart is empty</b>
           <p>Add some products before checking out.</p>
-          <Link href="/category/all" className="btn btn-red">Browse products</Link>
+          <Link href="/all" className="btn btn-red">Browse products</Link>
         </div>
       </div>
     );
@@ -180,10 +182,10 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
             </Card>
 
             <Card title="Billing address">
-              <Field label="Address" error={errs.address} req={shipEff !== "pickup"}><input value={f.address} onChange={(e) => set("address")(e.target.value)} placeholder="House, road, area" autoComplete="street-address" /></Field>
+              <Field label="Address" error={errs.address} req><input value={f.address} onChange={(e) => set("address")(e.target.value)} placeholder="House, road, area" autoComplete="street-address" /></Field>
               <div className="co-2">
                 <Field label="City / Area" req={false}><input value={f.area} onChange={(e) => set("area")(e.target.value)} placeholder="e.g. Dhanmondi" /></Field>
-                <Field label="Region / State"><select value={f.region} onChange={(e) => set("region")(e.target.value)}>{REGIONS.map((r) => <option key={r}>{r}</option>)}</select></Field>
+                <Field label="District"><select value={f.region} onChange={(e) => set("region")(e.target.value)}>{districtOptions}</select></Field>
               </div>
               <label className="agree"><input type="checkbox" checked={f.same} onChange={(e) => set("same")(e.target.checked)} /><span className="box" /><span>My delivery and billing addresses are the same.</span></label>
               {!f.same && (
@@ -192,7 +194,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
                   <Field label="Address" error={errs.dAddress}><input value={f.dAddress} onChange={(e) => set("dAddress")(e.target.value)} placeholder="House, road, area" /></Field>
                   <div className="co-2">
                     <Field label="City / Area" req={false}><input value={f.dArea} onChange={(e) => set("dArea")(e.target.value)} /></Field>
-                    <Field label="Region / State"><select value={f.dRegion} onChange={(e) => set("dRegion")(e.target.value)}>{REGIONS.map((r) => <option key={r}>{r}</option>)}</select></Field>
+                    <Field label="District"><select value={f.dRegion} onChange={(e) => set("dRegion")(e.target.value)}>{districtOptions}</select></Field>
                   </div>
                 </div>
               )}

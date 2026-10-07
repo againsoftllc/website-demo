@@ -34,14 +34,6 @@ body:has(.ad),body:has(.ad-login),body:has(.ad-gate){padding-bottom:0}
 .ad-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--red),#7f0a10);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
 .ad-user span{display:grid;line-height:1.2}.ad-user b{font-size:13px}.ad-user small{font-size:11px;color:var(--dim)}
 
-/* backend status */
-.ad-api{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--s-1);font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
-.ad-api i{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
-.ad-api.online i{background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
-.ad-api.offline i{background:var(--amber)}
-.ad-api.checking i{background:var(--amber);animation:ad-blink 1s infinite}
-.ad-api button{color:var(--red);font-weight:800}
-@keyframes ad-blink{50%{opacity:.3}}
 .ad-src{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--s-2);color:var(--muted);white-space:nowrap}
 .ad-src::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .ad-src.api{color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
@@ -325,6 +317,12 @@ body:has(.ad),body:has(.ad-login),body:has(.ad-gate){padding-bottom:0}
 .ad-cat.off{opacity:.65}
 .ad-cat-ban{position:relative;aspect-ratio:1456/180;background:var(--s-2);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
 .ad-cat-ban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* category form: one box per banner, reorderable when there are several */
+.ad-cban{display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--r-lg)}
+.ad-cban-h{display:flex;align-items:center;gap:8px;font-size:13px}
+.ad-cban-h .ad-ord{margin-left:auto;grid-auto-flow:column}
+.ad-cban-add{font-size:12px;font-weight:700;color:var(--dim)}
+.ad-cat-ban em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:10px;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff}
 .ad-cat-b{display:flex;gap:12px;align-items:flex-start;padding:14px}
 .ad-cat-ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
 .ad-cat-ic svg{width:22px;height:22px}
@@ -517,7 +515,7 @@ body:has(.ad),body:has(.ad-login),body:has(.ad-gate){padding-bottom:0}
  .ad-g2,.ad-g3{grid-template-columns:1fr}
  .ad-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .ad-kpi b{font-size:24px}
- .ad-user>span:nth-child(2),.ad-api .t{display:none}
+ .ad-user>span:nth-child(2){display:none}
  .ad-bars li{grid-template-columns:96px minmax(0,1fr) 34px}
  .ad-tip{left:100px}
  .ad-part{grid-template-columns:1fr;gap:6px}

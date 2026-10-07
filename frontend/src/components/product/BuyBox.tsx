@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import type { Brand } from "@/lib/brands";
+import { brandHref, type Brand } from "@/lib/brands";
 import type { Bundle } from "@/lib/bundles";
 import { tk } from "@/lib/data";
 import type { Product } from "@/lib/products";
@@ -109,7 +109,7 @@ export default function BuyBox({ p, offer, variants, brand, bundle, brandCount }
       </div>
 
       {brand && (
-        <Link href={`/brands/${brand.slug}`} className="pd-brand">
+        <Link href={brandHref(brand)} className="pd-brand">
           <BrandLogo b={brand} />
           <span><small>From this brand</small><b>{brand.name}</b><em>{brandCount} products</em></span>
           <span className="go">Browse all →</span>

@@ -15,7 +15,7 @@ import { Empty, ErrorBox, Field, ImageField, Modal, Note, Order, PageHead, Skele
 
 const SIZE: [number, number] = [2828, 1052];
 const WHEN = { live: ["ok", "Live"], scheduled: ["warn", "Scheduled"], ended: ["no", "Ended"], off: ["plain", "Off"] } as const;
-const PAGES = ["/bundles", "/pc-builder", "/brands", "/emi", "/blog", "/category/all?sort=discount"];
+const PAGES = ["/bundles", "/pc-builder", "/brand", "/emi", "/blog", "/all?sort=discount"];
 const fmt = (s: string) => new Date(s).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function BannerModal({ initial, isNew, links, busy, onSave, onClose }: { initial: AdminBanner; isNew: boolean; links: string[]; busy: boolean; onSave: (b: AdminBanner) => void; onClose: () => void }) {
@@ -42,7 +42,7 @@ function BannerModal({ initial, isNew, links, busy, onSave, onClose }: { initial
         <input value={b.alt} onChange={(e) => set({ alt: e.target.value })} />
       </Field>
       <Field label="Link" hint="Where a click goes — a category, search, or any page.">
-        <input list="ad-banner-links" value={b.href} onChange={(e) => set({ href: e.target.value })} placeholder="/category/graphics-card?q=geforce" />
+        <input list="ad-banner-links" value={b.href} onChange={(e) => set({ href: e.target.value })} placeholder="/graphics-card?q=geforce" />
         <datalist id="ad-banner-links">{links.map((l) => <option key={l} value={l} />)}</datalist>
       </Field>
       <div className="ad-g3" style={{ alignItems: "end" }}>
@@ -64,7 +64,7 @@ export default function BannersAdmin() {
 
   const list = [...(banners.items ?? [])].sort((a, b) => a.order - b.order);
   const live = list.filter((b) => scheduleOf(b.active, b.startsAt, b.endsAt) === "live");
-  const links = [...cats.map((c) => `/category/${c.slug}`), ...PAGES];
+  const links = [...cats.map((c) => `/${c.slug}`), ...PAGES];
 
   const run = async (fn: () => Promise<unknown>, ok: string, log?: string) => {
     setBusy(true);

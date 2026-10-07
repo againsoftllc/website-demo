@@ -60,7 +60,7 @@ export default function CartDrawer() {
           <div className="dr-empty">
             <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
             <p>Your cart is empty.</p>
-            <Link href="/category/all" className="btn btn-red" onClick={close}>Browse products</Link>
+            <Link href="/all" className="btn btn-red" onClick={close}>Browse products</Link>
           </div>
         )}
       </aside>

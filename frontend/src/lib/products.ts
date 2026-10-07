@@ -421,6 +421,6 @@ function build(): Product[] {
 export const PRODUCTS = build();
 export const productById = new Map(PRODUCTS.map((p) => [p.id, p]));
 export const productBySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));
-export const productHref = (p: Product) => `/product/${p.slug}`;
+export const productHref = (p: Product) => `/${p.slug}`;
 export const countIn = (slug: string) => PRODUCTS.filter((p) => p.cat === slug).length;
 export const stockClass = (s: Stock) => (s === "In stock" ? "ok" : s === "Pre-order" ? "pre" : "no");

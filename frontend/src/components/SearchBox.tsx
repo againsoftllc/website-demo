@@ -47,7 +47,7 @@ export default function SearchBox() {
   const [act, setAct] = useState(-1);
   const { words, hits, total } = useMemo(() => suggest(q), [q]);
   const show = open && words.length > 0;
-  const allHref = `/category/all?q=${encodeURIComponent(q.trim())}`;
+  const allHref = `/all?q=${encodeURIComponent(q.trim())}`;
 
   // close on a click/tap outside the search box
   useEffect(() => {
@@ -60,7 +60,7 @@ export default function SearchBox() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setOpen(false);
-    router.push(show && hits[act] ? productHref(hits[act]) : q.trim() ? allHref : "/category/all");
+    router.push(show && hits[act] ? productHref(hits[act]) : q.trim() ? allHref : "/all");
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {

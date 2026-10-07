@@ -18,7 +18,7 @@
 
 .blog-tools{display:flex;justify-content:space-between;align-items:center;gap:var(--s4);flex-wrap:wrap;margin-bottom:var(--s5)}
 .blog-tools .seg button{border-color:var(--line);background:var(--s-1)}
-.blog-tools .seg button.on{border-color:var(--red)}
+.blog-tools .seg button.on{border-color:var(--red);background:var(--red);color:#fff}
 .blog-tools .br-search{flex:0 1 320px;height:42px}
 
 .post-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s5)}

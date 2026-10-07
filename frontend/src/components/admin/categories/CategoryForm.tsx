@@ -7,15 +7,15 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { Icon } from "@/components/Icon";
 import { errorText, logActivity } from "@/lib/admin/api";
 import { useCatalog } from "@/lib/admin/catalog";
-import { SLUG_RE, slugify } from "@/lib/admin/format";
-import type { AdminCategory, AdminProduct } from "@/lib/admin/types";
+import { RESERVED_SLUGS, SLUG_RE, bannersOf, slugify } from "@/lib/admin/format";
+import type { AdminCategory, AdminProduct, CategoryBannerImg } from "@/lib/admin/types";
 import { ic } from "@/lib/data";
 import { AdIcon } from "../icons";
 import { useToast } from "../Toast";
-import { Card, ColorField, Empty, Field, IconPicker, ImageField, Note, PageHead, PickMany, Seg, SeoFields, Skeleton, SourceTag, Toggle, useUnsaved } from "../ui";
+import { Card, ColorField, Empty, Field, IconPicker, ImageField, Note, Order, PageHead, PickMany, Seg, SeoFields, Skeleton, SourceTag, Toggle, useUnsaved } from "../ui";
 
 const blank = (order: number): AdminCategory => ({
-  slug: "", name: "", icon: "tool", color: "#E3121B", parent: "", description: "", goesWith: [],
+  slug: "", name: "", icon: "tool", color: "#E3121B", parent: "", description: "", banners: [], goesWith: [],
   showInMenu: true, featured: false, order, status: "active", seoTitle: "", seoDescription: "",
 });
 
@@ -26,9 +26,11 @@ export default function CategoryEditor({ slug }: { slug?: string }) {
   if (slug !== undefined && !found) {
     return <div className="ad-card"><Empty icon="tag" title="Category not found" text={`There's no category “${slug}”.`} action={<Link href="/admin/categories" className="btn btn-red">Back to categories</Link>} /></div>;
   }
+  // older saves keep a single `banner`; edit (and save) it as the first of `banners`
+  const initial = found ? { ...found, banners: bannersOf(found), banner: undefined } : blank(cats.length + 1);
   return (
     <CategoryForm
-      key={found?.slug ?? "new"} initial={found ?? blank(cats.length + 1)} isNew={!found} cats={cats}
+      key={found?.slug ?? "new"} initial={initial} isNew={!found} cats={cats}
       products={products.items ?? []} saveProduct={products.save} save={categories.save} mode={categories.mode}
     />
   );
@@ -57,6 +59,15 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
   const dirty = JSON.stringify(c) !== JSON.stringify(base);
   useUnsaved(dirty && !busy);
 
+  const banners = c.banners ?? [];
+  const setBanners = (list: CategoryBannerImg[]) => set({ banners: list });
+  const patchBanner = (i: number, patch: Partial<CategoryBannerImg>) => setBanners(banners.map((b, k) => (k === i ? { ...b, ...patch } : b)));
+  const moveBanner = (i: number, d: -1 | 1) => {
+    const next = [...banners];
+    [next[i], next[i + d]] = [next[i + d], next[i]];
+    setBanners(next);
+  };
+
   const inCat = products.filter((p) => p.cat === base.slug);
   const others = cats.filter((x) => x.slug !== base.slug);
   // a category can't sit under itself or one of its own children
@@ -70,7 +81,9 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
     if (!c.slug) e.slug = "Enter a URL slug.";
     else if (!SLUG_RE.test(c.slug)) e.slug = "Use lowercase letters, numbers and single hyphens only.";
     else if (c.slug === "all") e.slug = "“all” is reserved for the All Products page.";
+    else if (RESERVED_SLUGS.has(c.slug)) e.slug = `“${c.slug}” is already a store page address — pick another slug.`;
     else if (others.some((x) => x.slug === c.slug)) e.slug = "Another category already uses this slug.";
+    else if (products.some((x) => x.slug === c.slug)) e.slug = "A product already uses this address — pick another slug.";
     return e;
   };
 
@@ -106,7 +119,7 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
         crumbs={[["Categories", "/admin/categories"], [isNew ? "Add category" : "Edit"]]}
         title={isNew ? "Add category" : base.name}
         desc={isNew ? "Create a new place in the catalogue for products." : <>{inCat.length} products · <Link className="ad-link" href={`/admin/products?cat=${base.slug}`}>view products</Link></>}
-        actions={!isNew && <a href={`/category/${base.slug}`} target="_blank" rel="noreferrer" className="btn btn-line"><AdIcon n="eye" />View in store</a>}
+        actions={!isNew && <a href={`/${base.slug}`} target="_blank" rel="noreferrer" className="btn btn-line"><AdIcon n="eye" />View in store</a>}
       />
 
       <div className="ad-form">
@@ -117,9 +130,9 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
                 <Field label="Name" error={errors.name}>
                   <input value={c.name} onChange={(e) => set({ name: e.target.value, ...(slugTouched ? {} : { slug: slugify(e.target.value) }) })} placeholder="e.g. Gaming Chair" />
                 </Field>
-                <Field label="URL slug" error={errors.slug} hint={slugChanged ? "Changing the slug changes the page address — old links will stop working." : `ultratech.com.bd/category/${c.slug || "…"}`}>
+                <Field label="URL slug" error={errors.slug} hint={slugChanged ? "Changing the slug changes the page address — old links will stop working." : `ultratech.com.bd/${c.slug || "…"}`}>
                   <div className="ad-pre">
-                    <span>/category/</span>
+                    <span>/</span>
                     <input value={c.slug} onChange={(e) => { setSlugTouched(true); set({ slug: e.target.value.toLowerCase().replace(/\s+/g, "-") }); }} placeholder="auto from name" />
                   </div>
                 </Field>
@@ -136,19 +149,30 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
             </div>
           </Card>
 
-          <Card title="Category banner" desc="The promo strip on this category's page and its product pages. Categories without one show the default banner.">
+          <Card title="Category banners" desc="The promo strip on this category's page and its product pages. Add two or more and they rotate as a carousel. Categories without one show the default banner.">
             <div className="ad-fields">
-              <ImageField value={c.banner?.src} onChange={(src) => set({ banner: src ? { alt: c.banner?.alt ?? "", href: c.banner?.href, src } : undefined })} size={[1456, 180]} maxW={1456} />
-              {c.banner && (
-                <div className="ad-g2">
-                  <Field label="Alt text" hint="Describe the banner for screen readers and search engines.">
-                    <input value={c.banner.alt} onChange={(e) => set({ banner: { ...c.banner!, alt: e.target.value } })} placeholder="e.g. RTX 50 Series — free game with select cards" />
-                  </Field>
-                  <Field label="Link" optional hint="Where a click on the banner goes. Empty = this category.">
-                    <input value={c.banner.href ?? ""} onChange={(e) => set({ banner: { ...c.banner!, href: e.target.value || undefined } })} placeholder={`/category/${c.slug || "…"}`} />
-                  </Field>
+              {banners.map((b, i) => (
+                <div key={`${i}-${b.src}`} className="ad-cban">
+                  {banners.length > 1 && (
+                    <div className="ad-cban-h">
+                      <b>Banner {i + 1}</b>
+                      {i === 0 && <span className="ad-b plain">Shows first</span>}
+                      <Order i={i} n={banners.length} onMove={(d) => moveBanner(i, d)} label={`banner ${i + 1}`} />
+                    </div>
+                  )}
+                  <ImageField value={b.src} onChange={(src) => (src ? patchBanner(i, { src }) : setBanners(banners.filter((_, k) => k !== i)))} size={[1456, 180]} maxW={1456} />
+                  <div className="ad-g2">
+                    <Field label="Alt text" hint="Describe the banner for screen readers and search engines.">
+                      <input value={b.alt} onChange={(e) => patchBanner(i, { alt: e.target.value })} placeholder="e.g. RTX 50 Series — free game with select cards" />
+                    </Field>
+                    <Field label="Link" optional hint="Where a click on the banner goes. Empty = this category.">
+                      <input value={b.href ?? ""} onChange={(e) => patchBanner(i, { href: e.target.value || undefined })} placeholder={`/${c.slug || "…"}`} />
+                    </Field>
+                  </div>
                 </div>
-              )}
+              ))}
+              {banners.length > 0 && <small className="ad-cban-add">Add another banner — two or more rotate as a carousel</small>}
+              <ImageField key={banners.length} onChange={(src) => src && setBanners([...banners, { src, alt: "" }])} size={[1456, 180]} maxW={1456} />
             </div>
           </Card>
 
@@ -165,7 +189,7 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
 
           <Card title="Search engine listing">
             <SeoFields
-              title={c.seoTitle} desc={c.seoDescription} path={`/category/${c.slug || "…"}`}
+              title={c.seoTitle} desc={c.seoDescription} path={`/${c.slug || "…"}`}
               fallbackTitle={`${c.name || "Category"} Price in Bangladesh`}
               fallbackDesc={c.name ? `Buy genuine ${c.name.toLowerCase()} at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.` : ""}
               onTitle={(seoTitle) => set({ seoTitle })} onDesc={(seoDescription) => set({ seoDescription })}
@@ -210,7 +234,7 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
       <ConfirmDialog
         open={renaming}
         title="Change the category URL?"
-        message={<>{inCat.length} products will move from <b>/category/{base.slug}</b> to <b>/category/{c.slug}</b>. Links to the old address will stop working.</>}
+        message={<>{inCat.length} products will move from <b>/{base.slug}</b> to <b>/{c.slug}</b>. Links to the old address will stop working.</>}
         confirmLabel="Change URL"
         onCancel={() => setRenaming(false)}
         onConfirm={() => submit(true)}

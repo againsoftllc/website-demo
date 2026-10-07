@@ -1,12 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  backendStore, errorText, getItem, getSingleton, listItems, putSingleton, removeItem, saveItem,
+  errorText, getItem, getSingleton, listItems, putSingleton, removeItem, saveItem,
   type Collection, type Key, type Mode, type Singleton,
 } from "./api";
-
-export const useBackend = () => useSyncExternalStore(backendStore.subscribe, backendStore.get, () => "unknown" as const);
 
 type ListState<T> = { items: T[] | null; mode: Mode | null; error: string | null };
 

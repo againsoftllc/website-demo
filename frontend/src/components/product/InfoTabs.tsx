@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import type { Question, Review } from "@/lib/productInfo";
 import type { Product } from "@/lib/products";
+import { useAuth } from "../auth/AuthProvider";
 import RailNav from "../RailNav";
 import ProductCard from "../shop/ProductCard";
 
@@ -12,6 +13,20 @@ const TABS: [Tab, string][] = [["specs", "Specifications"], ["overview", "Overvi
 export const Stars = ({ n, size = 14 }: { n: number; size?: number }) => (
   <span className="stars" style={{ ["--pct" as string]: `${(n / 5) * 100}%`, fontSize: size }} aria-label={`${n} out of 5 stars`}>★★★★★</span>
 );
+
+/** Shown to signed-out visitors above the review / question form, which stays disabled until they log in. */
+function LoginNote({ what }: { what: string }) {
+  const { openModal } = useAuth();
+  return (
+    <div className="pd-login" role="note">
+      <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+      <p>
+        <b>Login required</b>
+        You can&apos;t {what} without logging in. <button type="button" onClick={() => openModal("login")}>Log in</button> or <button type="button" onClick={() => openModal("register")}>Register</button>
+      </p>
+    </div>
+  );
+}
 
 /** All product sections stacked open; the sticky bar jumps to one and follows the one being read. */
 export default function InfoTabs({ name, overview, specs, questions, reviews, avg, count, related }: {
@@ -27,6 +42,7 @@ export default function InfoTabs({ name, overview, specs, questions, reviews, av
   const [author, setAuthor] = useState("");
   const [qs, setQs] = useState<string[]>([]);
   const [q, setQ] = useState("");
+  const { user } = useAuth();
   const all = [...mine, ...reviews];
 
   useEffect(() => {
@@ -52,7 +68,7 @@ export default function InfoTabs({ name, overview, specs, questions, reviews, av
 
   const submitReview = (e: FormEvent) => {
     e.preventDefault();
-    if (text.trim().length < 10 || !author.trim()) return;
+    if (!user || text.trim().length < 10 || !author.trim()) return;
     setMine([{ name: author.trim(), stars, text: text.trim(), date: new Date().toISOString().slice(0, 10), verified: false }, ...mine]);
     setText(""); setAuthor("");
   };
@@ -90,12 +106,13 @@ export default function InfoTabs({ name, overview, specs, questions, reviews, av
               <b>{count ? avg.toFixed(1) : "–"}</b><Stars n={avg} size={20} /><span>{count ? `Based on ${count} reviews` : "No reviews yet"}</span>
               <form onSubmit={submitReview} className="pd-rform">
                 <h4>Write a review</h4>
+                {!user && <LoginNote what="write a review" />}
                 <div className="pd-pick" role="radiogroup" aria-label="Your rating">
-                  {[1, 2, 3, 4, 5].map((n) => <button type="button" key={n} role="radio" aria-checked={stars === n} className={n <= stars ? "on" : ""} onClick={() => setStars(n)}>★</button>)}
+                  {[1, 2, 3, 4, 5].map((n) => <button type="button" key={n} role="radio" aria-checked={stars === n} className={n <= stars ? "on" : ""} onClick={() => setStars(n)} disabled={!user}>★</button>)}
                 </div>
-                <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Your name" />
-                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={`What did you think of the ${name.split(" ").slice(0, 3).join(" ")}? (10+ characters)`} />
-                <button className="btn btn-red" disabled={text.trim().length < 10 || !author.trim()}>Post review</button>
+                <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Your name" disabled={!user} />
+                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={`What did you think of the ${name.split(" ").slice(0, 3).join(" ")}? (10+ characters)`} disabled={!user} />
+                <button className="btn btn-red" disabled={!user || text.trim().length < 10 || !author.trim()}>Post review</button>
               </form>
             </div>
             <ul className="pd-rlist">
@@ -111,9 +128,10 @@ export default function InfoTabs({ name, overview, specs, questions, reviews, av
         <section id="pd-questions" className="pd-sec">
           <h2 className="pd-sec-h">Questions <span>{questions.length + qs.length}</span></h2>
           <div className="pd-qa">
-            <form onSubmit={(e) => { e.preventDefault(); if (q.trim().length > 5) { setQs([q.trim(), ...qs]); setQ(""); } }}>
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Have a question? Ask about compatibility, warranty, delivery…" />
-              <button className="btn btn-red" disabled={q.trim().length < 6}>Ask</button>
+            {!user && <LoginNote what="ask a question" />}
+            <form onSubmit={(e) => { e.preventDefault(); if (user && q.trim().length > 5) { setQs([q.trim(), ...qs]); setQ(""); } }}>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Have a question? Ask about compatibility, warranty, delivery…" disabled={!user} />
+              <button className="btn btn-red" disabled={!user || q.trim().length < 6}>Ask</button>
             </form>
             <ul>
               {qs.map((x, i) => <li key={i}><b>Q: {x}</b><p>Awaiting answer from our team (usually within 24 hours).</p></li>)}

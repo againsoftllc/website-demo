@@ -6,6 +6,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { Icon } from "@/components/Icon";
 import { errorText, logActivity } from "@/lib/admin/api";
 import { useCatalog } from "@/lib/admin/catalog";
+import { bannersOf } from "@/lib/admin/format";
 import type { AdminCategory } from "@/lib/admin/types";
 import { AdIcon } from "../icons";
 import { useToast } from "../Toast";
@@ -28,7 +29,7 @@ export default function CategoriesAdmin() {
   }, [products.items]);
 
   const shown = cats.filter((c) =>
-    (show === "all" || (show === "no-banner" ? !c.banner : c.status === show)) &&
+    (show === "all" || (show === "no-banner" ? !bannersOf(c).length : c.status === show)) &&
     `${c.name} ${c.slug}`.toLowerCase().includes(q.trim().toLowerCase()));
 
   const n = del ? count.get(del.slug) ?? 0 : 0;
@@ -55,7 +56,7 @@ export default function CategoriesAdmin() {
     all: cats.length,
     active: cats.filter((c) => c.status === "active").length,
     hidden: cats.filter((c) => c.status === "hidden").length,
-    "no-banner": cats.filter((c) => !c.banner).length,
+    "no-banner": cats.filter((c) => !bannersOf(c).length).length,
   };
 
   return (
@@ -87,18 +88,15 @@ export default function CategoriesAdmin() {
         <div className="ad-cats">
           {shown.map((c) => (
             <article key={c.slug} className={`ad-cat ${c.status === "hidden" ? "off" : ""}`}>
-              <Link href={`/admin/categories/${c.slug}`} className="ad-cat-ban" aria-label={`Edit ${c.name} banner`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {c.banner ? <img src={c.banner.src} alt={c.banner.alt} loading="lazy" /> : "No banner — uses the default"}
-              </Link>
+              <Link href={`/admin/categories/${c.slug}`} className="ad-cat-ban" aria-label={`Edit ${c.name} banners`}><BannerThumb c={c} /></Link>
               <div className="ad-cat-b">
                 <span className="ad-cat-ic" style={{ background: `color-mix(in srgb,${c.color} 16%,transparent)`, color: c.color }}><Icon k={c.icon} /></span>
                 <div>
                   <b><Link href={`/admin/categories/${c.slug}`}>{c.name}</Link></b>
-                  <small>/category/{c.slug}{c.parent && ` · in ${catMap.get(c.parent)?.name ?? c.parent}`}</small>
+                  <small>/{c.slug}{c.parent && ` · in ${catMap.get(c.parent)?.name ?? c.parent}`}</small>
                 </div>
                 <div className="ad-cat-acts">
-                  <a className="ad-ib" href={`/category/${c.slug}`} target="_blank" rel="noreferrer" aria-label={`View ${c.name} in store`} title="View in store"><AdIcon n="eye" /></a>
+                  <a className="ad-ib" href={`/${c.slug}`} target="_blank" rel="noreferrer" aria-label={`View ${c.name} in store`} title="View in store"><AdIcon n="eye" /></a>
                   <Link className="ad-ib" href={`/admin/categories/${c.slug}`} aria-label={`Edit ${c.name}`} title="Edit"><AdIcon n="edit" /></Link>
                   <button className="ad-ib ad-del" onClick={() => setDel(c)} aria-label={`Delete ${c.name}`} title="Delete"><AdIcon n="trash" /></button>
                 </div>
@@ -125,6 +123,19 @@ export default function CategoriesAdmin() {
         onCancel={() => setDel(null)}
         onConfirm={confirm}
       />
+    </>
+  );
+}
+
+/** first banner, with a count when there are several (they rotate on the storefront) */
+function BannerThumb({ c }: { c: AdminCategory }) {
+  const [first, ...rest] = bannersOf(c);
+  if (!first) return <>No banner — uses the default</>;
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={first.src} alt={first.alt} loading="lazy" />
+      {rest.length > 0 && <em>{rest.length + 1} banners · carousel</em>}
     </>
   );
 }

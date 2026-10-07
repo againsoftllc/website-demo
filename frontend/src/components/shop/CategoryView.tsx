@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ic, tk } from "@/lib/data";
 import { categoryIntro } from "@/lib/productInfo";
 import { PRODUCTS, catBySlug, type Product, type Stock } from "@/lib/products";
@@ -22,8 +22,6 @@ const SORTS = [
 ] as const;
 type Sort = (typeof SORTS)[number][0];
 const PER_PAGE = [12, 24, 48];
-// brands listed before "Show all" — keeps the filter panel within one screen
-const BRANDS_SHOWN = 6;
 
 export type Query = Partial<Record<"q" | "brand" | "cat" | "stock" | "min" | "max" | "sort" | "per" | "page", string>>;
 
@@ -66,7 +64,8 @@ function Check({ label, count, on, toggle }: { label: string; count: number; on:
 }
 
 /** slug: category page. brand: brand page — products locked to that brand, categories become a filter. */
-export default function CategoryView({ slug, query, brand }: { slug: string; query: Query; brand?: Brand }) {
+/** `children` go under the products and pagination, e.g. the server-rendered price list. */
+export default function CategoryView({ slug, query, brand, children }: { slug: string; query: Query; brand?: Brand; children?: ReactNode }) {
   const [catSel, setCatSel] = useState(brand && brand.cats.includes(query.cat ?? "") ? query.cat! : "");
   const cat = catBySlug(brand ? catSel : slug);
   const q = (query.q ?? "").trim();
@@ -78,7 +77,6 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
   const [sort, setSort] = useState<Sort>(SORTS.some((s) => s[0] === query.sort) ? (query.sort as Sort) : "newest");
   const [per, setPer] = useState(PER_PAGE.includes(+(query.per ?? 0)) ? +query.per! : 12);
   const [page, setPage] = useState(Math.max(1, +(query.page ?? 1) || 1));
-  const [allBrands, setAllBrands] = useState(false);
   const [panel, setPanel] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLElement>(null);
@@ -122,7 +120,7 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
   const cur = Math.min(page, pagesTotal);
   const shown = filtered.slice((cur - 1) * per, cur * per);
 
-  // keep the URL shareable: /category/x?brand=ASUS&sort=price-asc&page=2
+  // keep the URL shareable: /x?brand=ASUS&sort=price-asc&page=2
   // debounced so dragging the price slider doesn't hit the browser's replaceState rate limit
   useEffect(() => {
     const t = setTimeout(() => {
@@ -172,10 +170,10 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
       <nav className="crumb" aria-label="Breadcrumb">
         <Link href="/">Home</Link><span>/</span>
         {brand ? (
-          <><Link href="/brands">Brands</Link><span>/</span><b>{brand.name}</b></>
+          <><Link href="/brand">Brands</Link><span>/</span><b>{brand.name}</b></>
         ) : (
           <>
-            {cat || q ? <Link href="/category/all">All Products</Link> : <b>All Products</b>}
+            {cat || q ? <Link href="/all">All Products</Link> : <b>All Products</b>}
             {(cat || q) && <><span>/</span><b>{q ? "Search" : cat!.name}</b></>}
           </>
         )}
@@ -195,7 +193,7 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
                 {brand.cats.map((c) => (
                   <li key={c}><button className={catSel === c ? "on" : ""} onClick={() => { setCatSel(c); setPage(1); }}>{catBySlug(c)!.name}<span>{brandCount(c)}</span></button></li>
                 ))}
-                <li className="all-brands"><Link href="/brands">← All brands</Link></li>
+                <li className="all-brands"><Link href="/brand">← All brands</Link></li>
               </ul>
             </div>
           )}
@@ -212,10 +210,11 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
             </fieldset>
 
             {!brand && <fieldset className="grp"><legend>Brand</legend>
-              {(allBrands ? brandList : brandList.slice(0, BRANDS_SHOWN)).map(([b, n]) => (
-                <Check key={b} label={b} count={n} on={brands.includes(b)} toggle={() => toggle(brands, setBrands, b)} />
-              ))}
-              {brandList.length > BRANDS_SHOWN && <button className="show-more" onClick={() => setAllBrands((v) => !v)}>{allBrands ? "Show less" : `Show all ${brandList.length} brands`}</button>}
+              <div className="brand-scroll">
+                {brandList.map(([b, n]) => (
+                  <Check key={b} label={b} count={n} on={brands.includes(b)} toggle={() => toggle(brands, setBrands, b)} />
+                ))}
+              </div>
             </fieldset>}
           </div>
           <button className="btn btn-red side-done" onClick={() => setPanel(false)}>Show {filtered.length} products</button>
@@ -223,7 +222,8 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
 
         <section className="shop-main" ref={top}>
           {brand ? (
-            <div className="shop-banner" style={{ background: `linear-gradient(100deg,#0e0e11 40%,${accent}55)` }}>
+            <div className="shop-banner" style={{ background: `linear-gradient(100deg,#0e0e11 40%,color-mix(in srgb,${accent} 33%,transparent))` }}>
+              {/* color-mix, not `${accent}55`: a short hex like #fff would become the invalid #fff55 and drop the whole background */}
               <div>
                 <span className="eyebrow" style={{ color: accent }}>Authorized {brand.name} seller</span>
                 <h2>Genuine {brand.name}{cat ? " " + cat.name.toLowerCase() : ""}, official warranty.</h2>
@@ -265,6 +265,7 @@ export default function CategoryView({ slug, query, brand }: { slug: string; que
           )}
 
           <Pagination page={cur} total={pagesTotal} onChange={goPage} />
+          {children}
         </section>
       </div>
       {panel && <div className="scrim on" onClick={() => setPanel(false)} />}

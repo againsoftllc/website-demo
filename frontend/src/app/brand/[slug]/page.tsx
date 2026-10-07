@@ -7,7 +7,7 @@ export function generateStaticParams() {
   return BRAND_LIST.map((b) => ({ slug: b.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/brands/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/brand/[slug]">): Promise<Metadata> {
   const b = brandBySlug.get((await params).slug);
   if (!b) return {};
   return {
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/brands/[slug]">):
   };
 }
 
-export default async function BrandPage({ params, searchParams }: PageProps<"/brands/[slug]">) {
+export default async function BrandPage({ params, searchParams }: PageProps<"/brand/[slug]">) {
   const brand = brandBySlug.get((await params).slug);
   if (!brand) notFound();
 

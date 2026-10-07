@@ -2,16 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { COUPONS, SHIPPING, discountFor, type ShipKey } from "@/lib/checkout";
 import { tk } from "@/lib/data";
 import CompareButton from "../compare/CompareButton";
+import ConfirmDialog from "../ConfirmDialog";
 import LineArt from "./LineArt";
 import { stockClass } from "@/lib/products";
 import { useCart } from "./CartProvider";
 import Qty from "./Qty";
-
-const VAT = 0.15;
 
 export default function CartView() {
   const { lines, count, subtotal, remove, clear, ready } = useCart();
@@ -21,11 +20,12 @@ export default function CartView() {
   const [code, setCode] = useState("");
   const [promo, setPromo] = useState<{ code: string; pct: number } | null>(null);
   const [promoMsg, setPromoMsg] = useState("");
+  const [confirmEmpty, setConfirmEmpty] = useState(false);
+  const cancelEmpty = useCallback(() => setConfirmEmpty(false), []);
 
   const discount = discountFor(subtotal, promo?.code);
   const ship = delivery ? SHIPPING[delivery].fee : 0;
   const total = subtotal - discount + ship;
-  const exVat = Math.round(subtotal / (1 + VAT));
 
   const applyCode = () => {
     const c = code.trim().toUpperCase();
@@ -41,7 +41,7 @@ export default function CartView() {
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Cart</b></nav>
       <div className="shop-head">
         <div><span className="eyebrow">Your order so far</span><h1>Shopping Cart</h1></div>
-        <Link href="/category/all" className="cont">Continue shopping</Link>
+        <Link href="/all" className="cont">Continue shopping</Link>
       </div>
 
       {!lines.length ? (
@@ -49,7 +49,7 @@ export default function CartView() {
           <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
           <b>Your cart is empty</b>
           <p>Browse our categories and tap the cart icon on any product to add it here.</p>
-          <Link href="/category/all" className="btn btn-red">Browse products</Link>
+          <Link href="/all" className="btn btn-red">Browse products</Link>
         </div>
       ) : (
         <div className="cart-grid">
@@ -74,24 +74,25 @@ export default function CartView() {
                 </li>
               ))}
             </ul>
-            <button className="rm-link empty-cart" onClick={clear}>Empty cart</button>
+            <button className="btn btn-line empty-cart" onClick={() => setConfirmEmpty(true)}>
+              <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>Empty cart
+            </button>
           </div>
 
           <aside className="cart-side">
             <div className="side-card sum">
               <h6 className="side-h">Summary · {count} item{count > 1 ? "s" : ""}</h6>
-              <div><span>Subtotal (excl. VAT)</span><span>{tk(exVat)}</span></div>
-              <div><span>VAT (15%)</span><span>{tk(subtotal - exVat)}</span></div>
+              <div><span>Subtotal</span><span>{tk(subtotal)}</span></div>
               {promo && <div className="disc"><span>Promo {promo.code}</span><span>−{tk(discount)}</span></div>}
               <div><span>Delivery</span><span>{delivery ? (ship ? tk(ship) : "Free") : "Not calculated"}</span></div>
               <div className="tot"><span>Total</span><b>{tk(total)}</b></div>
-              <button className="btn btn-red" onClick={() => {
+              <button className="btn btn-red go" onClick={() => {
                 const sp = new URLSearchParams();
                 if (promo) sp.set("coupon", promo.code);
                 if (delivery) sp.set("ship", delivery);
                 const s = sp.toString();
                 router.push(s ? `/checkout?${s}` : "/checkout");
-              }}>Proceed to checkout</button>
+              }}>Proceed to checkout<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
               <p className="emi-note">or from <b>{tk(Math.round(total / 12))}/mo</b> with 0% EMI</p>
             </div>
 
@@ -118,6 +119,25 @@ export default function CartView() {
           </aside>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmEmpty}
+        tone="danger"
+        title="Empty your cart?"
+        message={<>All <b>{count} item{count > 1 ? "s" : ""}</b> will be removed from your cart. This can&apos;t be undone.</>}
+        confirmLabel="Yes, empty cart"
+        cancelLabel="Keep my items"
+        onConfirm={() => { clear(); setConfirmEmpty(false); }}
+        onCancel={cancelEmpty}
+      >
+        <div className="cf-sum">
+          <div className="cf-thumbs">
+            {lines.slice(0, 6).map((p) => <span key={p.key} title={p.name}><LineArt line={p} /></span>)}
+            {lines.length > 6 && <span className="more">+{lines.length - 6}</span>}
+          </div>
+          <div className="cf-total"><small>Cart total</small><b>{tk(subtotal)}</b></div>
+        </div>
+      </ConfirmDialog>
     </div>
   );
 }

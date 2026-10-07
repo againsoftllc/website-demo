@@ -179,8 +179,16 @@
 .pd-rform input,.pd-rform textarea,.pd-qa input{width:100%;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px;padding:10px 12px;outline:none}
 .pd-rform input:focus,.pd-rform textarea:focus,.pd-qa input:focus{border-color:var(--red)}
 .pd-rform .btn:disabled,.pd-qa .btn:disabled{opacity:.5;cursor:not-allowed}
+.pd-rform input:disabled,.pd-rform textarea:disabled,.pd-qa input:disabled{opacity:.6;cursor:not-allowed}
 .pd-pick{display:flex;gap:2px}
 .pd-pick button{font-size:24px;color:var(--s-3);line-height:1}.pd-pick button.on{color:var(--amber)}
+.pd-pick button:disabled{opacity:.5;cursor:not-allowed}
+/* signed-out warning above the review / question form */
+.pd-login{display:flex;gap:10px;align-items:flex-start;width:100%;padding:10px 12px;border-radius:var(--r-sm);border:1px solid color-mix(in srgb,var(--red) 35%,transparent);background:var(--red-soft);font-size:13px;line-height:1.5;color:var(--text)}
+.pd-login svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--red)}
+.pd-login b{display:block;color:var(--red)}
+.pd-login button{font-weight:700;color:var(--red);text-decoration:underline;text-underline-offset:2px}
+.pd-login button:hover{color:var(--red-600)}
 .pd-rlist{list-style:none;display:grid;gap:var(--s3)}
 .pd-rlist li{padding:var(--s4);border-radius:var(--r);border:1px solid var(--line);background:var(--s-1);display:grid;gap:6px}
 .pd-rlist li>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}

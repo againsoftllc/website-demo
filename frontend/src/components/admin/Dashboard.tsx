@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { API_BASE, SOURCE, readActivity, type Resource } from "@/lib/admin/api";
+import { API_BASE, SOURCE, apiEnabled, readActivity, type Resource } from "@/lib/admin/api";
 import { useCatalog } from "@/lib/admin/catalog";
-import { scheduleOf, timeAgo } from "@/lib/admin/format";
-import { useBackend, useCollection, useSingleton } from "@/lib/admin/hooks";
+import { bannersOf, scheduleOf, timeAgo } from "@/lib/admin/format";
+import { useCollection, useSingleton } from "@/lib/admin/hooks";
 import { db, priceBundle } from "@/lib/admin/resources";
 import type { Activity } from "@/lib/admin/types";
 import { tk } from "@/lib/data";
@@ -41,7 +41,7 @@ export default function Dashboard() {
   const posts = useCollection(db.posts);
   const banners = useCollection(db.banners);
   const socials = useSingleton(db.socials);
-  const backend = useBackend();
+  const apiOn = apiEnabled();
   const [all, setAll] = useState(false);
   const [tip, setTip] = useState<string | null>(null);
   const [activity, setActivity] = useState<Activity[]>([]);
@@ -79,7 +79,7 @@ export default function Dashboard() {
   const ps = posts.items ?? [];
   const liveBanners = (banners.items ?? []).filter((b) => scheduleOf(b.active, b.startsAt, b.endsAt) === "live");
   const unsetSocials = (socials.value ?? []).filter((s) => s.enabled && !s.url).length;
-  const noBanner = cats.filter((c) => !c.banner).length;
+  const noBanner = cats.filter((c) => !bannersOf(c).length).length;
 
   type Todo = { n: number; icon: AdIconName; tone: "no" | "warn"; title: string; sub: string; href: string; count?: false };
   const todo = ([
@@ -176,14 +176,14 @@ export default function Dashboard() {
             ) : <p style={{ fontSize: 13, color: "var(--dim)" }}>Nothing yet — changes you save show up here.</p>}
           </Card>
 
-          <Card title="Data sources" desc={<>Backend: <code style={{ fontSize: 12 }}>{API_BASE}</code></>}>
+          <Card title="Data sources" desc={apiOn ? <>Backend: <code style={{ fontSize: 12 }}>{API_BASE}</code></> : `${API_BASE ? "Backend not in use here" : "No backend configured"} — changes are saved in this browser.`}>
             <div className="ad-tw" style={{ border: 0 }}>
               <table className="ad-t">
                 <tbody>
                   {ENDPOINTS.map(([r, label, path]) => {
                     const api = SOURCE[r] === "api";
-                    const tone = !api ? "warn" : backend === "online" ? "ok" : backend === "offline" ? "no" : "plain";
-                    const text = !api ? "Local demo" : backend === "online" ? "Live API" : backend === "offline" ? "API offline → demo" : "Checking…";
+                    const tone = !api ? "warn" : apiOn ? "ok" : "plain";
+                    const text = !api ? "Local demo" : apiOn ? "Live API" : "This browser";
                     return <tr key={r}><td style={{ paddingLeft: 0 }}><b style={{ fontWeight: 600 }}>{label}</b><small style={{ display: "block", fontSize: 11.5, color: "var(--dim)" }}>{path}</small></td><td className="num" style={{ paddingRight: 0 }}><span className={`ad-b ${tone}`}>{text}</span></td></tr>;
                   })}
                 </tbody>

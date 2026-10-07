@@ -45,7 +45,7 @@
 .br-search button{color:var(--dim);font-size:14px}.br-search button:hover{color:var(--red)}
 .br-tools .seg{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding-bottom:2px}
 .br-tools .seg button{white-space:nowrap;border-color:var(--line);background:var(--s-1)}
-.br-tools .seg button.on{border-color:var(--red)}
+.br-tools .seg button.on{border-color:var(--red);background:var(--red);color:#fff}
 .az{position:sticky;top:124px;z-index:5;display:flex;flex-wrap:wrap;gap:4px;padding:10px;margin-bottom:var(--s5);border-radius:var(--r-lg);border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
 .az a,.az span{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800}
 .az a{color:var(--text)}.az a:hover{background:var(--red);color:#fff}

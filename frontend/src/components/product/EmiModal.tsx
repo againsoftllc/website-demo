@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { EMI_MIN } from "@/lib/checkout";
 import { tk } from "@/lib/data";
-import { BANKS, CARDS, TENURES } from "@/lib/emi";
+import { BANKS, CARDS, TENURES, pct } from "@/lib/emi";
 import { lockScroll } from "@/lib/scrollLock";
 
 /** EMI plans for one price: pick a bank to see the charge, monthly amount and total for each tenure. */
@@ -47,7 +47,7 @@ export default function EmiModal({ name, price, onClose }: { name: string; price
                   <thead><tr><th>Tenure</th><th>EMI charge</th><th>Monthly</th><th>Total payable</th></tr></thead>
                   <tbody>
                     {plans.map(({ m, rate, total }) => (
-                      <tr key={m}><td>{m} months</td><td>{rate}%</td><td><b>{tk(Math.round(total / m))}</b></td><td>{tk(total)}</td></tr>
+                      <tr key={m}><td>{m} months</td><td>{pct(rate)}</td><td><b>{tk(Math.round(total / m))}</b></td><td>{tk(total)}</td></tr>
                     ))}
                   </tbody>
                 </table>

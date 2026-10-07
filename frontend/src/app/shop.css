@@ -45,7 +45,15 @@
 .pr-th{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:2px solid var(--red);box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:grab;outline:none;transition:box-shadow .15s}
 .pr-th:hover,.pr-th:focus-visible{box-shadow:0 0 0 6px var(--red-soft),0 1px 4px rgba(0,0,0,.35)}
 .pr-th:active{cursor:grabbing}
-.show-more{font-size:13px;font-weight:700;color:var(--red);margin-top:4px}
+/* brand filter: every brand in a short box (~6 rows) that scrolls, with a thin red scrollbar —
+   keeps the filter panel within one screen */
+.brand-scroll{clear:both;max-height:170px;overflow-y:auto;overscroll-behavior:contain;padding-right:8px}
+.brand-scroll::-webkit-scrollbar{width:4px}
+.brand-scroll::-webkit-scrollbar-track{background:var(--s-2);border-radius:4px}
+.brand-scroll::-webkit-scrollbar-thumb{background:var(--red);border-radius:4px}
+.brand-scroll::-webkit-scrollbar-thumb:hover{background:var(--red-600)}
+/* Firefox has no ::-webkit-scrollbar; Chrome would drop the 4px bar above if it saw these */
+@supports not selector(::-webkit-scrollbar){.brand-scroll{scrollbar-width:thin;scrollbar-color:var(--red) var(--s-2)}}
 .side .range input{height:34px;font-size:13px}
 .side-done,.filt-btn{display:none}
 
@@ -54,6 +62,21 @@
 .cat-banner img{display:block;width:100%;height:auto}
 a.cat-banner{transition:transform .2s,box-shadow .2s}a.cat-banner:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(0,0,0,.28)}
 .pd-left .cat-banner{margin-bottom:0}
+/* two or more banners: cross-fading carousel with arrows (hover) and dots */
+.cb-car{position:relative}
+.cb-slides{display:grid}
+.cb-slide{grid-area:1/1;display:block;opacity:0;pointer-events:none;transition:opacity .6s}
+.cb-slide.on{opacity:1;pointer-events:auto}
+.cb-arrow{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .2s,background .2s}
+.cb-arrow svg{width:18px;height:18px}
+.cb-arrow:hover{background:var(--red)}
+.cb-car:hover .cb-arrow,.cb-arrow:focus-visible{opacity:1}
+.cb-arrow.l{left:10px}.cb-arrow.r{right:10px}
+.cb-dots{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(4px)}
+.cb-dots button{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.5);transition:width .25s,background .25s}
+.cb-dots button.on{width:18px;background:#fff}
+@media(max-width:680px){.cb-arrow{display:none}.cb-dots{bottom:4px;gap:4px;padding:3px 6px}.cb-dots button{width:5px;height:5px}.cb-dots button.on{width:12px}}
+@media(prefers-reduced-motion:reduce){.cb-slide{transition:none}}
 .shop-banner{border-radius:var(--r-lg);border:1px solid var(--line);padding:var(--s6);display:flex;justify-content:space-between;align-items:center;gap:var(--s5);color:#fff;overflow:hidden;margin-bottom:var(--s5)}
 .shop-banner h2{font-size:clamp(22px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:6px 0}
 .shop-banner p{font-size:14px;color:#d4d4d8}
@@ -157,14 +180,19 @@ a.cat-banner{transition:transform .2s,box-shadow .2s}a.cat-banner:hover{transfor
 .cat-tag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--red)}
 .cr{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}.cr b{font-size:17px;white-space:nowrap}
 .rm-link{font-size:13px;font-weight:700;color:var(--red)}.rm-link:hover{text-decoration:underline}
-.empty-cart{margin-top:var(--s4);color:var(--muted)}
+.empty-cart{margin-top:var(--s4);height:40px;padding:0 16px;font-size:13px;color:var(--muted)}
+.empty-cart svg{width:16px;height:16px}
+.empty-cart:hover{background:color-mix(in srgb,var(--red) 8%,var(--s-1))}
 .cart-side{display:grid;gap:var(--s4);position:sticky;top:140px}
 .sum>div{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);padding:6px 0}
 .sum .disc{color:var(--green)}
 .sum .tot{color:var(--text);border-top:1px solid var(--line);margin-top:var(--s2);padding:var(--s4) 0;align-items:baseline}
 .sum .tot b{font-size:26px;font-weight:800}
 .sum .btn{width:100%}
-.emi-note{font-size:12px;color:var(--muted);text-align:center;margin-top:var(--s3)}.emi-note b{color:var(--text)}
+.sum .go{height:50px;margin-top:4px;font-size:15px;box-shadow:0 8px 20px -10px var(--red)}
+.sum .go svg{width:18px;height:18px;stroke-width:2.2;transition:transform .15s}
+.sum .go:hover{transform:translateY(-1px)}.sum .go:hover svg{transform:translateX(3px)}
+.sum .emi-note{font-size:12px;color:var(--muted);text-align:center;margin:var(--s3) 0 0}.sum .emi-note b{color:var(--text)}
 .inline{display:flex;gap:var(--s2)}.inline .btn{height:38px;padding:0 14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .inline .btn:disabled{opacity:.5;cursor:default}
 .note{font-size:13px;color:var(--muted);margin-top:var(--s3)}.note.good{color:var(--green)}.note.bad{color:var(--red)}
@@ -223,3 +251,17 @@ html.scroll-locked .cart-toast{right:calc(20px + var(--sbw))}
 .ct-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,var(--red),var(--amber));transform-origin:left;animation:ct-bar 3s linear forwards}
 @keyframes ct-bar{to{transform:scaleX(0)}}
 @media(max-width:600px){.cart-toast{top:12px;right:12px;left:12px;width:auto}.ct-x{opacity:1}}
+
+/* "latest {category} price list in BD" block under the products */
+.price-list{margin-top:var(--s7);padding:var(--s5);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--s-1)}
+.price-list h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:6px 0 var(--s3)}
+.price-list p{font-size:14px;line-height:1.75;color:var(--muted);margin-bottom:var(--s4)}
+.pl-table{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.pl-table table{width:100%;border-collapse:collapse;font-size:14px}
+.pl-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--s-2)}
+.pl-table td{padding:10px 14px;border-top:1px solid var(--line)}
+.pl-table th:last-child,.pl-table td:last-child{width:1%;white-space:nowrap;text-align:right;border-left:1px solid var(--line)}
+.pl-table td:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.pl-table tbody tr:hover{background:var(--s-2)}
+.pl-table td a{color:var(--text)}.pl-table td a:hover{color:var(--red);text-decoration:underline}
+@media(max-width:600px){.price-list{padding:var(--s4)}.price-list h2{font-size:17px}.pl-table th,.pl-table td{padding:9px 10px}}

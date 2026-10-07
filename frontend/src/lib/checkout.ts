@@ -1,14 +1,21 @@
 /* Shared by the cart page and checkout so prices and codes always agree. */
 
-export type ShipKey = "dhaka" | "outside" | "pickup";
+export type ShipKey = "dhaka" | "outside";
 export const SHIPPING: Record<ShipKey, { label: string; fee: number; eta: string; note: string }> = {
   dhaka: { label: "Inside Dhaka City", fee: 70, eta: "Within 24 hours", note: "Up to 500g. Heavier or larger items may cost more — we'll confirm by phone." },
-  outside: { label: "Outside Dhaka (Courier)", fee: 150, eta: "2–3 working days", note: "Courier charge is paid by the customer. Partial advance payment required." },
-  pickup: { label: "Pickup From Store", fee: 0, eta: "Ready in 2 hours", note: "Shop #511-512, Level 5, ECS Computer City, Multiplan Center." },
-};
+  outside: { label: "Outside Dhaka (Courier)", fee: 150, eta: "2–3 working days", note: "Courier charge is paid by the customer. Partial advance payment required." },};
 
-/** Divisions of Bangladesh; only Dhaka city can use in-city delivery and cash on delivery. */
-export const REGIONS = ["Dhaka", "Chattogram", "Rajshahi", "Khulna", "Barishal", "Sylhet", "Rangpur", "Mymensingh"];
+/** All 64 districts of Bangladesh, grouped by division; only Dhaka can use in-city delivery and cash on delivery. */
+export const DISTRICTS: Record<string, string[]> = {
+  Dhaka: ["Dhaka", "Faridpur", "Gazipur", "Gopalganj", "Kishoreganj", "Madaripur", "Manikganj", "Munshiganj", "Narayanganj", "Narsingdi", "Rajbari", "Shariatpur", "Tangail"],
+  Chattogram: ["Bandarban", "Brahmanbaria", "Chandpur", "Chattogram", "Cox's Bazar", "Cumilla", "Feni", "Khagrachhari", "Lakshmipur", "Noakhali", "Rangamati"],
+  Rajshahi: ["Bogura", "Chapainawabganj", "Joypurhat", "Naogaon", "Natore", "Pabna", "Rajshahi", "Sirajganj"],
+  Khulna: ["Bagerhat", "Chuadanga", "Jashore", "Jhenaidah", "Khulna", "Kushtia", "Magura", "Meherpur", "Narail", "Satkhira"],
+  Barishal: ["Barguna", "Barishal", "Bhola", "Jhalokati", "Patuakhali", "Pirojpur"],
+  Sylhet: ["Habiganj", "Moulvibazar", "Sunamganj", "Sylhet"],
+  Rangpur: ["Dinajpur", "Gaibandha", "Kurigram", "Lalmonirhat", "Nilphamari", "Panchagarh", "Rangpur", "Thakurgaon"],
+  Mymensingh: ["Jamalpur", "Mymensingh", "Netrokona", "Sherpur"],
+};
 
 /** demo promo codes: code → % off the items subtotal */
 export const COUPONS: Record<string, number> = { ULTRA10: 10, WELCOME5: 5 };

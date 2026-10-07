@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BUILDS, tk, type IconKey } from "@/lib/data";
-import { BRAND_LIST, LOGO_BRANDS } from "@/lib/brands";
+import { BRAND_LIST, LOGO_BRANDS, brandHref } from "@/lib/brands";
 import { POSTS } from "@/lib/blog";
 import { BUNDLES } from "@/lib/bundles";
 import { featuredProducts } from "@/lib/productInfo";
@@ -14,10 +14,10 @@ import ProductCard from "./shop/ProductCard";
 export function Categories() {
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Browse</span><h2>Shop by Category</h2></div><Link href="/category/all" className="more-link">All categories <Arrow /></Link></div>
+      <div className="head"><div><span className="eyebrow">Browse</span><h2>Shop by Category</h2></div><Link href="/all" className="more-link">All categories <Arrow /></Link></div>
       <div className="cats" id="cats">
         {CATEGORIES.slice(0, 12).map((c) => (
-          <Link key={c.slug} href={`/category/${c.slug}`} className="cat"><div className="ic"><Icon k={c.icon} /></div><b>{c.name}</b><span>{countIn(c.slug)} products</span></Link>
+          <Link key={c.slug} href={`/${c.slug}`} className="cat"><div className="ic"><Icon k={c.icon} /></div><b>{c.name}</b><span>{countIn(c.slug)} products</span></Link>
         ))}
       </div>
     </section>
@@ -27,7 +27,7 @@ export function Categories() {
 export function FeaturedProducts() {
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Trending now</span><h2>Popular Products</h2></div><Link href="/category/all" className="more-link">View all products <Arrow /></Link></div>
+      <div className="head"><div><span className="eyebrow">Trending now</span><h2>Popular Products</h2></div><Link href="/all" className="more-link">View all products <Arrow /></Link></div>
       <div className="grid">{featuredProducts(12).map((p) => <ProductCard key={p.id} p={p} />)}</div>
     </section>
   );
@@ -79,7 +79,7 @@ export function Builds() {
 export function Brands() {
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Authorized</span><h2>Brands We Supply</h2></div><Link href="/brands" className="more-link">All {BRAND_LIST.length} brands A–Z <Arrow /></Link></div>
+      <div className="head"><div><span className="eyebrow">Authorized</span><h2>Brands We Supply</h2></div><Link href="/brand" className="more-link">All {BRAND_LIST.length} brands A–Z <Arrow /></Link></div>
       {/* two rows drifting in opposite directions; each list is doubled so the loop has no seam */}
       <div className="bm" aria-label="Brands">
         {[LOGO_BRANDS.filter((_, i) => i % 2 === 0), LOGO_BRANDS.filter((_, i) => i % 2 === 1)].map((row, r) => (
@@ -88,7 +88,7 @@ export function Brands() {
               <ul key={dup} className="bm-track" aria-hidden={dup === 1}>
                 {row.map((b) => (
                   <li key={b.slug}>
-                    <Link href={`/brands/${b.slug}`} className="bm-item" tabIndex={dup ? -1 : undefined}>
+                    <Link href={brandHref(b)} className="bm-item" tabIndex={dup ? -1 : undefined}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <span className="bm-logo"><img src={b.logo} alt={`${b.name} logo`} loading="lazy" /></span>
                       <span className="bm-meta"><b>{b.name}</b><em>{b.count} products</em></span>
