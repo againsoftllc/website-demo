@@ -161,7 +161,8 @@ a.cat-banner{transition:transform .2s,box-shadow .2s}a.cat-banner:hover{transfor
 .rm{width:30px;height:30px;border-radius:var(--r-sm);display:grid;place-items:center;color:var(--dim)}
 .rm:hover{color:var(--red);background:var(--red-soft)}.rm svg{width:16px;height:16px}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--r-sm);height:32px;overflow:hidden;width:max-content}
-.qty button{width:30px;height:100%;font-size:16px;color:var(--muted)}.qty button:hover{background:var(--s-2);color:var(--text)}
+.qty button{width:30px;height:100%;font-size:16px;color:var(--muted)}.qty button:hover:not(:disabled){background:var(--s-2);color:var(--text)}
+.qty button:disabled{opacity:.35;cursor:not-allowed}
 .qty input{width:34px;height:100%;text-align:center;border:0;border-inline:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:13px;font-weight:700;outline:none}
 .dr-foot{padding:var(--s5);border-top:1px solid var(--line);display:grid;gap:var(--s2)}
 .dr-sub{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.dr-sub b{font-size:20px}
@@ -179,7 +180,9 @@ a.cat-banner{transition:transform .2s,box-shadow .2s}a.cat-banner:hover{transfor
 .ci .nm{font-size:15px}.ci .qty{margin-top:8px}
 .cat-tag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--red)}
 .cr{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}.cr b{font-size:17px;white-space:nowrap}
-.rm-link{font-size:13px;font-weight:700;color:var(--red)}.rm-link:hover{text-decoration:underline}
+.rm-link{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:var(--r-sm);border:1px solid color-mix(in srgb,var(--red) 35%,transparent);background:var(--red-soft);font-size:13px;font-weight:700;color:var(--red);transition:.15s}
+.rm-link svg{width:15px;height:15px}
+.rm-link:hover{background:var(--red);border-color:var(--red);color:#fff}
 .empty-cart{margin-top:var(--s4);height:40px;padding:0 16px;font-size:13px;color:var(--muted)}
 .empty-cart svg{width:16px;height:16px}
 .empty-cart:hover{background:color-mix(in srgb,var(--red) 8%,var(--s-1))}

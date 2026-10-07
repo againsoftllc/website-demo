@@ -16,6 +16,8 @@ export const DISTRICTS: Record<string, string[]> = {
   Rangpur: ["Dinajpur", "Gaibandha", "Kurigram", "Lalmonirhat", "Nilphamari", "Panchagarh", "Rangpur", "Thakurgaon"],
   Mymensingh: ["Jamalpur", "Mymensingh", "Netrokona", "Sherpur"],
 };
+/** shipping that matches a district: Dhaka → in-city delivery, anywhere else → courier */
+export const shipFor = (district: string): ShipKey => (district === "Dhaka" ? "dhaka" : "outside");
 
 /** demo promo codes: code → % off the items subtotal */
 export const COUPONS: Record<string, number> = { ULTRA10: 10, WELCOME5: 5 };
@@ -32,10 +34,17 @@ export const EMI_MIN = 5000;
 
 export const discountFor = (subtotal: number, coupon?: string) => (coupon && COUPONS[coupon] ? Math.round((subtotal * COUPONS[coupon]) / 100) : 0);
 
+export type OrderStatus = "pending" | "processing" | "completed" | "cancelled";
+export const ORDER_STATUS: Record<OrderStatus, string> = { pending: "Pending", processing: "Processing", completed: "Completed", cancelled: "Cancelled" };
+
 export type Order = {
   id: string;
   date: string;
   name: string;
+  /** the signed-in account (or the email typed at checkout) — the account dashboard lists orders by it */
+  email?: string;
+  status?: OrderStatus;
+  paid?: boolean;
   phone: string;
   total: number;
   items: { name: string; qty: number; price: number }[];

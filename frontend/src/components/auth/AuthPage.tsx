@@ -35,7 +35,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
 
       <section className="auth-card">
         <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>{reg ? "Register" : "Login"}</b></nav>
-        <AuthForm mode={mode} onSwitch={(m) => router.push(`/${m}`)} onDone={() => router.push("/")} />
+        <AuthForm mode={mode} onSwitch={(m) => router.push(`/${m}`)} onDone={() => router.push("/account")} />
       </section>
     </div>
   );
