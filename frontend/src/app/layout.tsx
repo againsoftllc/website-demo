@@ -21,6 +21,7 @@ import "./checkout.css";
 import "./product.css";
 import "./info.css";
 import "./blog.css";
+import "./account.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ultratech.com.bd"),

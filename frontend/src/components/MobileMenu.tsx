@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useMenu } from "@/lib/menu";
 import { useAuth } from "./auth/AuthProvider";
+import UserAvatar from "./auth/UserAvatar";
 import { useCart } from "./cart/CartProvider";
 import { useCompare } from "./compare/CompareProvider";
 
@@ -37,7 +38,7 @@ export default function MobileMenu({ open, onClose, onTheme }: { open: boolean; 
       <aside className={`mm ${open ? "on" : ""}`} aria-label="Menu" aria-hidden={!open} inert={!open}>
         <div className="mm-head">
           {user
-            ? <span className="mm-user"><span className="avatar">{user.name[0]?.toUpperCase()}</span><span><b>Hi, {user.name}</b><small>{user.email}</small></span></span>
+            ? <span className="mm-user"><UserAvatar user={user} /><span><b>Hi, {user.name}</b><small>{user.email}</small></span></span>
             : <span className="mm-auth">
                 <button className="btn btn-red" onClick={() => { onClose(); openModal("login"); }}>Login</button>
                 <button className="btn btn-line" onClick={() => { onClose(); openModal("register"); }}>Register</button>
@@ -85,6 +86,7 @@ export default function MobileMenu({ open, onClose, onTheme }: { open: boolean; 
 
           <h6 className="side-h">My account</h6>
           <div className="mm-rows">
+            {user && <Link href="/account" onClick={onClose}>Dashboard</Link>}
             <button onClick={() => { onClose(); setDrawer(true); }}>Cart{count > 0 && <em>{count}</em>}</button>
             <Link href="/compare" onClick={onClose}>Compare{ids.length > 0 && <em>{ids.length}</em>}</Link>
             <button onClick={onTheme}>Dark / light theme</button>

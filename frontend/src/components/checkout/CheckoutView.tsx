@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { COUPONS, GIFTS, ORDERS_KEY, PAYMENTS, REGIONS, SHIPPING, discountFor, type Order, type PayKey, type ShipKey } from "@/lib/checkout";
+import { COUPONS, GIFTS, ORDERS_KEY, DISTRICTS, PAYMENTS, SHIPPING, discountFor, shipFor, type Order, type PayKey, type ShipKey } from "@/lib/checkout";
 import { tk } from "@/lib/data";
 import { useAuth } from "../auth/AuthProvider";
 import { useCart } from "../cart/CartProvider";
@@ -32,9 +32,9 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
   const { lines, subtotal, remove, clear, ready } = useCart();
   const { user } = useAuth();
 
-  const [f, setF] = useState({ name: "", email: "", phone: "", address: "", area: "", region: "Dhaka", same: true, dAddress: "", dArea: "", dRegion: "Dhaka" });
+  const [f, setF] = useState({ name: "", email: "", phone: "", address: "", region: "Dhaka", same: true, dAddress: "", dRegion: "Dhaka" });
   const [ship, setShip] = useState<ShipKey>(initialShip ?? "dhaka");
-  const [pay, setPay] = useState<PayKey>("online");
+  const [pay, setPay] = useState<PayKey>("cod");
   const [codesOpen, setCodesOpen] = useState(false);
   const [couponIn, setCouponIn] = useState(initialCoupon ?? "");
   const [coupon, setCoupon] = useState(initialCoupon ?? "");
@@ -55,6 +55,15 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
   }, [user]);
 
   const set = (k: keyof typeof f) => (v: string | boolean) => { setF((o) => ({ ...o, [k]: v })); setErrs((e) => ({ ...e, [k]: "" })); };
+  // picking the delivery district picks the matching shipping method (Dhaka → inside Dhaka, else → courier)
+  const setDistrict = (k: "region" | "dRegion") => (v: string) => {
+    set(k)(v);
+    if ((k === "region") === f.same) setShip(shipFor(v));
+  };
+  const setSame = (same: boolean) => {
+    set("same")(same);
+    setShip(shipFor(same ? f.region : f.dRegion));
+  };
 
   // delivery rules: in-city delivery and cash on delivery only inside Dhaka
   const region = f.same ? f.region : f.dRegion;
@@ -103,6 +112,9 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
         id: `UT-${Date.now().toString(36).toUpperCase().slice(-6)}`,
         date: new Date().toISOString(),
         name: f.name.trim(),
+        email: (user?.email ?? f.email.trim()) || undefined,
+        status: "pending",
+        paid: false,
         phone: f.phone,
         total,
         items: lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })),
@@ -181,19 +193,13 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
 
             <Card title="Billing address">
               <Field label="Address" error={errs.address} req={shipEff !== "pickup"}><input value={f.address} onChange={(e) => set("address")(e.target.value)} placeholder="House, road, area" autoComplete="street-address" /></Field>
-              <div className="co-2">
-                <Field label="City / Area" req={false}><input value={f.area} onChange={(e) => set("area")(e.target.value)} placeholder="e.g. Dhanmondi" /></Field>
-                <Field label="Region / State"><select value={f.region} onChange={(e) => set("region")(e.target.value)}>{REGIONS.map((r) => <option key={r}>{r}</option>)}</select></Field>
-              </div>
-              <label className="agree"><input type="checkbox" checked={f.same} onChange={(e) => set("same")(e.target.checked)} /><span className="box" /><span>My delivery and billing addresses are the same.</span></label>
+              <Field label="District"><select value={f.region} onChange={(e) => setDistrict("region")(e.target.value)}>{DISTRICTS.map((r) => <option key={r}>{r}</option>)}</select></Field>
+              <label className="agree"><input type="checkbox" checked={f.same} onChange={(e) => setSame(e.target.checked)} /><span className="box" /><span>My delivery and billing addresses are the same.</span></label>
               {!f.same && (
                 <div className="co-delivery">
                   <h3>Delivery address</h3>
                   <Field label="Address" error={errs.dAddress}><input value={f.dAddress} onChange={(e) => set("dAddress")(e.target.value)} placeholder="House, road, area" /></Field>
-                  <div className="co-2">
-                    <Field label="City / Area" req={false}><input value={f.dArea} onChange={(e) => set("dArea")(e.target.value)} /></Field>
-                    <Field label="Region / State"><select value={f.dRegion} onChange={(e) => set("dRegion")(e.target.value)}>{REGIONS.map((r) => <option key={r}>{r}</option>)}</select></Field>
-                  </div>
+                  <Field label="District"><select value={f.dRegion} onChange={(e) => setDistrict("dRegion")(e.target.value)}>{DISTRICTS.map((r) => <option key={r}>{r}</option>)}</select></Field>
                 </div>
               )}
             </Card>
