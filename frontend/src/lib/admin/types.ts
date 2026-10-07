@@ -63,6 +63,8 @@ export type AdminProduct = {
   seoDescription: string;
 };
 
+export type CategoryBannerImg = { src: string; alt: string; href?: string };
+
 /** Storefront `Category` + banner, menu and SEO settings. The slug is the id. */
 export type AdminCategory = {
   slug: string;
@@ -72,8 +74,10 @@ export type AdminCategory = {
   /** parent category slug ("" = top level) */
   parent: string;
   description: string;
-  /** promo strip on the category & product pages, ~1456×180 */
-  banner?: { src: string; alt: string; href?: string };
+  /** promo strips on the category & product pages, ~1456×180; two or more rotate as a carousel */
+  banners?: CategoryBannerImg[];
+  /** @deprecated single banner from older saves — read banners through `bannersOf()` */
+  banner?: CategoryBannerImg;
   /** categories suggested as "customers also bought" */
   goesWith: string[];
   showInMenu: boolean;

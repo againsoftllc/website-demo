@@ -5,8 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { API_BASE, checkBackend, resetLocal } from "@/lib/admin/api";
-import { useBackend } from "@/lib/admin/hooks";
+import { resetLocal } from "@/lib/admin/api";
 import { signOut, useAdminSession } from "@/lib/admin/session";
 import { AdIcon, type AdIconName } from "./icons";
 import { ToastProvider } from "./Toast";
@@ -23,19 +22,6 @@ const LINKS = NAV.flatMap(([, items]) => items);
 /** the nav item with the longest href that prefixes the path (so /admin/products/12 → All Products) */
 const activeFor = (path: string) =>
   LINKS.filter(([href]) => path === href || path.startsWith(href + "/")).sort((a, b) => b[0].length - a[0].length)[0];
-
-function BackendPill() {
-  const state = useBackend();
-  useEffect(() => { checkBackend(); }, []);
-  const retry = async () => { if (await checkBackend(true)) location.reload(); };
-  const label = state === "online" ? "API connected" : state === "offline" ? "API offline · demo data" : "Checking API…";
-  return (
-    <span className={`ad-api ${state}`} title={`Backend: ${API_BASE || "not configured"}`}>
-      <i aria-hidden /><span className="t">{label}</span>
-      {state === "offline" && <button onClick={retry}>Retry</button>}
-    </span>
-  );
-}
 
 function toggleTheme() {
   const d = document.documentElement;
@@ -97,7 +83,6 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             <button className="ad-ib ad-burger" onClick={() => setOpen(true)} aria-label="Open menu"><AdIcon n="menu" /></button>
             <div className="ad-top-t">Admin / <b>{active?.[1] ?? "Dashboard"}</b></div>
             <div className="ad-top-r">
-              <BackendPill />
               <button className="ad-ib" onClick={toggleTheme} aria-label="Dark / light theme"><AdIcon n="moon" /></button>
               <div className="ad-user">
                 <span className="ad-av" aria-hidden>{name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>

@@ -170,7 +170,7 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
       <nav className="crumb" aria-label="Breadcrumb">
         <Link href="/">Home</Link><span>/</span>
         {brand ? (
-          <><Link href="/brands">Brands</Link><span>/</span><b>{brand.name}</b></>
+          <><Link href="/brand">Brands</Link><span>/</span><b>{brand.name}</b></>
         ) : (
           <>
             {cat || q ? <Link href="/all">All Products</Link> : <b>All Products</b>}
@@ -193,7 +193,7 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
                 {brand.cats.map((c) => (
                   <li key={c}><button className={catSel === c ? "on" : ""} onClick={() => { setCatSel(c); setPage(1); }}>{catBySlug(c)!.name}<span>{brandCount(c)}</span></button></li>
                 ))}
-                <li className="all-brands"><Link href="/brands">← All brands</Link></li>
+                <li className="all-brands"><Link href="/brand">← All brands</Link></li>
               </ul>
             </div>
           )}
@@ -222,7 +222,8 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
 
         <section className="shop-main" ref={top}>
           {brand ? (
-            <div className="shop-banner" style={{ background: `linear-gradient(100deg,#0e0e11 40%,${accent}55)` }}>
+            <div className="shop-banner" style={{ background: `linear-gradient(100deg,#0e0e11 40%,color-mix(in srgb,${accent} 33%,transparent))` }}>
+              {/* color-mix, not `${accent}55`: a short hex like #fff would become the invalid #fff55 and drop the whole background */}
               <div>
                 <span className="eyebrow" style={{ color: accent }}>Authorized {brand.name} seller</span>
                 <h2>Genuine {brand.name}{cat ? " " + cat.name.toLowerCase() : ""}, official warranty.</h2>

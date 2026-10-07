@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BRAND_LIST, catName } from "@/lib/brands";
+import { BRAND_LIST, brandHref, catName } from "@/lib/brands";
 import { CATEGORIES } from "@/lib/products";
 import BrandLogo from "./BrandLogo";
 
@@ -54,7 +54,7 @@ export default function BrandsView() {
           <h2>{letter}</h2>
           <div className="br-grid">
             {list.map((b) => (
-              <Link key={b.slug} href={`/brands/${b.slug}`} className="br-card">
+              <Link key={b.slug} href={brandHref(b)} className="br-card">
                 <BrandLogo b={b} />
                 <div>
                   <b>{b.name}</b>

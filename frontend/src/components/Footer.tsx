@@ -83,7 +83,7 @@ export default function Footer() {
           <div className="f-main">
             <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><Link href="/shipping" className="l">Shipping &amp; Delivery</Link><Link href="/emi" className="l">EMI Details</Link><Link href="/warranty" className="l">Warranty &amp; RMA</Link><Link href="/refund" className="l">Refund &amp; Returns</Link></nav>
             <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about" className="l">About Ultratech</Link><Link href="/contact" className="l">Contact Us</Link><Link href="/help" className="l">Help Center</Link><Link href="/blog" className="l">Blog</Link></nav>
-            <nav aria-label="Important links" className="f-links"><h5>IMPORTANT LINKS</h5><Link href="/pc-builder" className="l">PC Builder</Link><Link href="/brands" className="l">Brands</Link><Link href="/#deals" className="l">Deal Zone</Link><Link href="/bundles" className="l">Bundle Deals</Link><Link href="/compare" className="l">Compare Products</Link></nav>
+            <nav aria-label="Important links" className="f-links"><h5>IMPORTANT LINKS</h5><Link href="/pc-builder" className="l">PC Builder</Link><Link href="/brand" className="l">Brands</Link><Link href="/#deals" className="l">Deal Zone</Link><Link href="/bundles" className="l">Bundle Deals</Link><Link href="/compare" className="l">Compare Products</Link></nav>
             <div className="f-follow">
               <h5>FOLLOW US</h5>
               <div className="soc">

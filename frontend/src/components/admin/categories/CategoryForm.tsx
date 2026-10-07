@@ -7,15 +7,15 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { Icon } from "@/components/Icon";
 import { errorText, logActivity } from "@/lib/admin/api";
 import { useCatalog } from "@/lib/admin/catalog";
-import { RESERVED_SLUGS, SLUG_RE, slugify } from "@/lib/admin/format";
-import type { AdminCategory, AdminProduct } from "@/lib/admin/types";
+import { RESERVED_SLUGS, SLUG_RE, bannersOf, slugify } from "@/lib/admin/format";
+import type { AdminCategory, AdminProduct, CategoryBannerImg } from "@/lib/admin/types";
 import { ic } from "@/lib/data";
 import { AdIcon } from "../icons";
 import { useToast } from "../Toast";
-import { Card, ColorField, Empty, Field, IconPicker, ImageField, Note, PageHead, PickMany, Seg, SeoFields, Skeleton, SourceTag, Toggle, useUnsaved } from "../ui";
+import { Card, ColorField, Empty, Field, IconPicker, ImageField, Note, Order, PageHead, PickMany, Seg, SeoFields, Skeleton, SourceTag, Toggle, useUnsaved } from "../ui";
 
 const blank = (order: number): AdminCategory => ({
-  slug: "", name: "", icon: "tool", color: "#E3121B", parent: "", description: "", goesWith: [],
+  slug: "", name: "", icon: "tool", color: "#E3121B", parent: "", description: "", banners: [], goesWith: [],
   showInMenu: true, featured: false, order, status: "active", seoTitle: "", seoDescription: "",
 });
 
@@ -26,9 +26,11 @@ export default function CategoryEditor({ slug }: { slug?: string }) {
   if (slug !== undefined && !found) {
     return <div className="ad-card"><Empty icon="tag" title="Category not found" text={`There's no category “${slug}”.`} action={<Link href="/admin/categories" className="btn btn-red">Back to categories</Link>} /></div>;
   }
+  // older saves keep a single `banner`; edit (and save) it as the first of `banners`
+  const initial = found ? { ...found, banners: bannersOf(found), banner: undefined } : blank(cats.length + 1);
   return (
     <CategoryForm
-      key={found?.slug ?? "new"} initial={found ?? blank(cats.length + 1)} isNew={!found} cats={cats}
+      key={found?.slug ?? "new"} initial={initial} isNew={!found} cats={cats}
       products={products.items ?? []} saveProduct={products.save} save={categories.save} mode={categories.mode}
     />
   );
@@ -56,6 +58,15 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
   const set = (patch: Partial<AdminCategory>) => setC((x) => ({ ...x, ...patch }));
   const dirty = JSON.stringify(c) !== JSON.stringify(base);
   useUnsaved(dirty && !busy);
+
+  const banners = c.banners ?? [];
+  const setBanners = (list: CategoryBannerImg[]) => set({ banners: list });
+  const patchBanner = (i: number, patch: Partial<CategoryBannerImg>) => setBanners(banners.map((b, k) => (k === i ? { ...b, ...patch } : b)));
+  const moveBanner = (i: number, d: -1 | 1) => {
+    const next = [...banners];
+    [next[i], next[i + d]] = [next[i + d], next[i]];
+    setBanners(next);
+  };
 
   const inCat = products.filter((p) => p.cat === base.slug);
   const others = cats.filter((x) => x.slug !== base.slug);
@@ -138,19 +149,30 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
             </div>
           </Card>
 
-          <Card title="Category banner" desc="The promo strip on this category's page and its product pages. Categories without one show the default banner.">
+          <Card title="Category banners" desc="The promo strip on this category's page and its product pages. Add two or more and they rotate as a carousel. Categories without one show the default banner.">
             <div className="ad-fields">
-              <ImageField value={c.banner?.src} onChange={(src) => set({ banner: src ? { alt: c.banner?.alt ?? "", href: c.banner?.href, src } : undefined })} size={[1456, 180]} maxW={1456} />
-              {c.banner && (
-                <div className="ad-g2">
-                  <Field label="Alt text" hint="Describe the banner for screen readers and search engines.">
-                    <input value={c.banner.alt} onChange={(e) => set({ banner: { ...c.banner!, alt: e.target.value } })} placeholder="e.g. RTX 50 Series — free game with select cards" />
-                  </Field>
-                  <Field label="Link" optional hint="Where a click on the banner goes. Empty = this category.">
-                    <input value={c.banner.href ?? ""} onChange={(e) => set({ banner: { ...c.banner!, href: e.target.value || undefined } })} placeholder={`/${c.slug || "…"}`} />
-                  </Field>
+              {banners.map((b, i) => (
+                <div key={`${i}-${b.src}`} className="ad-cban">
+                  {banners.length > 1 && (
+                    <div className="ad-cban-h">
+                      <b>Banner {i + 1}</b>
+                      {i === 0 && <span className="ad-b plain">Shows first</span>}
+                      <Order i={i} n={banners.length} onMove={(d) => moveBanner(i, d)} label={`banner ${i + 1}`} />
+                    </div>
+                  )}
+                  <ImageField value={b.src} onChange={(src) => (src ? patchBanner(i, { src }) : setBanners(banners.filter((_, k) => k !== i)))} size={[1456, 180]} maxW={1456} />
+                  <div className="ad-g2">
+                    <Field label="Alt text" hint="Describe the banner for screen readers and search engines.">
+                      <input value={b.alt} onChange={(e) => patchBanner(i, { alt: e.target.value })} placeholder="e.g. RTX 50 Series — free game with select cards" />
+                    </Field>
+                    <Field label="Link" optional hint="Where a click on the banner goes. Empty = this category.">
+                      <input value={b.href ?? ""} onChange={(e) => patchBanner(i, { href: e.target.value || undefined })} placeholder={`/${c.slug || "…"}`} />
+                    </Field>
+                  </div>
                 </div>
-              )}
+              ))}
+              {banners.length > 0 && <small className="ad-cban-add">Add another banner — two or more rotate as a carousel</small>}
+              <ImageField key={banners.length} onChange={(src) => src && setBanners([...banners, { src, alt: "" }])} size={[1456, 180]} maxW={1456} />
             </div>
           </Card>
 

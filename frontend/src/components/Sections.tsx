@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BUILDS, tk, type IconKey } from "@/lib/data";
-import { BRAND_LIST, LOGO_BRANDS } from "@/lib/brands";
+import { BRAND_LIST, LOGO_BRANDS, brandHref } from "@/lib/brands";
 import { POSTS } from "@/lib/blog";
 import { BUNDLES } from "@/lib/bundles";
 import { featuredProducts } from "@/lib/productInfo";
@@ -79,7 +79,7 @@ export function Builds() {
 export function Brands() {
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Authorized</span><h2>Brands We Supply</h2></div><Link href="/brands" className="more-link">All {BRAND_LIST.length} brands A–Z <Arrow /></Link></div>
+      <div className="head"><div><span className="eyebrow">Authorized</span><h2>Brands We Supply</h2></div><Link href="/brand" className="more-link">All {BRAND_LIST.length} brands A–Z <Arrow /></Link></div>
       {/* two rows drifting in opposite directions; each list is doubled so the loop has no seam */}
       <div className="bm" aria-label="Brands">
         {[LOGO_BRANDS.filter((_, i) => i % 2 === 0), LOGO_BRANDS.filter((_, i) => i % 2 === 1)].map((row, r) => (
@@ -88,7 +88,7 @@ export function Brands() {
               <ul key={dup} className="bm-track" aria-hidden={dup === 1}>
                 {row.map((b) => (
                   <li key={b.slug}>
-                    <Link href={`/brands/${b.slug}`} className="bm-item" tabIndex={dup ? -1 : undefined}>
+                    <Link href={brandHref(b)} className="bm-item" tabIndex={dup ? -1 : undefined}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <span className="bm-logo"><img src={b.logo} alt={`${b.name} logo`} loading="lazy" /></span>
                       <span className="bm-meta"><b>{b.name}</b><em>{b.count} products</em></span>

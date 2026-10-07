@@ -1,7 +1,7 @@
 /* Every admin resource, seeded from the storefront's current static data so the dashboard
    shows the real catalogue until the backend serves it. */
 
-import { bannerFor } from "../banners";
+import { bannersFor } from "../banners";
 import { POSTS } from "../blog";
 import { SLOTS, type Build } from "../builder";
 import { BUNDLES, CUSTOM_PLANS, GIFTS } from "../bundles";
@@ -40,16 +40,16 @@ export function toAdminProduct(p: Product): AdminProduct {
 }
 
 function seedCategories(): AdminCategory[] {
-  const fallback = bannerFor();
+  const fallback = bannersFor();
   return CATEGORIES.map((c, i) => {
-    const b = bannerFor(c.slug);
-    // bannerFor() falls back to a shared banner; only keep the ones made for this category
-    const own = b && (b !== fallback || b.src.includes(`/${c.slug}.`));
+    const list = bannersFor(c.slug);
+    // bannersFor() falls back to shared banners; only keep the ones made for this category
+    const own = list !== fallback || list.some((b) => b.src.includes(`/${c.slug}.`));
     return {
       ...c,
       parent: "",
       description: "",
-      banner: own ? { src: b.src, alt: b.alt, href: b.href } : undefined,
+      banners: own ? list.map(({ src, alt, href }) => ({ src, alt, href })) : [],
       goesWith: GOES_WITH[c.slug] ?? [],
       showInMenu: true,
       featured: i < 12,

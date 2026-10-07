@@ -12,7 +12,7 @@ const QUICK: [string, string, string][] = [
   ["/#deals", "Deal Zone", '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>'],
   ["/bundles/create", "Make a Bundle", '<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="3"/>'],
   ["/bundles", "Bundles", '<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18"/>'],
-  ["/brands", "Brands", '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/>'],
+  ["/brand", "Brands", '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/>'],
   ["/blog", "Blog", '<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>'],
 ];
 
