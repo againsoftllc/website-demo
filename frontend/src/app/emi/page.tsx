@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import EmiBanks from "@/components/emi/EmiBanks";
 import { BANKS, TERMS } from "@/lib/emi";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/emi" },
   title: "EMI Details",
   description: `Buy from Ultra Technology on EMI for up to 36 months with credit cards from ${BANKS.length} banks. EMI terms, conditions, partner banks and charges.`,
 };
@@ -11,6 +14,7 @@ export const metadata: Metadata = {
 export default function EmiPage() {
   return (
     <div className="wrap info-page">
+      <JsonLd data={pageLd("/emi", "EMI Details", metadata.description ?? undefined)} />
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>EMI Details</b></nav>
 
       <header className="tc-head">

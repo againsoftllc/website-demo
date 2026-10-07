@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { bundleLd } from "@/lib/schema";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
@@ -17,7 +19,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/bundles/[slug]">): Promise<Metadata> {
   const b = bundleBySlug.get((await params).slug);
   if (!b) return {};
-  return { title: `${b.name} — Save ${tk(b.save)}`, description: `${b.tagline} Includes ${b.items.map((p) => p.name).join(", ")}.` };
+  return { title: `${b.name} — Save ${tk(b.save)}`, alternates: { canonical: `/bundles/${b.slug}` }, description: `${b.tagline} Includes ${b.items.map((p) => p.name).join(", ")}.` };
 }
 
 export default async function BundlePage({ params }: PageProps<"/bundles/[slug]">) {
@@ -27,6 +29,7 @@ export default async function BundlePage({ params }: PageProps<"/bundles/[slug]"
 
   return (
     <div className="wrap shop-page">
+      <JsonLd data={bundleLd(b)} />
       <nav className="crumb" aria-label="Breadcrumb">
         <Link href="/">Home</Link><span>/</span><Link href="/bundles">Bundles</Link><span>/</span><b>{b.name}</b>
       </nav>

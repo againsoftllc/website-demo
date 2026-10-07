@@ -8,6 +8,8 @@ import { CartProvider } from "@/components/cart/CartProvider";
 import CartToast from "@/components/cart/CartToast";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import JsonLd from "@/components/JsonLd";
+import { siteLd } from "@/lib/schema";
 import SiteChrome from "@/components/SiteChrome";
 import { WishlistProvider } from "@/components/wishlist/WishlistProvider";
 import "./globals.css";
@@ -51,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body>
+        <JsonLd data={siteLd()} />
         <AuthProvider>
         <CartProvider>
         <CompareProvider>

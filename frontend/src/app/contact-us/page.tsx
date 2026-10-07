@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { contactLd } from "@/lib/schema";
 import Link from "next/link";
 import ContactForm from "@/components/contact/ContactForm";
 import { WhatsApp } from "@/components/Icon";
 import { BRANCHES, PHONES, directionsUrl, embedUrl, tel, waLink } from "@/lib/stores";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact-us" },
   title: "Contact Us",
   description: "Contact Ultra Technology: sales, online support, warranty and service center hotlines, WhatsApp, and directions to our showroom and RMA center at Multiplan Center, Dhaka.",
 };
@@ -12,6 +15,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="wrap info-page">
+      <JsonLd data={contactLd()} />
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Contact Us</b></nav>
 
       <header className="tc-head">

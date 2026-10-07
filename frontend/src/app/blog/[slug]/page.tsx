@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { postLd } from "@/lib/schema";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PostCard } from "@/components/blog/BlogList";
@@ -17,7 +19,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = postBySlug.get((await params).slug);
   if (!post) return {};
-  return { title: post.title, description: post.excerpt, ...(post.cover ? { openGraph: { images: [post.cover] } } : {}) };
+  return { title: post.title, description: post.excerpt, alternates: { canonical: `/blog/${post.slug}` }, ...(post.cover ? { openGraph: { images: [post.cover] } } : {}) };
 }
 
 export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
@@ -27,15 +29,9 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const toc = post.body.flatMap((b) => ("h" in b ? [b.h] : []));
   const shop = post.shop.flatMap((c) => PRODUCTS.filter((p) => p.cat === c && p.stock !== "Out of stock").sort((a, b) => rating(b).count - rating(a).count).slice(0, 3)).slice(0, 8);
   const more = POSTS.filter((p) => p.slug !== post.slug).sort((a, b) => +(b.tag === post.tag) - +(a.tag === post.tag)).slice(0, 3);
-  const jsonLd = {
-    "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.excerpt,
-    ...(post.cover ? { image: `https://www.ultratech.com.bd${post.cover}` } : {}),
-    datePublished: post.date, author: { "@type": "Organization", name: post.author }, publisher: { "@type": "Organization", name: "Ultra Technology" },
-  };
-
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={postLd(post)} />
       <article className="wrap post-page">
         <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/blog">Blog</Link><span>/</span><b>{post.tag}</b></nav>
         <header className="post-head">

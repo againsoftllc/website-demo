@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import AccountView, { type Tab } from "@/components/account/AccountView";
 
-export const metadata: Metadata = { title: "My Account", robots: { index: false } };
+export const metadata: Metadata = { alternates: { canonical: "/account" }, title: "My Account", robots: { index: false } };
 
 const TABS: Tab[] = ["dashboard", "orders", "wishlist", "payments", "profile"];
 

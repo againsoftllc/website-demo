@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import AuthPage from "@/components/auth/AuthPage";
 
-export const metadata: Metadata = { title: "Login" };
+export const metadata: Metadata = { alternates: { canonical: "/login" }, title: "Login" };
 
 /** ?next=/account?tab=orders — where to return after signing in */
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {

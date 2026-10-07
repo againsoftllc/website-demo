@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy-policy" },
   title: "Privacy Policy",
   description: "How Ultra Technology collects, uses, stores and shares your personal data, and the rights you have over it.",
 };
@@ -46,6 +49,7 @@ const SECTIONS: [string, string, ReactNode][] = [
 export default function PrivacyPage() {
   return (
     <div className="wrap info-page">
+      <JsonLd data={pageLd("/privacy-policy", "Privacy Policy", metadata.description ?? undefined)} />
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Privacy Policy</b></nav>
       <header className="tc-head">
         <span className="eyebrow">Legal</span>

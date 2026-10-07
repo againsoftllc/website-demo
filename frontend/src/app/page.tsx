@@ -1,20 +1,14 @@
+import type { Metadata } from "next";
 import About from "@/components/About";
 import Hero from "@/components/Hero";
+import JsonLd from "@/components/JsonLd";
 import Promotions from "@/components/Promotions";
 import { Brands, Builds, Categories, Combos, FeaturedProducts, LatestPosts } from "@/components/Sections";
 import Stories from "@/components/Stories";
 import { FAQ } from "@/lib/data";
+import { storeLd } from "@/lib/schema";
 
-const storeLd = {
-  "@context": "https://schema.org",
-  "@type": "ElectronicsStore",
-  name: "Ultra Technology",
-  url: "https://www.ultratech.com.bd",
-  telephone: "+8801771833944",
-  address: { "@type": "PostalAddress", streetAddress: "Shop #511-512, Level 5, ECS Computer City, Multiplan Center, New Elephant Road", addressLocality: "Dhaka", postalCode: "1205", addressCountry: "BD" },
-  openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Monday"], opens: "10:00", closes: "20:00" }],
-  paymentAccepted: "Cash, bKash, Nagad, Visa, Mastercard, AMEX, EMI",
-};
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const faqLd = {
   "@context": "https://schema.org",
@@ -22,13 +16,10 @@ const faqLd = {
   mainEntity: FAQ.map((q) => ({ "@type": "Question", name: q[0], acceptedAnswer: { "@type": "Answer", text: q[1] } })),
 };
 
-const ld = (o: object) => ({ __html: JSON.stringify(o).replace(/</g, "\\u003c") });
-
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={ld(storeLd)} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={ld(faqLd)} />
+      <JsonLd data={[storeLd(), faqLd]} />
       <Hero />
       <Promotions />
       <Categories />

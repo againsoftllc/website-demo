@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import HelpCenter from "@/components/contact/HelpCenter";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/help" },
   title: "Help Center",
   description: "Answers to common questions about ordering, delivery, payment, EMI and warranty at Ultra Technology.",
 };
@@ -10,6 +13,7 @@ export const metadata: Metadata = {
 export default function HelpPage() {
   return (
     <div className="wrap info-page">
+      <JsonLd data={pageLd("/help", "Help Center", metadata.description ?? undefined)} />
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Help Center</b></nav>
 
       <header className="tc-head">

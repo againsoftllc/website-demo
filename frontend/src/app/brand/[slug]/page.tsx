@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { brandNode, listingLd } from "@/lib/schema";
 import { notFound } from "next/navigation";
 import CategoryView, { type Query } from "@/components/shop/CategoryView";
-import { BRAND_LIST, brandBySlug } from "@/lib/brands";
+import { BRAND_LIST, brandBySlug, brandSlug } from "@/lib/brands";
+import { PRODUCTS } from "@/lib/products";
 
 export function generateStaticParams() {
   return BRAND_LIST.map((b) => ({ slug: b.slug }));
@@ -13,6 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/brand/[slug]">): 
   return {
     title: `${b.name} Price in Bangladesh`,
     description: `Buy genuine ${b.name} products with official warranty. ${b.count} products in stock, 0% EMI and fast delivery.`,
+    alternates: { canonical: `/brand/${b.slug}` },
   };
 }
 
@@ -26,5 +30,12 @@ export default async function BrandPage({ params, searchParams }: PageProps<"/br
     const v = sp[k];
     if (typeof v === "string") query[k] = v;
   }
-  return <CategoryView key={brand.slug} slug="all" brand={brand} query={query} />;
+  const ld = listingLd(`/brand/${brand.slug}`, `${brand.name} Products`, `Genuine ${brand.name} products with official warranty in Bangladesh.`,
+    PRODUCTS.filter((p) => brandSlug(p.brand) === brand.slug), [["Brands", "/brand"], [brand.name, `/brand/${brand.slug}`]], brandNode(brand));
+  return (
+    <>
+      <JsonLd data={ld} />
+      <CategoryView key={brand.slug} slug="all" brand={brand} query={query} />
+    </>
+  );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import JsonLd from "@/components/JsonLd";
 import { Stars } from "@/components/product/InfoTabs";
 import BuyBox from "@/components/product/BuyBox";
 import Gallery from "@/components/product/Gallery";
@@ -10,13 +11,15 @@ import { BUNDLES } from "@/lib/bundles";
 import { specRows } from "@/lib/compare";
 import { tk } from "@/lib/data";
 import { alsoBought, offerOf, overview, questions, rating, reviews, sku, summary, variantsOf, warranty } from "@/lib/productInfo";
-import { catBySlug, stockClass, type Product } from "@/lib/products";
+import { productLd } from "@/lib/schema";
+import { catBySlug, productHref, stockClass, type Product } from "@/lib/products";
 
 /* product page body; routed from src/app/[slug] */
 export function productMetadata(p: Product): Metadata {
   return {
     title: `${p.name} Price in Bangladesh`,
     description: `Buy ${p.name} at ${tk(p.price)} in Bangladesh. ${p.spec}. ${warranty(p)}, 0% EMI and fast delivery.`,
+    alternates: { canonical: productHref(p) },
   };
 }
 
@@ -29,27 +32,9 @@ export default function ProductView({ p }: { p: Product }) {
   const qa = questions(p);
   const offer = offerOf(p);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: p.name,
-    sku: sku(p),
-    brand: { "@type": "Brand", name: p.brand },
-    category: cat.name,
-    description: summary(p),
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "BDT",
-      price: p.price,
-      availability: `https://schema.org/${p.stock === "In stock" ? "InStock" : p.stock === "Pre-order" ? "PreOrder" : "OutOfStock"}`,
-      itemCondition: `https://schema.org/${p.condition === "New" ? "NewCondition" : p.condition === "Refurbished" ? "RefurbishedCondition" : "UsedCondition"}`,
-    },
-    ...(count ? { aggregateRating: { "@type": "AggregateRating", ratingValue: avg, reviewCount: count } } : {}),
-  };
-
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={productLd(p)} />
       <div className="wrap pd-page">
         <nav className="crumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link><span>/</span><Link href="/all">Hardware</Link><span>/</span><Link href={`/${p.cat}`}>{cat.name}</Link>

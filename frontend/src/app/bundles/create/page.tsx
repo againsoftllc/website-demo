@@ -3,6 +3,7 @@ import BundleCreator from "@/components/bundles/BundleCreator";
 import { CUSTOM_MIN, parseCustomIds, parseGiftIds, planFor } from "@/lib/bundles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/bundles/create" },
   title: "Create Your Own Bundle",
   description: "Build a 2, 3 or 4 product bundle, save up to 8% and choose free gifts. Add it to cart or share it with anyone.",
 };

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { listingLd } from "@/lib/schema";
 import { notFound } from "next/navigation";
 import ProductView, { productMetadata } from "@/components/product/ProductView";
 import CategoryView, { type Query } from "@/components/shop/CategoryView";
@@ -22,6 +24,8 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   return {
     title: `${name} Price in Bangladesh`,
     description: `Buy genuine ${name.toLowerCase()} at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.`,
+    // filtered, sorted and paged views all point at the plain listing
+    alternates: { canonical: `/${slug}` },
   };
 }
 
@@ -41,9 +45,15 @@ export default async function SlugPage({ params, searchParams }: PageProps<"/[sl
   }
 
   // remount on category/search change so filter state starts fresh
+  const cat = catBySlug(slug);
+  const name = cat?.name ?? "All Products";
+  const ld = listingLd(`/${slug}`, name, `Buy genuine ${name.toLowerCase()} at the best price in Bangladesh.`, cat ? PRODUCTS.filter((p) => p.cat === slug) : PRODUCTS, [[name, `/${slug}`]]);
   return (
-    <CategoryView key={`${slug}|${query.q ?? ""}|${query.brand ?? ""}`} slug={slug} query={query}>
-      {slug !== "all" && <PriceList slug={slug} />}
-    </CategoryView>
+    <>
+      <JsonLd data={ld} />
+      <CategoryView key={`${slug}|${query.q ?? ""}|${query.brand ?? ""}`} slug={slug} query={query}>
+        {slug !== "all" && <PriceList slug={slug} />}
+      </CategoryView>
+    </>
   );
 }

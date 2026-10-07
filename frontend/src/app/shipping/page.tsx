@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/shipping" },
   title: "Shipping & Delivery",
   description: "Ultra Technology delivery terms: cash on delivery inside Dhaka within 1–4 working days, and nationwide courier delivery across Bangladesh.",
 };
@@ -25,6 +28,7 @@ const ZONES: [string, string, ReactNode, string[]][] = [
 export default function ShippingPage() {
   return (
     <div className="wrap info-page">
+      <JsonLd data={pageLd("/shipping", "Shipping & Delivery", metadata.description ?? undefined)} />
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Shipping &amp; Delivery</b></nav>
 
       <header className="tc-head">

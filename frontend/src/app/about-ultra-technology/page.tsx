@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about-ultra-technology" },
   title: "About Ultratech",
   description: "Welcome to Ultra Technology — 2,000+ last generation products from the main technological brands. Trade License TRAD/DSCC/3373542019. Member of Bangladesh Computer Samity (BCS).",
 };
@@ -25,6 +28,7 @@ const HIGHLIGHTS: [string, string, string][] = [
 export default function AboutUltratechPage() {
   return (
     <div className="wrap info-page au-page">
+      <JsonLd data={pageLd("/about-ultra-technology", "About Ultra Technology", metadata.description ?? undefined, "AboutPage")} />
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>About Ultratech</b></nav>
 
       <div className="au-logo">

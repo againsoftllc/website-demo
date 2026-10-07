@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms-conditions" },
   title: "Terms & Conditions",
   description: "Terms and conditions for buying from Ultra Technology: pricing, payment, processing time, RMA claims, physical damage and warranty.",
 };
@@ -44,6 +47,7 @@ const SECTIONS: [string, string, ReactNode][] = [
 export default function TermsPage() {
   return (
     <div className="wrap info-page">
+      <JsonLd data={pageLd("/terms-conditions", "Terms & Conditions", metadata.description ?? undefined)} />
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Terms &amp; Conditions</b></nav>
       <header className="tc-head">
         <span className="eyebrow">Legal</span>

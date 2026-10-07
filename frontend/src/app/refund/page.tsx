@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/refund" },
   title: "Return & Refund Policy",
   description: "Ultra Technology return and refund policy: dead-on-arrival replacements, eligible returns, refund timelines and how to make a claim.",
 };
@@ -37,6 +40,7 @@ const SECTIONS: [string, string, ReactNode, string[]][] = [
 export default function RefundPage() {
   return (
     <div className="wrap info-page">
+      <JsonLd data={pageLd("/refund", "Return & Refund Policy", metadata.description ?? undefined)} />
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Return &amp; Refund</b></nav>
 
       <header className="tc-head">

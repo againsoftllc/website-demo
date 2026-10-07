@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRANCHES, directionsUrl, tel } from "@/lib/stores";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/warranty" },
   title: "Warranty & RMA",
   description: "How to claim warranty at Ultra Technology: manufacturer warranty coverage, what voids it, and the RMA process at our service center in Multiplan Center, Dhaka.",
 };
@@ -41,6 +44,7 @@ const SECTIONS: [string, string, ReactNode, string[]][] = [
 export default function WarrantyPage() {
   return (
     <div className="wrap info-page">
+      <JsonLd data={pageLd("/warranty", "Warranty & RMA", metadata.description ?? undefined)} />
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Warranty &amp; RMA</b></nav>
 
       <header className="tc-head">
