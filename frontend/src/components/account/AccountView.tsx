@@ -8,6 +8,8 @@ import { tk } from "@/lib/data";
 import { seedDemoOrders } from "@/lib/demoOrders";
 import { useAuth } from "../auth/AuthProvider";
 import UserAvatar, { toAvatar } from "../auth/UserAvatar";
+import ProductCard from "../shop/ProductCard";
+import { useWishlist } from "../wishlist/WishlistProvider";
 
 export type Tab = "dashboard" | "orders" | "wishlist" | "payments" | "profile";
 
@@ -86,6 +88,7 @@ function OrderList({ orders, onCancel, empty }: { orders: Order[]; onCancel?: (i
 
 export default function AccountView({ initialTab = "dashboard" }: { initialTab?: Tab }) {
   const { user, ready, signIn, signOut } = useAuth();
+  const wish = useWishlist();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -211,6 +214,10 @@ export default function AccountView({ initialTab = "dashboard" }: { initialTab?:
                   <Ic d='<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>' />
                   <span>Pay now</span>{unpaid.length > 0 && <em>{unpaid.length}</em>}
                 </button>
+                <button className="ac-tile" onClick={() => go("wishlist")}>
+                  <Ic d={TABS[2][2]} />
+                  <span>Wishlist</span>{wish.ids.length > 0 && <em>{wish.ids.length}</em>}
+                </button>
               </div>
             </>
           )}
@@ -225,13 +232,18 @@ export default function AccountView({ initialTab = "dashboard" }: { initialTab?:
 
           {tab === "wishlist" && (
             <section className="ac-card">
-              <div className="ac-h"><h2>Wishlist</h2></div>
-              <div className="ac-empty">
-                <Ic d={TABS[2][2]} />
-                <b>Your wishlist is empty</b>
-                <p>Save products you like and come back to them later.</p>
-                <Link href="/all" className="btn btn-red">Browse products</Link>
-              </div>
+              <div className="ac-h"><h2>Wishlist</h2>{wish.ids.length > 0 && <span className="ac-muted">{wish.ids.length} saved</span>}</div>
+              {/* the same cards as the shop: tap ♡ to remove, or add straight to the cart */}
+              {!wish.ready ? null : wish.products.length ? (
+                <div className="grid ac-wish">{wish.products.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+              ) : (
+                <div className="ac-empty">
+                  <Ic d={TABS[2][2]} />
+                  <b>Your wishlist is empty</b>
+                  <p>Tap the ♡ on any product to save it here.</p>
+                  <Link href="/all" className="btn btn-red">Browse products</Link>
+                </div>
+              )}
             </section>
           )}
 

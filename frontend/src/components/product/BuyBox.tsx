@@ -11,6 +11,7 @@ import BrandLogo from "../brands/BrandLogo";
 import { useCart } from "../cart/CartProvider";
 import CompareButton from "../compare/CompareButton";
 import { OfferTimer } from "../shop/Offer";
+import { useWishlist } from "../wishlist/WishlistProvider";
 import BundleDeal from "./BundleDeal";
 import EmiModal from "./EmiModal";
 import KeyFeatures from "./KeyFeatures";
@@ -32,7 +33,8 @@ export default function BuyBox({ p, offer, variants, brand, bundle, brandCount }
   const { add, setDrawer } = useCart();
   const router = useRouter();
   const [qty, setQty] = useState(1);
-  const [fav, setFav] = useState(false);
+  const wish = useWishlist();
+  const fav = wish.has(p.id);
   const [added, setAdded] = useState(false);
   const [emi, setEmi] = useState(false);
   const closeEmi = useCallback(() => setEmi(false), []);
@@ -84,7 +86,7 @@ export default function BuyBox({ p, offer, variants, brand, bundle, brandCount }
         <button className={`btn btn-red grow ${added ? "ok" : ""}`} disabled={out} onClick={() => { add(p.id, qty); setAdded(true); setDrawer(true); }}>
           {out ? "Out of stock" : added ? "Added to cart ✓" : "Add to cart →"}
         </button>
-        <button className={`icon-btn fav-btn ${fav ? "on" : ""}`} onClick={() => setFav((f) => !f)} aria-pressed={fav} aria-label="Add to wishlist">
+        <button className={`icon-btn fav-btn ${fav ? "on" : ""}`} onClick={() => wish.toggle(p.id)} aria-pressed={fav} aria-label={fav ? "Remove from wishlist" : "Add to wishlist"}>
           <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" /></svg>
         </button>
       </div>

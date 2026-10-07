@@ -81,6 +81,8 @@
 .ac-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:var(--s6) var(--s4)}
 .ac-empty>svg{width:40px;height:40px;color:var(--dim)}
 .ac-empty p{font-size:14px;color:var(--muted);margin-bottom:6px}
+/* wishlist: shop cards in the narrower account column — 3 a row on wide screens (smaller screens keep the shop grid's own steps) */
+@media(min-width:1201px){.ac-wish{grid-template-columns:repeat(3,1fr)}}
 
 /* side cards */
 .ac-full{width:100%;height:40px}
