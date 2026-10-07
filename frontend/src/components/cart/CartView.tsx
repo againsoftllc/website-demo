@@ -11,8 +11,6 @@ import { stockClass } from "@/lib/products";
 import { useCart } from "./CartProvider";
 import Qty from "./Qty";
 
-const VAT = 0.15;
-
 export default function CartView() {
   const { lines, count, subtotal, remove, clear, ready } = useCart();
   const router = useRouter();
@@ -25,7 +23,6 @@ export default function CartView() {
   const discount = discountFor(subtotal, promo?.code);
   const ship = delivery ? SHIPPING[delivery].fee : 0;
   const total = subtotal - discount + ship;
-  const exVat = Math.round(subtotal / (1 + VAT));
 
   const applyCode = () => {
     const c = code.trim().toUpperCase();
@@ -80,18 +77,17 @@ export default function CartView() {
           <aside className="cart-side">
             <div className="side-card sum">
               <h6 className="side-h">Summary · {count} item{count > 1 ? "s" : ""}</h6>
-              <div><span>Subtotal (excl. VAT)</span><span>{tk(exVat)}</span></div>
-              <div><span>VAT (15%)</span><span>{tk(subtotal - exVat)}</span></div>
+              <div><span>Subtotal</span><span>{tk(subtotal)}</span></div>
               {promo && <div className="disc"><span>Promo {promo.code}</span><span>−{tk(discount)}</span></div>}
               <div><span>Delivery</span><span>{delivery ? (ship ? tk(ship) : "Free") : "Not calculated"}</span></div>
               <div className="tot"><span>Total</span><b>{tk(total)}</b></div>
-              <button className="btn btn-red" onClick={() => {
+              <button className="btn btn-red go" onClick={() => {
                 const sp = new URLSearchParams();
                 if (promo) sp.set("coupon", promo.code);
                 if (delivery) sp.set("ship", delivery);
                 const s = sp.toString();
                 router.push(s ? `/checkout?${s}` : "/checkout");
-              }}>Proceed to checkout</button>
+              }}>Proceed to checkout<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
               <p className="emi-note">or from <b>{tk(Math.round(total / 12))}/mo</b> with 0% EMI</p>
             </div>
 

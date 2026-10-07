@@ -164,7 +164,10 @@ a.cat-banner{transition:transform .2s,box-shadow .2s}a.cat-banner:hover{transfor
 .sum .tot{color:var(--text);border-top:1px solid var(--line);margin-top:var(--s2);padding:var(--s4) 0;align-items:baseline}
 .sum .tot b{font-size:26px;font-weight:800}
 .sum .btn{width:100%}
-.emi-note{font-size:12px;color:var(--muted);text-align:center;margin-top:var(--s3)}.emi-note b{color:var(--text)}
+.sum .go{height:50px;margin-top:4px;font-size:15px;box-shadow:0 8px 20px -10px var(--red)}
+.sum .go svg{width:18px;height:18px;stroke-width:2.2;transition:transform .15s}
+.sum .go:hover{transform:translateY(-1px)}.sum .go:hover svg{transform:translateX(3px)}
+.sum .emi-note{font-size:12px;color:var(--muted);text-align:center;margin:var(--s3) 0 0}.sum .emi-note b{color:var(--text)}
 .inline{display:flex;gap:var(--s2)}.inline .btn{height:38px;padding:0 14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .inline .btn:disabled{opacity:.5;cursor:default}
 .note{font-size:13px;color:var(--muted);margin-top:var(--s3)}.note.good{color:var(--green)}.note.bad{color:var(--red)}

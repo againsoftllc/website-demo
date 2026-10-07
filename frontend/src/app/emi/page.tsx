@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BANKS, CARDS, TENURES, TERMS } from "@/lib/emi";
+import EmiBanks from "@/components/emi/EmiBanks";
+import { BANKS, TERMS } from "@/lib/emi";
 
 export const metadata: Metadata = {
   title: "EMI Details",
-  description: "Buy from Ultra Technology on EMI for up to 36 months with credit cards from 31+ banks. EMI terms, conditions, partner banks and charges.",
+  description: `Buy from Ultra Technology on EMI for up to 36 months with credit cards from ${BANKS.length} banks. EMI terms, conditions, partner banks and charges.`,
 };
 
 export default function EmiPage() {
@@ -32,37 +33,8 @@ export default function EmiPage() {
 
       <section className="emi-sec">
         <h2>Banks with EMI facility &amp; charges</h2>
-        <p className="emi-note">Tap a bank to see its SSLCOMMERZ EMI charge for each tenure and the supported card types.</p>
-        <div className="emi-banks">
-          {BANKS.map((b) => (
-            <details key={b.name} className="emi-bank">
-              <summary>
-                <span className="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M12 3 2 9h20z" /></svg></span>
-                <b>{b.name}</b>
-                <svg className="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
-              </summary>
-              {b.rates ? (
-                <div className="emi-detail">
-                  <div className="emi-table" role="table" aria-label={`${b.name} EMI charges`}>
-                    {TENURES.map((m, i) => (
-                      <div key={m} role="row" className={b.rates![i] == null ? "na" : ""}>
-                        <span role="cell">{m} months</span>
-                        <b role="cell">{b.rates![i] == null ? "N/A" : `${b.rates![i]}%`}</b>
-                      </div>
-                    ))}
-                  </div>
-                  {b.cards && (
-                    <ul className="emi-cards">
-                      {CARDS.map((c) => <li key={c} className={b.cards![c] ? "ok" : ""}><b>{c}</b>{b.cards![c] ? "Available" : "Not available"}</li>)}
-                    </ul>
-                  )}
-                </div>
-              ) : (
-                <p className="emi-detail emi-pending">Charge details for this bank are being updated. Call <a href="tel:+8801771833944">01771-833944</a> for the current rate.</p>
-              )}
-            </details>
-          ))}
-        </div>
+        <p className="emi-note">Find your card’s bank to see the SSLCOMMERZ EMI charge for each tenure. The charge is added to the product price.</p>
+        <EmiBanks />
       </section>
 
       <div className="tc-help emi-help">
