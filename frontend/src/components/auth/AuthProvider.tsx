@@ -4,12 +4,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { lockScroll } from "@/lib/scrollLock";
 
 export type Mode = "login" | "register";
-export type User = { name: string; email: string; /** profile photo as a small data URL */ avatar?: string };
+export type User = { name: string; email: string };
 
 type Auth = {
   user: User | null;
-  /** true once the saved session has been read, so pages can tell "signed out" from "not loaded yet" */
-  ready: boolean;
   signIn: (u: User) => void;
   signOut: () => void;
   modal: Mode | null;
@@ -23,7 +21,6 @@ const Ctx = createContext<Auth | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [modal, setModal] = useState<Mode | null>(null);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
@@ -31,7 +28,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (raw) setUser(JSON.parse(raw));
     } catch {}
-    setReady(true);
   }, []);
 
   useEffect(() => {
@@ -47,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try { localStorage.removeItem(KEY); } catch {}
   }, []);
 
-  const value = useMemo(() => ({ user, ready, signIn, signOut, modal, openModal: setModal }), [user, ready, signIn, signOut, modal]);
+  const value = useMemo(() => ({ user, signIn, signOut, modal, openModal: setModal }), [user, signIn, signOut, modal]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

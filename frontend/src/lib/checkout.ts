@@ -7,19 +7,8 @@ export const SHIPPING: Record<ShipKey, { label: string; fee: number; eta: string
   pickup: { label: "Pickup From Store", fee: 0, eta: "Ready in 2 hours", note: "Shop #511-512, Level 5, ECS Computer City, Multiplan Center." },
 };
 
-/** The 64 districts of Bangladesh, Dhaka first (the default); only Dhaka can use in-city delivery and cash on delivery. */
-export const DISTRICTS = [
-  "Dhaka",
-  "Bagerhat", "Bandarban", "Barguna", "Barishal", "Bhola", "Bogura", "Brahmanbaria", "Chandpur", "Chapainawabganj", "Chattogram",
-  "Chuadanga", "Cox's Bazar", "Cumilla", "Dinajpur", "Faridpur", "Feni", "Gaibandha", "Gazipur", "Gopalganj", "Habiganj",
-  "Jamalpur", "Jashore", "Jhalokathi", "Jhenaidah", "Joypurhat", "Khagrachhari", "Khulna", "Kishoreganj", "Kurigram", "Kushtia",
-  "Lakshmipur", "Lalmonirhat", "Madaripur", "Magura", "Manikganj", "Meherpur", "Moulvibazar", "Munshiganj", "Mymensingh", "Naogaon",
-  "Narail", "Narayanganj", "Narsingdi", "Natore", "Netrokona", "Nilphamari", "Noakhali", "Pabna", "Panchagarh", "Patuakhali",
-  "Pirojpur", "Rajbari", "Rajshahi", "Rangamati", "Rangpur", "Satkhira", "Shariatpur", "Sherpur", "Sirajganj", "Sunamganj",
-  "Sylhet", "Tangail", "Thakurgaon",
-];
-/** shipping that matches a district: Dhaka → in-city delivery, anywhere else → courier */
-export const shipFor = (district: string): ShipKey => (district === "Dhaka" ? "dhaka" : "outside");
+/** Divisions of Bangladesh; only Dhaka city can use in-city delivery and cash on delivery. */
+export const REGIONS = ["Dhaka", "Chattogram", "Rajshahi", "Khulna", "Barishal", "Sylhet", "Rangpur", "Mymensingh"];
 
 /** demo promo codes: code → % off the items subtotal */
 export const COUPONS: Record<string, number> = { ULTRA10: 10, WELCOME5: 5 };
@@ -36,17 +25,10 @@ export const EMI_MIN = 5000;
 
 export const discountFor = (subtotal: number, coupon?: string) => (coupon && COUPONS[coupon] ? Math.round((subtotal * COUPONS[coupon]) / 100) : 0);
 
-export type OrderStatus = "pending" | "processing" | "completed" | "cancelled";
-export const ORDER_STATUS: Record<OrderStatus, string> = { pending: "Pending", processing: "Processing", completed: "Completed", cancelled: "Cancelled" };
-
 export type Order = {
   id: string;
   date: string;
   name: string;
-  /** the signed-in account (or the email typed at checkout) — the account dashboard lists orders by it */
-  email?: string;
-  status?: OrderStatus;
-  paid?: boolean;
   phone: string;
   total: number;
   items: { name: string; qty: number; price: number }[];
