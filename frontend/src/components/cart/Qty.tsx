@@ -6,7 +6,8 @@ export default function Qty({ id, qty }: { id: string; qty: number }) {
   const { setQty } = useCart();
   return (
     <div className="qty">
-      <button onClick={() => setQty(id, qty - 1)} aria-label="Decrease quantity">−</button>
+      {/* never drops below 1 — removing a line is its own button */}
+      <button onClick={() => setQty(id, Math.max(qty - 1, 1))} disabled={qty <= 1} aria-label="Decrease quantity">−</button>
       <input
         value={qty}
         inputMode="numeric"

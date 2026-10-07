@@ -69,7 +69,7 @@ export default function CartView() {
                   </div>
                   <div className="cr">
                     <b>{tk(p.price * p.qty)}</b>
-                    <button className="rm-link" onClick={() => remove(p.key)}>Remove</button>
+                    <button type="button" className="rm-link" onClick={() => remove(p.key)}><svg viewBox="0 0 24 24" aria-hidden><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" /></svg>Remove</button>
                   </div>
                 </li>
               ))}
