@@ -56,7 +56,7 @@ export default function ShippingPage() {
 
       <div className="tc-help emi-help">
         <b>Questions about your delivery?</b>
-        <p>Call <a href="tel:+8801771833944">01771-833944</a> (10am–8pm, Tuesday closed). Also see our <Link href="/terms#processing">processing time</Link> and <Link href="/emi">EMI details</Link>.</p>
+        <p>Call <a href="tel:+8801771833944">01771-833944</a> (10am–8pm, Tuesday closed). Also see our <Link href="/terms-conditions#processing">processing time</Link> and <Link href="/emi">EMI details</Link>.</p>
       </div>
     </div>
   );

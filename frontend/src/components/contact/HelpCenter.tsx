@@ -15,14 +15,14 @@ const FAQS: Faq[] = [
   faq("Delivery", "Do you deliver outside Dhaka?", "Yes, we ship to every part of Bangladesh by courier. The full price or a part of it must be paid in advance to book the product, and courier and conditional-payment charges are paid by the customer.", <p>Yes, we ship to every part of Bangladesh by courier. The full price or a part of it must be paid in advance to book the product, and courier and conditional-payment charges are paid by the customer. <Link href="/shipping">Shipping &amp; Delivery terms →</Link></p>),
   faq("Delivery", "How much is the delivery charge?", "Delivery charge depends on the product, its size and your location. Outside Dhaka it also depends on the courier service."),
   faq("Payment", "Which payment methods do you accept?", "Cash on delivery inside Dhaka, and online payment by bKash, Nagad, Rocket, VISA, Mastercard, AMEX and DBBL Nexus through the SSLCOMMERZ payment gateway."),
-  faq("Payment", "How long does a refund take?", "Refunds can take 10–15 working days and may incur extra charges. Gateway charges deducted during the original payment are not refunded.", <p>Refunds can take <b>10–15 working days</b> and may incur extra charges. Gateway charges deducted during the original payment are not refunded. <Link href="/terms#payment">Payment terms →</Link></p>),
+  faq("Payment", "How long does a refund take?", "Refunds can take 10–15 working days and may incur extra charges. Gateway charges deducted during the original payment are not refunded.", <p>Refunds can take <b>10–15 working days</b> and may incur extra charges. Gateway charges deducted during the original payment are not refunded. <Link href="/terms-conditions#payment">Payment terms →</Link></p>),
   faq("EMI", "Can I buy on EMI?", "Yes. Any product above ৳5,000 can be bought on EMI for 3 to 36 months (depending on the bank), online or in store, using a credit card.", <p>Yes. Any product above <b>৳5,000</b> can be bought on EMI for 3 to 36 months (depending on the bank), online or in store, using a credit card. <Link href="/emi">EMI details &amp; banks →</Link></p>),
   faq("EMI", "Is there a charge for EMI?", "Yes. SSLCOMMERZ applies an EMI charge that varies with the tenure and the bank. See the EMI page for each bank's rates."),
   faq("EMI", "Can I use a debit card for EMI?", "No. EMI is only available on credit cards from our partner banks."),
-  faq("Warranty", "How do I claim warranty?", "Bring or send the product with proof of purchase (invoice or cash receipt) to our RMA & Service Center, Suite 1413, Level 14, Multiplan Center. Return delivery charges for warranty service are paid by the customer.", <p>Bring or send the product with proof of purchase (invoice or cash receipt) to our <Link href="/contact#service">RMA &amp; Service Center</Link>, Suite 1413, Level 14, Multiplan Center. Return delivery charges for warranty service are paid by the customer.</p>),
+  faq("Warranty", "How do I claim warranty?", "Bring or send the product with proof of purchase (invoice or cash receipt) to our RMA & Service Center, Suite 1413, Level 14, Multiplan Center. Return delivery charges for warranty service are paid by the customer.", <p>Bring or send the product with proof of purchase (invoice or cash receipt) to our <Link href="/contact-us#service">RMA &amp; Service Center</Link>, Suite 1413, Level 14, Multiplan Center. Return delivery charges for warranty service are paid by the customer.</p>),
   faq("Warranty", "What voids the warranty?", "Physical damage, burn cases, improper installation, removed or tampered stickers, and damage from liquid or mishandling void the warranty."),
-  faq("Warranty", "Who provides the warranty?", "Products carry the original manufacturer's warranty. Ultra Technology passes the manufacturer's warranty through to you.", <p>Products carry the original manufacturer&apos;s warranty. Ultra Technology passes the manufacturer&apos;s warranty through to you. <Link href="/terms#warranty">Warranty terms →</Link></p>),
-  faq("Store", "Where is your showroom and when is it open?", "Shop #511-512, Level 5, ECS Computer City, Multiplan Center, New Elephant Road, Dhaka-1205. Open Wednesday to Monday, 10am – 8pm; closed on Tuesday.", <p>Shop #511-512, Level 5, ECS Computer City, Multiplan Center, New Elephant Road, Dhaka-1205. Open Wednesday to Monday, 10am – 8pm; closed on Tuesday. <Link href="/contact#stores">Get directions →</Link></p>),
+  faq("Warranty", "Who provides the warranty?", "Products carry the original manufacturer's warranty. Ultra Technology passes the manufacturer's warranty through to you.", <p>Products carry the original manufacturer&apos;s warranty. Ultra Technology passes the manufacturer&apos;s warranty through to you. <Link href="/terms-conditions#warranty">Warranty terms →</Link></p>),
+  faq("Store", "Where is your showroom and when is it open?", "Shop #511-512, Level 5, ECS Computer City, Multiplan Center, New Elephant Road, Dhaka-1205. Open Wednesday to Monday, 10am – 8pm; closed on Tuesday.", <p>Shop #511-512, Level 5, ECS Computer City, Multiplan Center, New Elephant Road, Dhaka-1205. Open Wednesday to Monday, 10am – 8pm; closed on Tuesday. <Link href="/contact-us#stores">Get directions →</Link></p>),
 ];
 
 const CATS = ["All", ...Array.from(new Set(FAQS.map((f) => f.cat)))];
@@ -30,8 +30,8 @@ const CATS = ["All", ...Array.from(new Set(FAQS.map((f) => f.cat)))];
 const TOPICS: [string, string, string, ReactNode][] = [
   ["/shipping", "Shipping & Delivery", "Delivery times, COD and courier", <path key="p" d="M1 6h14v11H1zM15 10h4l3 3v4h-7" />],
   ["/emi", "EMI Details", "Banks, tenures and charges", <path key="p" d="M2 5h20v14H2zM2 10h20" />],
-  ["/terms#warranty", "Warranty & RMA", "Claims and what's covered", <path key="p" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" />],
-  ["/terms#payment", "Payments & Refunds", "Gateway, refunds and timelines", <path key="p" d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />],
+  ["/terms-conditions#warranty", "Warranty & RMA", "Claims and what's covered", <path key="p" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" />],
+  ["/terms-conditions#payment", "Payments & Refunds", "Gateway, refunds and timelines", <path key="p" d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />],
 ];
 
 export default function HelpCenter() {
@@ -75,7 +75,7 @@ export default function HelpCenter() {
             ))}
           </div>
         ) : (
-          <p className="hc-empty">No answers match “{q}”. Try another word, or <Link href="/contact">contact us</Link> directly.</p>
+          <p className="hc-empty">No answers match “{q}”. Try another word, or <Link href="/contact-us">contact us</Link> directly.</p>
         )}
       </section>
     </>

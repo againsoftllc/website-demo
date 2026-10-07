@@ -68,7 +68,7 @@ export default function RefundPage() {
 
       <div className="tc-help emi-help">
         <b>Need to return something?</b>
-        <p>Call Online Support at <a href="tel:+8801898883491">01898-883491</a> or Warranty at <a href="tel:+8801898883486">01898-883486</a> (10am–8pm, Tuesday closed). Also see our <Link href="/terms#warranty">warranty terms</Link> and <Link href="/shipping">shipping details</Link>.</p>
+        <p>Call Online Support at <a href="tel:+8801898883491">01898-883491</a> or Warranty at <a href="tel:+8801898883486">01898-883486</a> (10am–8pm, Tuesday closed). Also see our <Link href="/terms-conditions#warranty">warranty terms</Link> and <Link href="/shipping">shipping details</Link>.</p>
       </div>
     </div>
   );

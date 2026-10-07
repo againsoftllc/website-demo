@@ -39,7 +39,7 @@ export default function EmiPage() {
 
       <div className="tc-help emi-help">
         <b>Need help choosing an EMI plan?</b>
-        <p>Call <a href="tel:+8801771833944">01771-833944</a> or visit our showroom at Multiplan Center. Also see our <Link href="/terms#payment">Payment Terms</Link>.</p>
+        <p>Call <a href="tel:+8801771833944">01771-833944</a> or visit our showroom at Multiplan Center. Also see our <Link href="/terms-conditions#payment">Payment Terms</Link>.</p>
       </div>
     </div>
   );

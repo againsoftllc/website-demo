@@ -67,7 +67,7 @@ export default function TermsPage() {
               {body}
             </section>
           ))}
-          <p className="tc-foot">Also see: <Link href="/privacy">Privacy Policy</Link> · <Link href="/about">About Ultra Technology</Link></p>
+          <p className="tc-foot">Also see: <Link href="/privacy-policy">Privacy Policy</Link> · <Link href="/about-ultra-technology">About Ultra Technology</Link></p>
         </article>
       </div>
     </div>

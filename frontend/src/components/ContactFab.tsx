@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { WhatsApp } from "./Icon";
+import { MESSENGER_URL } from "@/lib/socials";
 import { waLink } from "@/lib/stores";
-
-const MESSENGER_URL = "https://m.me/ultratechbd"; // TODO: confirm the Facebook page username
 
 export default function ContactFab() {
   const [open, setOpen] = useState(false);

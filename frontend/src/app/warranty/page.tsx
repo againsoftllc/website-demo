@@ -72,7 +72,7 @@ export default function WarrantyPage() {
 
       <div className="tc-help emi-help">
         <b>Need warranty support?</b>
-        <p>Call Warranty at <a href={tel("01898-883486")}>01898-883486</a> or the Service Center at <a href={tel(SERVICE.phone)}>{SERVICE.phone}</a>. Also see our <Link href="/terms#warranty">warranty terms</Link> and <Link href="/refund">Return &amp; Refund Policy</Link>.</p>
+        <p>Call Warranty at <a href={tel("01898-883486")}>01898-883486</a> or the Service Center at <a href={tel(SERVICE.phone)}>{SERVICE.phone}</a>. Also see our <Link href="/terms-conditions#warranty">warranty terms</Link> and <Link href="/refund">Return &amp; Refund Policy</Link>.</p>
       </div>
     </div>
   );

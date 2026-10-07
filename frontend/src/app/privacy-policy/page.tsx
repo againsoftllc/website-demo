@@ -69,7 +69,7 @@ export default function PrivacyPage() {
               {body}
             </section>
           ))}
-          <p className="tc-foot">Also see: <Link href="/terms">Terms &amp; Conditions</Link> · <Link href="/about">About Ultra Technology</Link></p>
+          <p className="tc-foot">Also see: <Link href="/terms-conditions">Terms &amp; Conditions</Link> · <Link href="/about-ultra-technology">About Ultra Technology</Link></p>
         </article>
       </div>
     </div>
