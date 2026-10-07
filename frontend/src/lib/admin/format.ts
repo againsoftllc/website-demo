@@ -1,7 +1,7 @@
 export const slugify = (s: string) => s.toLowerCase().replace(/["']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /* categories and products both live at /{slug}, so a slug can't take the name of a top-level page in src/app */
-export const RESERVED_SLUGS = new Set(["all", "about", "admin", "blog", "brands", "bundles", "cart", "category", "checkout", "compare", "contact", "emi", "help", "login", "pc-builder", "privacy", "product", "refund", "register", "shipping", "terms", "warranty"]);
+export const RESERVED_SLUGS = new Set(["all", "about", "about-ultra-technology", "admin", "blog", "brands", "bundles", "cart", "category", "checkout", "compare", "contact", "emi", "help", "login", "pc-builder", "privacy", "product", "refund", "register", "shipping", "terms", "warranty"]);
 
 /** 1,284 → "1.3K", 4_200_000 → "4.2M" */
 export const compact = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);

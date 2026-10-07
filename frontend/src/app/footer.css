@@ -94,7 +94,7 @@ footer::after{content:"";position:absolute;z-index:-1;top:-220px;left:50%;width:
 .totop{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid #2A2A31;color:#A1A1AA;background:#111114;transition:.2s}
 .totop:hover{border-color:var(--red);color:#fff;background:var(--red);transform:translateY(-3px)}
 .totop svg{width:18px;height:18px}
-.f-mark{font-size:clamp(64px,17vw,240px);font-weight:800;letter-spacing:-.05em;line-height:.78;text-align:center;margin-top:var(--s4);user-select:none;pointer-events:none;background:linear-gradient(180deg,#1f1f25 0%,rgba(31,31,37,0) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.f-mark{font-size:clamp(48px,12vw,170px);font-weight:800;letter-spacing:-.05em;line-height:.78;text-align:center;margin-top:var(--s4);user-select:none;pointer-events:none;background:linear-gradient(180deg,#1f1f25 0%,rgba(31,31,37,0) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .f-mark span{background:linear-gradient(180deg,rgba(227,18,27,.35) 0%,rgba(227,18,27,0) 85%);-webkit-background-clip:text;background-clip:text}
 
 @media(max-width:1100px){.f-visit{grid-template-columns:1fr}}

@@ -65,7 +65,10 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 .drop a:hover{background:var(--s-2);color:var(--text)}.drop svg{width:17px;height:17px}
 .drop-sub{position:relative}
 .drop-sub .sub-chev{margin-left:auto;width:14px !important;height:14px !important;color:var(--dim)}
-.drop-fly{visibility:hidden;opacity:0;transform:translateX(6px);transition:.15s;position:absolute;right:calc(100% + 8px);top:-8px;width:300px;display:grid;gap:var(--s2);padding:var(--s2);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 24px 48px rgba(0,0,0,.45)}
+/* branches side by side, bottom-aligned with the Store Location row so the card sits beside the menu, not below it */
+.drop-fly{visibility:hidden;opacity:0;transform:translateX(6px);transition:.15s;position:absolute;right:calc(100% + 8px);bottom:-8px;display:grid;grid-template-columns:repeat(2,270px);gap:var(--s2);padding:var(--s2);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 24px 48px rgba(0,0,0,.45)}
+/* too narrow for two side by side: stack them — still bottom-aligned, so the column grows upward beside the menu */
+@media(max-width:1240px){.drop-fly{grid-template-columns:280px}}
 .drop-fly::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:12px}
 .drop-sub:hover .drop-fly,.drop-sub:focus-within .drop-fly{visibility:visible;opacity:1;transform:none}
 .drop-sub:hover>a{background:var(--s-2);color:var(--text)}

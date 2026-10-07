@@ -157,3 +157,54 @@
  .emi-table>div{padding:8px 4px}.emi-table b{font-size:14px}
  .ab-hero{padding:var(--s6) var(--s5)}.ab-stats{grid-template-columns:1fr}.ab-visit-btns{grid-template-columns:1fr;width:100%}
 }
+
+/* ===== /about-ultra-technology — centred logo, headings with a grey arc, key facts, highlight row, membership, contact pill ===== */
+.au-logo{display:flex;justify-content:center;margin:var(--s5) 0 var(--s6)}
+.au-logo img{display:block;width:auto;height:84px}
+[data-theme=dark] .au-logo .logo-light,[data-theme=light] .au-logo .logo-dark{display:none}
+.au-body{max-width:880px;margin-inline:auto}
+.au-sec{margin-bottom:var(--s7)}
+.au-sec p{font-size:15px;line-height:1.85;color:var(--muted);margin-bottom:var(--s3)}
+.au-sec p b{color:var(--text)}
+.au-lead{color:var(--text) !important}
+/* heading: red eyebrow over a light/bold title, with a thick grey arc tucked behind its top-left corner */
+.au-h{position:relative;isolation:isolate;padding-top:14px;margin-bottom:var(--s4)}
+.au-h::before{content:"";position:absolute;z-index:-1;left:-22px;top:-4px;width:50px;height:50px;border-radius:50%;border:9px solid transparent;border-top-color:color-mix(in srgb,var(--text) 16%,transparent);border-left-color:color-mix(in srgb,var(--text) 16%,transparent);transform:rotate(8deg)}
+.au-h .eyebrow{color:var(--red);font-weight:800}
+.au-h h1,.au-h h2{font-size:26px;font-weight:500;letter-spacing:-.01em;margin-top:4px}
+.au-h b{font-weight:800}
+/* key facts: red dot · label : value */
+.au-facts{width:fit-content;min-width:min(100%,460px);margin:0 auto var(--s7)}
+.au-facts h2{font-size:14px;font-weight:800;margin-bottom:var(--s3)}
+.au-facts dl{display:grid;gap:12px}
+.au-facts dl>div{display:grid;grid-template-columns:170px 1fr;gap:14px;font-size:13.5px}
+.au-facts dt{position:relative;padding:0 14px 0 20px;color:var(--muted)}
+.au-facts dt::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.au-facts dt::after{content:":";position:absolute;right:0}
+.au-facts dd{font-weight:700;color:var(--text);overflow-wrap:anywhere}
+/* highlight row: big red number or outlined red icon over a short label */
+.au-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s4);margin-bottom:var(--s7);padding:var(--s6) 0;border-block:1px solid var(--line);text-align:center}
+.au-stats>div{display:grid;justify-items:center;align-content:start;gap:10px}
+.au-stats strong{font-size:34px;line-height:44px;font-weight:800;color:var(--red);letter-spacing:-.02em}
+.au-stats svg{width:44px;height:44px;color:var(--red);stroke-width:1.5}
+.au-stats span{font-size:13px;color:var(--muted)}.au-stats em{font-style:normal;font-weight:800;color:var(--text)}
+/* membership: round logo with a red + grey arc and a ring, text beside it */
+.au-mem{display:grid;grid-template-columns:auto 1fr;gap:var(--s7);align-items:center;padding-left:var(--s4);margin-top:var(--s7)}
+.au-mem-logo{position:relative;width:150px;height:150px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 7px var(--bg),0 0 0 8px var(--line),0 0 0 15px var(--bg),0 0 0 16px var(--line)}
+.au-mem-logo::before{content:"";position:absolute;left:-26px;top:-26px;width:72px;height:72px;border-radius:50%;border:12px solid transparent;border-top-color:var(--red);border-left-color:color-mix(in srgb,var(--text) 22%,transparent);transform:rotate(-20deg)}
+.au-mem-logo img{width:68%;height:auto;position:relative}
+.au-mem b{display:block;color:var(--red);font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:var(--s2)}
+.au-mem p{margin:0}.au-mem p em{font-style:normal;font-weight:700;color:var(--text)}
+/* outlined red pill */
+.au-cta{display:flex;justify-content:center;margin-bottom:var(--s7)}
+.au-contact{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 36px;border:1.5px solid var(--red);border-radius:999px;color:var(--red);font-size:16px;font-weight:600;transition:background .15s,color .15s}
+.au-contact svg{width:18px;height:18px}
+.au-contact:hover{background:var(--red);color:#fff}
+@media(max-width:680px){
+ .au-logo img{height:64px}
+ .au-h::before{left:-10px}
+ .au-h h1,.au-h h2{font-size:22px}
+ .au-facts dl>div{grid-template-columns:1fr;gap:2px}.au-facts dt::after{content:none}.au-facts dd{padding-left:20px}
+ .au-stats{grid-template-columns:repeat(2,1fr);row-gap:var(--s6)}
+ .au-mem{grid-template-columns:1fr;justify-items:center;text-align:center;gap:var(--s6);padding-left:0}
+}
