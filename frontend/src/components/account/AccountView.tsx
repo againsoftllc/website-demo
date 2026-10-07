@@ -219,7 +219,7 @@ export default function AccountView({ initialTab = "dashboard" }: { initialTab?:
             <section className="ac-card">
               <div className="ac-h"><h2>My orders</h2><span className="ac-muted">{orders.length} total</span></div>
               <OrderList orders={orders} onCancel={cancel} empty="No orders yet. Place your first order from the shop." />
-              {!orders.length && <div className="ac-ctas"><Link href="/category/all" className="btn btn-red">Start shopping</Link>{demoBtn}</div>}
+              {!orders.length && <div className="ac-ctas"><Link href="/all" className="btn btn-red">Start shopping</Link>{demoBtn}</div>}
             </section>
           )}
 
@@ -230,7 +230,7 @@ export default function AccountView({ initialTab = "dashboard" }: { initialTab?:
                 <Ic d={TABS[2][2]} />
                 <b>Your wishlist is empty</b>
                 <p>Save products you like and come back to them later.</p>
-                <Link href="/category/all" className="btn btn-red">Browse products</Link>
+                <Link href="/all" className="btn btn-red">Browse products</Link>
               </div>
             </section>
           )}
@@ -312,7 +312,7 @@ export default function AccountView({ initialTab = "dashboard" }: { initialTab?:
             <div className="ac-links">
               <button onClick={() => go("profile")}>Account profile</button>
               <Link href="/help">Help center</Link>
-              <Link href="/contact">Contact support</Link>
+              <Link href="/contact-us">Contact support</Link>
             </div>
           </section>
         </aside>
