@@ -3,6 +3,8 @@ import AuthPage from "@/components/auth/AuthPage";
 
 export const metadata: Metadata = { title: "Create Account" };
 
-export default function RegisterPage() {
-  return <AuthPage mode="register" />;
+/** ?next=… is kept when switching between login and register */
+export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
+  const { next } = await searchParams;
+  return <AuthPage mode="register" next={typeof next === "string" ? next : undefined} />;
 }

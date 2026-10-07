@@ -37,4 +37,7 @@ export const PHONES: [string, string][] = [
 
 export const tel = (n: string) => `tel:+88${n.replace(/-/g, "")}`;
 export const WA_NUMBER = "8801771833944";
-export const waLink = (text: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+/** the store's WhatsApp chat (footer, socials) */
+export const WA_URL = `https://api.whatsapp.com/send?phone=${WA_NUMBER}`;
+/** the same chat with a message typed in for the customer */
+export const waLink = (text: string) => `${WA_URL}&text=${encodeURIComponent(text)}`;

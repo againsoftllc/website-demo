@@ -22,7 +22,7 @@ export default function HelpPage() {
 
       <div className="tc-help emi-help hc-still">
         <b>Still need help?</b>
-        <p>Call <a href="tel:+8801898883491">01898-883491</a> (Online Support) or visit our <Link href="/contact">Contact page</Link> to message us on WhatsApp.</p>
+        <p>Call <a href="tel:+8801898883491">01898-883491</a> (Online Support) or visit our <Link href="/contact-us">Contact page</Link> to message us on WhatsApp.</p>
       </div>
     </div>
   );

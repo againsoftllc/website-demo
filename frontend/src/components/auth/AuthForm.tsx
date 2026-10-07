@@ -126,7 +126,7 @@ export default function AuthForm({ mode, onSwitch, onDone }: { mode: Mode; onSwi
           <label className={`agree ${errs.terms ? "err" : ""}`}>
             <input type="checkbox" checked={f.terms} onChange={(e) => set("terms")(e.target.checked)} />
             <span className="box" />
-            <span>I agree to the <Link href="/terms" target="_blank">Terms &amp; Conditions</Link> and <Link href="/privacy" target="_blank">Privacy Policy</Link></span>
+            <span>I agree to the <Link href="/terms-conditions" target="_blank">Terms &amp; Conditions</Link> and <Link href="/privacy-policy" target="_blank">Privacy Policy</Link></span>
           </label>
         </>
       ) : (

@@ -15,7 +15,7 @@ const MAX_COLS = 8;
 /** link suggestions besides the category pages */
 const PAGES: [string, string][] = [
   ["/all", "All products"], ["/pc-builder", "PC Builder"], ["/bundles", "Bundle offers"], ["/bundles/create", "Make a bundle"],
-  ["/brand", "Brands"], ["/blog", "Blog"], ["/emi", "EMI"], ["/contact", "Contact"],
+  ["/brand", "Brands"], ["/blog", "Blog"], ["/emi", "EMI"], ["/contact-us", "Contact"],
 ];
 
 const move = <T,>(a: T[], i: number, d: number) => { const n = [...a]; [n[i], n[i + d]] = [n[i + d], n[i]]; return n; };

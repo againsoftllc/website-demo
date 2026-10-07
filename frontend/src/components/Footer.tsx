@@ -5,6 +5,7 @@ import { StoreStatus, ToTop } from "./FooterExtras";
 import { WhatsApp } from "./Icon";
 import BottomNav from "./BottomNav";
 import ContactFab from "./ContactFab";
+import { FACEBOOK_URL, WHATSAPP_URL, YOUTUBE_URL } from "@/lib/socials";
 import { BRANCHES, PHONES, directionsUrl, tel } from "@/lib/stores";
 import PaymentLogos from "./PaymentLogos";
 
@@ -81,18 +82,15 @@ export default function Footer() {
           </div>
 
           <div className="f-main">
-            <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><a className="l">Track Order</a><Link href="/shipping" className="l">Shipping &amp; Delivery</Link><Link href="/emi" className="l">EMI Details</Link><Link href="/warranty" className="l">Warranty &amp; RMA</Link><Link href="/refund" className="l">Refund &amp; Returns</Link></nav>
-            <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about" className="l">About Ultratech</Link><Link href="/contact" className="l">Contact Us</Link><Link href="/help" className="l">Help Center</Link><Link href="/blog" className="l">Blog</Link></nav>
+            <nav aria-label="Customer service"><h5>CUSTOMER SERVICE</h5><Link href="/account?tab=orders" className="l">Track Order</Link><Link href="/shipping" className="l">Shipping &amp; Delivery</Link><Link href="/emi" className="l">EMI Details</Link><Link href="/warranty" className="l">Warranty &amp; RMA</Link><Link href="/refund" className="l">Refund &amp; Returns</Link></nav>
+            <nav aria-label="Company"><h5>COMPANY</h5><Link href="/about-ultra-technology" className="l">About Ultratech</Link><Link href="/contact-us" className="l">Contact Us</Link><Link href="/help" className="l">Help Center</Link><Link href="/blog" className="l">Blog</Link></nav>
             <nav aria-label="Important links" className="f-links"><h5>IMPORTANT LINKS</h5><Link href="/pc-builder" className="l">PC Builder</Link><Link href="/brand" className="l">Brands</Link><Link href="/#deals" className="l">Deal Zone</Link><Link href="/bundles" className="l">Bundle Deals</Link><Link href="/compare" className="l">Compare Products</Link></nav>
             <div className="f-follow">
               <h5>FOLLOW US</h5>
               <div className="soc">
-                <a style={{ background: "#1877F2" }} aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg></a>
-                <a style={{ background: "#FF0000" }} aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M22.5 6.4a2.8 2.8 0 0 0-2-2C18.9 4 12 4 12 4s-6.9 0-8.5.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 5.6 2.8 2.8 0 0 0 2 2c1.6.4 8.5.4 8.5.4s6.9 0 8.5-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-5.6z" /><path d="m10 15 5-3-5-3z" /></svg></a>
-                <a style={{ background: "#25D366" }} aria-label="WhatsApp"><WhatsApp /></a>
-                <a style={{ background: "linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)" }} aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /></svg></a>
-                <a style={{ background: "#222" }} aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V2c1 3 3 4 6 4" /></svg></a>
-              </div>
+                <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" style={{ background: "#1877F2" }} aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg></a>
+                <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" style={{ background: "#FF0000" }} aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M22.5 6.4a2.8 2.8 0 0 0-2-2C18.9 4 12 4 12 4s-6.9 0-8.5.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 5.6 2.8 2.8 0 0 0 2 2c1.6.4 8.5.4 8.5.4s6.9 0 8.5-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-5.6z" /><path d="m10 15 5-3-5-3z" /></svg></a>
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" style={{ background: "#25D366" }} aria-label="WhatsApp"><WhatsApp /></a>              </div>
               <h5 className="f-mem-h">MEMBERSHIP</h5>
               <ul className="f-members">
                 {MEMBERSHIPS.map(([src, short, full, w, h]) => (
@@ -104,12 +102,12 @@ export default function Footer() {
 
           <div className="f-pay">
             <h5>PAYMENT METHODS</h5>
-            <PaymentLogos extra={<i className="emi">EMI · 29 Banks</i>} />
+            <PaymentLogos />
           </div>
 
           <div className="f-bot">
             <span className="fb-copy">© 2026 Ultra Technology. All rights reserved.</span>
-            <nav className="fb-links" aria-label="Legal"><Link href="/terms">Terms &amp; Conditions</Link><span aria-hidden>·</span><Link href="/terms#payment">Payment Terms</Link><span aria-hidden>·</span><Link href="/privacy">Privacy Policy</Link><span aria-hidden>·</span><a>Sitemap</a></nav>
+            <nav className="fb-links" aria-label="Legal"><Link href="/terms-conditions">Terms &amp; Conditions</Link><span aria-hidden>·</span><Link href="/terms-conditions#payment">Payment Terms</Link><span aria-hidden>·</span><Link href="/privacy-policy">Privacy Policy</Link><span aria-hidden>·</span><a>Sitemap</a></nav>
             <span className="fb-dev">Developed by&nbsp;<a href="https://againsoft.com" target="_blank" rel="noopener" className="dev">Againsoft</a><ToTop /></span>
           </div>
           <div className="f-mark" aria-hidden>ULTRA<span>TECH</span></div>

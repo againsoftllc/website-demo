@@ -11,13 +11,12 @@ const LOGOS: [string, string, number][] = [
   ["dbbl", "DBBL Nexus", 157],
 ];
 
-export default function PaymentLogos({ extra }: { extra?: React.ReactNode }) {
+export default function PaymentLogos() {
   return (
     <div className="pays">
       {LOGOS.map(([f, alt, w]) => (
         <i key={f} title={alt}><Image src={`/payments/${f}.png`} alt={alt} width={w} height={96} /></i>
       ))}
-      {extra}
     </div>
   );
 }

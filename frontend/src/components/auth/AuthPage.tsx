@@ -12,9 +12,13 @@ const PERKS = [
   ["Warranty in one place", "Invoices and RMA claims, always handy", '<path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>'],
 ];
 
-export default function AuthPage({ mode }: { mode: Mode }) {
+/** where to go after signing in: only a path on this site ("/account?tab=orders"), never "//other.site" or "https://…" */
+const safeNext = (next?: string) => (next?.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : undefined);
+
+export default function AuthPage({ mode, next: rawNext }: { mode: Mode; next?: string }) {
   const router = useRouter();
   const reg = mode === "register";
+  const next = safeNext(rawNext);
 
   return (
     <div className="wrap auth-page">
@@ -35,7 +39,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
 
       <section className="auth-card">
         <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>{reg ? "Register" : "Login"}</b></nav>
-        <AuthForm mode={mode} onSwitch={(m) => router.push(`/${m}`)} onDone={() => router.push("/account")} />
+        <AuthForm mode={mode} onSwitch={(m) => router.push(next ? `/${m}?next=${encodeURIComponent(next)}` : `/${m}`)} onDone={() => router.push(next ?? "/account")} />
       </section>
     </div>
   );

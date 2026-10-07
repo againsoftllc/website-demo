@@ -10,12 +10,12 @@ import { AdIcon } from "./icons";
 import { useToast } from "./Toast";
 import { Card, ErrorBox, Note, Order, PageHead, Skeleton, SourceTag, Toggle, useUnsaved } from "./ui";
 
-/** "01771-833944" → https://wa.me/8801771833944 ; anything else is returned trimmed */
+/** "01771-833944" → https://api.whatsapp.com/send?phone=8801771833944 ; anything else is returned trimmed */
 function normalise(key: SocialKey, url: string) {
   const v = url.trim();
   if (key === "whatsapp" && /^\+?[\d\s-]{10,}$/.test(v)) {
     const d = v.replace(/\D/g, "");
-    return `https://wa.me/${d.startsWith("880") ? d : `88${d.replace(/^0?/, "0")}`}`;
+    return `https://api.whatsapp.com/send?phone=${d.startsWith("880") ? d : `88${d.replace(/^0?/, "0")}`}`;
   }
   return v;
 }
@@ -71,7 +71,7 @@ function SocialsForm({ initial, save, mode }: { initial: Socials; save: (v: Soci
                   <span className="ad-soc-ic" style={{ background: n.bg }}><svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: n.icon }} /></span>
                   <label className={`ad-f ${err ? "err" : ""}`}>
                     <span className="ad-f-top"><span>{n.label}</span>{!x.url && <em>Not set — hidden</em>}</span>
-                    <input value={x.url} onChange={(e) => put(i, { url: e.target.value })} onBlur={(e) => put(i, { url: normalise(x.key, e.target.value) })} placeholder={x.key === "whatsapp" ? "Phone number or https://wa.me/…" : n.placeholder} inputMode="url" />
+                    <input value={x.url} onChange={(e) => put(i, { url: e.target.value })} onBlur={(e) => put(i, { url: normalise(x.key, e.target.value) })} placeholder={x.key === "whatsapp" ? "Phone number or https://api.whatsapp.com/send?phone=…" : n.placeholder} inputMode="url" />
                     {err && <small className="msg">{err}</small>}
                   </label>
                   <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
@@ -114,7 +114,7 @@ function SocialsForm({ initial, save, mode }: { initial: Socials; save: (v: Soci
             <p>{shown.length} of {list.length} networks visible</p>
           </div>
         </Card>
-        <Note>WhatsApp accepts a phone number — it&apos;s turned into a <code>wa.me</code> chat link for you.</Note>
+        <Note>WhatsApp accepts a phone number — it&apos;s turned into an <code>api.whatsapp.com</code> chat link for you.</Note>
       </aside>
     </div>
   );

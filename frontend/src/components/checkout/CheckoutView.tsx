@@ -305,7 +305,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
             <Card title="Confirm your order">
               <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Add comments about your order (optional)" rows={4} />
               <div className={`co-agree ${errs.agree ? "err" : ""}`}>
-                <label className="agree"><input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setErrs((x) => ({ ...x, agree: "" })); }} /><span className="box" /><span>I have read and agree to the <Link href="/privacy" target="_blank">Privacy Policy</Link> and <Link href="/terms" target="_blank">Terms &amp; Conditions</Link></span></label>
+                <label className="agree"><input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setErrs((x) => ({ ...x, agree: "" })); }} /><span className="box" /><span>I have read and agree to the <Link href="/privacy-policy" target="_blank">Privacy Policy</Link> and <Link href="/terms-conditions" target="_blank">Terms &amp; Conditions</Link></span></label>
                 {errs.agree && <small role="alert">{errs.agree}</small>}
               </div>
               <button className="btn btn-red co-confirm" onClick={confirm} disabled={busy}>
