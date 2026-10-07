@@ -98,9 +98,9 @@ export default function AccountView({ initialTab = "dashboard" }: { initialTab?:
   const [photoBusy, setPhotoBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // signed out → send to login (which comes back here once signed in)
+  // signed out → send to login, which comes back to this exact tab (e.g. Track Order → ?tab=orders) once signed in
   useEffect(() => {
-    if (ready && !user) router.replace("/login");
+    if (ready && !user) router.replace(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
   }, [ready, user, router]);
 
   useEffect(() => {
