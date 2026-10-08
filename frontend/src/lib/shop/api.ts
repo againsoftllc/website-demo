@@ -140,8 +140,10 @@ export async function listProducts(q: ListQuery, init?: { signal?: AbortSignal }
 }
 
 export async function getFacets(q: ListQuery, init?: { signal?: AbortSignal }) {
-  // counts cover every page and order of the same filters
-  const res = await get<{ data: Facets } | Facets>("/products/facets", listParams({ ...q, page: undefined, perPage: undefined, sort: undefined }), init);
+  // counts cover every page and order of the same filters; /facets has no brand_slug, so a brand
+  // page's brand goes in as a `brands` filter (otherwise its counts would cover the whole catalogue)
+  const filters: ListQuery = { ...q, page: undefined, perPage: undefined, sort: undefined, brand: undefined, brands: q.brand ? [q.brand] : q.brands };
+  const res = await get<{ data: Facets } | Facets>("/products/facets", listParams(filters), init);
   return "data" in res ? res.data : res;
 }
 
