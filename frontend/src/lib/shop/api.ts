@@ -208,7 +208,12 @@ const text = (html: string) =>
 export function bullets(html?: string | null) {
   if (!html) return [];
   const items = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => text(m[1])).filter(Boolean);
-  return items.length ? items : text(html).split(/\s*[\n•]\s*/).filter(Boolean);
+  if (items.length) return items;
+  // plain text / paragraphs: one feature per line — split before text() collapses the line breaks
+  return html
+    .split(/\r?\n|<br\s*\/?>|<\/p>|<\/div>|•/i)
+    .map((line) => text(line).replace(/^[-–*]\s+/, ""))
+    .filter(Boolean);
 }
 
 export function stockOf(status: string | null): Stock {
