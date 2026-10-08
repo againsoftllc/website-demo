@@ -1,7 +1,8 @@
 import { urlSet } from "@/lib/sitemap";
 
-export const dynamic = "force-static";
+/* real catalogue + the requested origin (lib/sitemap.ts) — rendered per request */
+export const dynamic = "force-dynamic";
 
-export function GET() {
-  return urlSet("category");
+export function GET(req: Request) {
+  return urlSet(req, "category");
 }

@@ -1,39 +1,78 @@
 import { POSTS } from "./blog";
-import { BRAND_LIST, brandHref } from "./brands";
 import { BUNDLES } from "./bundles";
-import { CATEGORIES, PRODUCTS, productHref } from "./products";
+import { getBrands, getCategories, listProducts, type ApiCategory } from "./shop/api";
 
-/* XML sitemaps: /sitemap.xml is an index pointing at one file per kind under /sitemaps/. */
+/* XML sitemaps: /sitemap.xml is an index pointing at one file per kind under /sitemaps/.
+   Products, categories and brands are the real catalogue (AgainERP API), at their flat /{slug} URLs.
+   Every <loc> uses the address the sitemap was requested on — http://localhost:3000 locally, the shop's own
+   domain once live — so a sitemap never points at another site. */
 
+/** the live shop — only a fallback when there is no request (e.g. a build-time render) */
 export const SITE = "https://www.ultratech.com.bd";
 const STYLE = "/sitemaps/sitemap.xsl";
 
+/** the site's own origin, from the request (proxies: x-forwarded-host / -proto) */
+export function siteBase(req?: Request | { headers: Headers }): string {
+  const h = req?.headers;
+  const host = h?.get("x-forwarded-host") ?? h?.get("host");
+  if (!host) return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || SITE;
+  const proto = h?.get("x-forwarded-proto")?.split(",")[0] ?? (/^(localhost|127\.|\[::1\])/.test(host) ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
 type Entry = { path: string; lastmod?: string; freq?: "daily" | "weekly" | "monthly" | "yearly"; priority?: number };
 
-/** the catalogue has no per-item dates, so it's stamped with the build time */
-const built = new Date().toISOString();
+/** the catalogue has no per-item dates in the list API, so it's stamped with the time the list was read */
+let stamp = new Date().toISOString();
 const day = (d: string) => new Date(d).toISOString();
 
-export const SITEMAPS: Record<string, () => Entry[]> = {
-  product: () => [
-    ...PRODUCTS.map((p) => ({ path: productHref(p), freq: "daily" as const, priority: 0.8 })),
+/* every product slug, read in parallel pages and kept for an hour (13k products = 67 API pages) */
+const HOUR = 3_600_000;
+let productCache: { at: number; slugs: Promise<string[]> } | null = null;
+function productSlugs() {
+  if (!productCache || Date.now() - productCache.at > HOUR) {
+    const slugs = (async () => {
+      const per = 200;
+      const first = await listProducts({ perPage: per });
+      const pages = Math.ceil(first.total / per);
+      const rest: string[][] = [];
+      for (let p = 2; p <= pages; p += 6) {
+        const batch = await Promise.all(
+          Array.from({ length: Math.min(6, pages - p + 1) }, (_, i) => listProducts({ perPage: per, page: p + i }).then((r) => r.items.map((x) => x.slug))),
+        );
+        rest.push(...batch);
+      }
+      stamp = new Date().toISOString();
+      return [...new Set([...first.items.map((x) => x.slug), ...rest.flat()])];
+    })();
+    slugs.catch(() => { productCache = null; });
+    productCache = { at: Date.now(), slugs };
+  }
+  return productCache.slugs;
+}
+
+const flatten = (nodes: ApiCategory[]): ApiCategory[] => nodes.flatMap((c) => [c, ...flatten(c.children ?? [])]);
+
+export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
+  product: async () => [
+    ...(await productSlugs()).map((slug) => ({ path: `/${slug}`, freq: "daily" as const, priority: 0.8 })),
     ...BUNDLES.map((b) => ({ path: `/bundles/${b.slug}`, freq: "weekly" as const, priority: 0.7 })),
   ],
-  category: () => [
+  category: async () => [
     { path: "/all", freq: "daily", priority: 0.8 },
-    ...CATEGORIES.map((c) => ({ path: `/${c.slug}`, freq: "daily" as const, priority: 0.9 })),
+    ...flatten(await getCategories()).map((c) => ({ path: `/${c.slug}`, freq: "daily" as const, priority: c.parent_id ? 0.8 : 0.9 })),
   ],
-  manufacturer: () => [
+  manufacturer: async () => [
     { path: "/brand", freq: "weekly", priority: 0.6 },
-    ...BRAND_LIST.map((b) => ({ path: brandHref(b), freq: "weekly" as const, priority: 0.6 })),
+    ...(await getBrands()).map((b) => ({ path: `/${b.slug}`, freq: "weekly" as const, priority: 0.6 })),
   ],
-  information: () =>
+  information: async () =>
     [
       ["/", 1, "daily"], ["/about-ultra-technology", 0.5], ["/contact-us", 0.5], ["/help", 0.4], ["/emi", 0.5],
       ["/pc-builder", 0.7, "weekly"], ["/bundles", 0.7, "weekly"], ["/warranty", 0.3], ["/shipping", 0.3],
       ["/refund", 0.3], ["/privacy-policy", 0.2], ["/terms-conditions", 0.2],
     ].map(([path, priority, freq]) => ({ path: path as string, priority: priority as number, freq: (freq ?? "monthly") as Entry["freq"] })),
-  blog: () => {
+  blog: async () => {
     const latest = POSTS.reduce((m, p) => (p.date > m ? p.date : m), "");
     return [
       { path: "/blog", lastmod: latest && day(latest), freq: "weekly", priority: 0.6 },
@@ -49,18 +88,26 @@ function xml(body: string) {
   return new Response(head + body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
 
-export function sitemapIndex() {
-  const items = Object.entries(SITEMAPS).map(([name, list]) => {
-    const dates = list().map((e) => e.lastmod ?? built);
-    const lastmod = dates.reduce((m, d) => (d > m ? d : m), "");
-    return `  <sitemap>\n    <loc>${SITE}/sitemaps/${name}-sitemap.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>`;
-  });
+export async function sitemapIndex(req: Request) {
+  const base = siteBase(req);
+  const items = await Promise.all(Object.entries(SITEMAPS).map(async ([name, list]) => {
+    const dates = (await list().catch(() => [] as Entry[])).map((e) => e.lastmod ?? stamp);
+    const lastmod = dates.reduce((m, d) => (d > m ? d : m), stamp);
+    return `  <sitemap>\n    <loc>${esc(`${base}/sitemaps/${name}-sitemap.xml`)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>`;
+  }));
   return xml(`<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join("\n")}\n</sitemapindex>\n`);
 }
 
-export function urlSet(name: keyof typeof SITEMAPS) {
-  const urls = SITEMAPS[name]().map((e) =>
-    `  <url>\n    <loc>${esc(e.path === "/" ? SITE : SITE + e.path)}</loc>\n    <lastmod>${e.lastmod ?? built}</lastmod>\n` +
+export async function urlSet(req: Request, name: keyof typeof SITEMAPS) {
+  const base = siteBase(req);
+  let entries: Entry[];
+  try {
+    entries = await SITEMAPS[name]();
+  } catch {
+    return new Response("Catalogue unavailable", { status: 503 });
+  }
+  const urls = entries.map((e) =>
+    `  <url>\n    <loc>${esc(e.path === "/" ? base : base + e.path)}</loc>\n    <lastmod>${e.lastmod ?? stamp}</lastmod>\n` +
     (e.freq ? `    <changefreq>${e.freq}</changefreq>\n` : "") +
     (e.priority != null ? `    <priority>${e.priority.toFixed(1)}</priority>\n` : "") +
     "  </url>");
