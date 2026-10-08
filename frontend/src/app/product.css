@@ -20,6 +20,11 @@
 .pd-stage{position:relative;aspect-ratio:1/.82;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--s-1);color:var(--text);overflow:hidden;cursor:zoom-in}
 .pd-stage .art{transition:transform .35s}
 .pd-stage.zoom{cursor:zoom-out}.pd-stage.zoom .art{transform:scale(1.6)}
+/* real product photos: the box takes the photo's own size and shape — no tile padding, no shadow */
+.pd-stage.fit{aspect-ratio:auto;background:#fff}
+.pd-stage.fit .art.photo{width:100%;height:auto;max-height:640px;object-fit:contain;padding:0;filter:none}
+.pd-thumbs.fit button{background:#fff}
+.pd-thumbs.fit .art.photo{padding:0;filter:none;object-fit:contain}
 .pd-stage .harrow{opacity:1;background:var(--s-2);color:var(--text);border:1px solid var(--line)}
 .pd-stage .harrow:hover{background:var(--red);color:#fff}
 /* offer stamp, pressed onto the photo corner */

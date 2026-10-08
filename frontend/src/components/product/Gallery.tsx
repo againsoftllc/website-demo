@@ -87,7 +87,7 @@ function Photos({ p, images, offer }: { p: Product; images: string[]; offer?: st
   /* eslint-disable @next/next/no-img-element */
   return (
     <div className="pd-gallery">
-      <div className={`pd-stage ${zoom ? "zoom" : ""}`} onClick={() => setZoom((z) => !z)} role="img" aria-label={`${p.name} — photo ${i + 1}`}>
+      <div className={`pd-stage fit ${zoom ? "zoom" : ""}`} onClick={() => setZoom((z) => !z)} role="img" aria-label={`${p.name} — photo ${i + 1}`}>
         <img className="art photo" src={images[i]} alt={p.name} />
         {offer && <span className="pd-seal"><OfferSeal label={offer} /></span>}
         {images.length > 1 && <>
@@ -97,7 +97,7 @@ function Photos({ p, images, offer }: { p: Product; images: string[]; offer?: st
         <span className="pd-count">{i + 1} / {images.length}</span>
       </div>
       {images.length > 1 && (
-        <div className="pd-thumbs" role="tablist" aria-label="Product images">
+        <div className="pd-thumbs fit" role="tablist" aria-label="Product images">
           {images.map((src, k) => (
             <button key={src} role="tab" aria-selected={k === i} className={k === i ? "on" : ""} onClick={() => setI(k)} title={`Photo ${k + 1}`}>
               <img className="art photo" src={src} alt="" loading="lazy" />
