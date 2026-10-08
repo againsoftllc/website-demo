@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
       { source: "/product/:slug", destination: "/:slug", permanent: true },
       { source: "/brands", destination: "/brand", permanent: true },
       // slug characters only: /brands/{slug}.svg logos in public/ must not be redirected
-      { source: "/brands/:slug([a-z0-9-]+)", destination: "/brand/:slug", permanent: true },
+      { source: "/brands/:slug([a-z0-9-]+)", destination: "/:slug", permanent: true },
       // pages renamed (#section anchors carry over)
       { source: "/about", destination: "/about-ultra-technology", permanent: true },
       { source: "/terms", destination: "/terms-conditions", permanent: true },

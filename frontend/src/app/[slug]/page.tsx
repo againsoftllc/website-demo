@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { listingLd } from "@/lib/schema";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import BrandListing, { BRAND_QUERY_KEYS, brandFor, brandMetadata } from "@/components/shop/BrandListing";
 import ProductView, { productMetadata } from "@/components/product/ProductView";
 import CategoryView from "@/components/shop/CategoryView";
 import { listQuery, readQuery, type Query, type ShopCategory } from "@/lib/shop/listing";
@@ -9,7 +10,7 @@ import PriceList from "@/components/shop/PriceList";
 import { getFacets, getProduct, listProducts, resolveSlug, type Resolved } from "@/lib/shop/api";
 import { callForPrice } from "@/lib/products";
 
-/* one top-level address space, like the live site: /all, /{category}, /{product} (and /{brand} → /brand/{brand}).
+/* one top-level address space, like the live site: /all, /{category}, /{product}, /{brand}.
    Everything comes from the AgainERP API; pages are rendered on request and cached for a minute. */
 export const revalidate = 60;
 
@@ -36,6 +37,10 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
       alternates: { canonical: `/${slug}` },
     };
   }
+  if (r?.type === "brand") {
+    const b = await brandFor(r.brand.slug);
+    return b ? brandMetadata(b) : {};
+  }
   if (r?.type === "all") return { title: "All Products Price in Bangladesh", alternates: { canonical: "/all" } };
   return {};
 }
@@ -44,7 +49,11 @@ export default async function SlugPage({ params, searchParams }: PageProps<"/[sl
   const { slug } = await params;
   const r = await what(slug);
   if (!r) notFound();
-  if (r.type === "brand") permanentRedirect(`/brand/${r.brand.slug}`);
+  if (r.type === "brand") {
+    const brand = await brandFor(r.brand.slug);
+    if (!brand) notFound();
+    return <BrandListing brand={brand} query={readQuery(await searchParams, BRAND_QUERY_KEYS)} />;
+  }
 
   if (r.type === "product") {
     const p = await getProduct(slug);

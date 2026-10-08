@@ -71,8 +71,8 @@ function build(): Brand[] {
 
 export const BRAND_LIST = build();
 export const brandBySlug = new Map(BRAND_LIST.map((b) => [b.slug, b]));
-/** a brand's store page; /brand lists them all */
-export const brandHref = (b: Brand) => `/brand/${b.slug}`;
+/** a brand's store page — a flat /{brand} URL like categories and products; /brand lists them all */
+export const brandHref = (b: Brand) => `/${b.slug}`;
 /** brands that have a real logo, biggest first — the homepage carousel */
 export const LOGO_BRANDS = BRAND_LIST.filter((b) => b.logo).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 export const catName = (slug: string) => CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
