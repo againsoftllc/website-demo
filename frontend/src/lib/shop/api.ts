@@ -100,6 +100,8 @@ export type ListQuery = {
   priceMin?: number;
   priceMax?: number;
   inStock?: boolean;
+  /** only products with an offer (compare-at price above the selling price) */
+  onSale?: boolean;
   sort?: "newest" | "price_asc" | "price_desc";
   page?: number;
   perPage?: number;
@@ -125,6 +127,7 @@ function listParams(q: ListQuery) {
   if (q.priceMin) p.set("price_min", String(q.priceMin));
   if (q.priceMax) p.set("price_max", String(q.priceMax));
   if (q.inStock) p.set("in_stock", "true");
+  if (q.onSale) p.set("on_sale", "true");
   if (q.sort && q.sort !== "newest") p.set("sort", q.sort);
   if (q.page && q.page > 1) p.set("page", String(q.page));
   if (q.perPage) p.set("per_page", String(q.perPage));

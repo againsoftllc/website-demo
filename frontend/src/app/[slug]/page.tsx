@@ -7,6 +7,7 @@ import CategoryView from "@/components/shop/CategoryView";
 import { listQuery, readQuery, type Query, type ShopCategory } from "@/lib/shop/listing";
 import PriceList from "@/components/shop/PriceList";
 import { getFacets, getProduct, listProducts, resolveSlug, type Resolved } from "@/lib/shop/api";
+import { callForPrice } from "@/lib/products";
 
 /* one top-level address space, like the live site: /all, /{category}, /{product} (and /{brand} → /brand/{brand}).
    Everything comes from the AgainERP API; pages are rendered on request and cached for a minute. */
@@ -62,8 +63,10 @@ async function Listing({ slug, query, cat }: { slug: string; query: Query; cat?:
   const lq = listQuery(slug, query);
   const [res, facets] = await Promise.all([listProducts(lq), getFacets(lq).catch(() => null)]);
   const unfiltered = !query.q && !query.brand && !query.spec && !query.stock && !query.min && !query.max;
-  // the price list shows the category's newest products (up to 200), only on the plain listing
-  const priceItems = cat && unfiltered ? (await listProducts({ category: slug, perPage: 200 }).catch(() => ({ items: [] }))).items : [];
+  // the price list: the category's 10 newest products on offer (compare-at price), only on the plain listing
+  const priceItems = cat && unfiltered
+    ? (await listProducts({ category: slug, onSale: true, perPage: 20 }).catch(() => ({ items: [] }))).items.filter((p) => !callForPrice(p)).slice(0, 10)
+    : [];
 
   const name = cat?.name ?? "All Products";
   const category: ShopCategory | undefined = cat && { slug: cat.slug, name: cat.name, intro: cat.meta_description };

@@ -8,7 +8,7 @@ function today() {
   return [d, d.slice(-4)];
 }
 
-/** "Latest {category} price list in BD" block under a category's products — newest first like the grid.
+/** "Latest {category} price list in BD" block under a category's products — up to 10 products on offer, newest first.
     `about`: the category's long description (HTML from the store's admin), shown after the list. */
 export default function PriceList({ name, items, about }: { name: string; items: Product[]; about?: string | null }) {
   if (!items.length && !about) return null;
@@ -28,7 +28,7 @@ export default function PriceList({ name, items, about }: { name: string; items:
             <thead><tr><th scope="col">{name} list</th><th scope="col">Price in BD</th></tr></thead>
             <tbody>
               {items.map((p) => (
-                <tr key={p.id}><td><Link href={productHref(p)}>{p.name}</Link></td><td>{callForPrice(p) ? "Call for price" : tk(p.price)}</td></tr>
+                <tr key={p.id}><td><Link href={productHref(p)}>{p.name}</Link></td><td>{callForPrice(p) ? "Call for price" : <>{tk(p.price)}{p.old && <s style={{ marginLeft: 8, opacity: 0.55, fontWeight: 400 }}>{tk(p.old)}</s>}</>}</td></tr>
               ))}
             </tbody>
           </table>
