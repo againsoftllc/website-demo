@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useMenu } from "@/lib/menu";
+import { useMenu, type MenuItem } from "@/lib/menu";
 import { useAuth } from "./auth/AuthProvider";
 import UserAvatar from "./auth/UserAvatar";
 import { useCart } from "./cart/CartProvider";
@@ -17,9 +17,11 @@ const QUICK: [string, string, string][] = [
   ["/blog", "Blog", '<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>'],
 ];
 
-export default function MobileMenu({ open, onClose, onTheme }: { open: boolean; onClose: () => void; onTheme: () => void }) {
+/** `items`: the menu the header shows (the AgainERP admin's, or the built-in one) */
+export default function MobileMenu({ open, onClose, onTheme, items }: { open: boolean; onClose: () => void; onTheme: () => void; items?: MenuItem[] }) {
   const [expanded, setExpanded] = useState<number | null>(null);
-  const menuItems = useMenu();
+  const builtIn = useMenu();
+  const menuItems = items ?? builtIn;
   const { user, openModal, signOut } = useAuth();
   const { count, setDrawer } = useCart();
   const { ids } = useCompare();
@@ -79,7 +81,12 @@ export default function MobileMenu({ open, onClose, onTheme }: { open: boolean; 
                                     <summary>{x.label}<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></summary>
                                     <div className="mm-links">
                                       <Link href={x.href} onClick={onClose}>All {x.label}</Link>
-                                      {x.children!.map((s, n) => <Link key={n} href={s.href} onClick={onClose}>{s.label}</Link>)}
+                                      {x.children!.map((s, n) => (
+                                        <span key={n} style={{ display: "contents" }}>
+                                          <Link href={s.href} onClick={onClose}>{s.label}</Link>
+                                          {s.children?.map((g, m) => <Link key={m} href={g.href} onClick={onClose} className="mm-l4">{g.label}</Link>)}
+                                        </span>
+                                      ))}
                                     </div>
                                   </details>
                                 ))}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { pad2 } from "@/lib/data";
-import { useMenu, type MenuColumn, type MenuLink } from "@/lib/menu";
+import { useMenu, type MenuColumn, type MenuItem, type MenuLink } from "@/lib/menu";
 import { OPEN_MENU_EVENT } from "@/lib/nav";
 import AccountMenu from "./auth/AccountMenu";
 import { useCart } from "./cart/CartProvider";
@@ -17,14 +17,16 @@ import { BRANCHES, directionsUrl, tel } from "@/lib/stores";
 
 const DEAL_START = 16 * 3600 + 16 * 60 + 27;
 const MEGA_COLS = 4;
+/** a group longer than this flows over the columns instead of one tall column */
+const MEGA_ROWS = 14;
 
-type MegaRow = { head: string } | { link: MenuLink };
+type MegaRow = { head: string; href?: string } | { link: MenuLink };
 
 /* Up to four groups get a column each; more flow down the columns like a newspaper,
    continuing a group in the next column but never leaving a heading at the foot of one. */
 function megaColumns(groups: MenuColumn[]): MegaRow[][] {
-  const rows = (g: MenuColumn): MegaRow[] => [{ head: g.title }, ...g.links.map((link) => ({ link }))];
-  if (groups.length <= MEGA_COLS) return groups.map(rows);
+  const rows = (g: MenuColumn): MegaRow[] => [{ head: g.title, href: g.href }, ...g.links.map((link) => ({ link }))];
+  if (groups.length <= MEGA_COLS && groups.every((g) => g.links.length <= MEGA_ROWS)) return groups.map(rows);
   const all = groups.flatMap(rows);
   const per = Math.ceil(all.length / MEGA_COLS);
   const cols: MegaRow[][] = [[]];
@@ -36,7 +38,8 @@ function megaColumns(groups: MenuColumn[]): MegaRow[][] {
   return cols;
 }
 
-/** A mega-menu link; one with children shows ▸ and opens them in a flyout beside it. */
+/** A mega-menu link; one with children shows ▸ and opens them in a flyout beside it.
+    A child's own children (4th menu level) sit indented under it inside the flyout. */
 function MegaLink({ l }: { l: MenuLink }) {
   if (!l.children?.length) return <Link href={l.href}>{l.label}</Link>;
   return (
@@ -44,7 +47,12 @@ function MegaLink({ l }: { l: MenuLink }) {
       <Link href={l.href}>{l.label}<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg></Link>
       <div className="mg-fly">
         <Link href={l.href}>All {l.label}</Link>
-        {l.children.map((c, i) => <Link key={i} href={c.href}>{c.label}</Link>)}
+        {l.children.map((c, i) => (
+          <span key={i} style={{ display: "contents" }}>
+            <Link href={c.href} className={c.children?.length ? "mg-parent" : undefined}>{c.label}</Link>
+            {c.children?.map((g, k) => <Link key={k} href={g.href} className="mg-l4">{g.label}</Link>)}
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -57,19 +65,23 @@ function Mega({ groups }: { groups: MenuColumn[] }) {
       {cols.map((rows, j) => (
         // the right-most column opens its flyouts leftwards so they stay on screen
         <div key={j} className={j === MEGA_COLS - 1 ? "flip" : undefined}>
-          {rows.map((r, k) => ("head" in r ? <h6 key={k} className="eyebrow">{r.head}</h6> : <MegaLink key={k} l={r.link} />))}
+          {rows.map((r, k) => ("head" in r
+            ? <h6 key={k} className="eyebrow">{r.href ? <Link href={r.href} className="mg-head">{r.head}</Link> : r.head}</h6>
+            : <MegaLink key={k} l={r.link} />))}
         </div>
       ))}
     </div></div>
   );
 }
 
-export default function Header() {
+/** `menu`: the header menu from the AgainERP admin (root layout); without it the built-in menu shows */
+export default function Header({ menu: adminMenu }: { menu?: MenuItem[] | null }) {
   const [t, setT] = useState(DEAL_START);
   const { count, setDrawer } = useCart();
   const { ids: compareIds, ready: compareReady } = useCompare();
   const [menu, setMenu] = useState(false);
-  const menuItems = useMenu();
+  const builtIn = useMenu();
+  const menuItems = adminMenu ?? builtIn;
   const path = usePathname();
   const closeMenu = useCallback(() => setMenu(false), []);
 
@@ -166,7 +178,7 @@ export default function Header() {
           </li>
         ))}
       </ul></div></nav>
-      <MobileMenu open={menu} onClose={closeMenu} onTheme={toggleTheme} />
+      <MobileMenu open={menu} onClose={closeMenu} onTheme={toggleTheme} items={menuItems} />
     </header>
   );
 }

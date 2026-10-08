@@ -8,6 +8,7 @@ import { CartProvider } from "@/components/cart/CartProvider";
 import CartToast from "@/components/cart/CartToast";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { headerMenu } from "@/lib/shop/menu";
 import JsonLd from "@/components/JsonLd";
 import { siteLd } from "@/lib/schema";
 import SiteChrome from "@/components/SiteChrome";
@@ -38,7 +39,9 @@ export const metadata: Metadata = {
     "Buy genuine laptops, gaming PCs, processors, graphics cards, SSD, RAM and monitors at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // header menu from the AgainERP admin (Website → Menus → Header); null → the built-in menu
+  const menu = await headerMenu();
   return (
     <html lang="bn" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
@@ -58,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CartProvider>
         <CompareProvider>
         <WishlistProvider>
-          <SiteChrome header={<Header />} footer={<><Footer /><CartDrawer /><CartToast /><AuthModal /><CompareDock /></>}>
+          <SiteChrome header={<Header menu={menu} />} footer={<><Footer /><CartDrawer /><CartToast /><AuthModal /><CompareDock /></>}>
             {children}
           </SiteChrome>
         </WishlistProvider>

@@ -113,6 +113,11 @@ nav.cat{position:relative;z-index:2;border-bottom:1px solid var(--line);backgrou
 .mega .mg-fly a:first-child{font-weight:700;color:var(--text)}
 .flip .mg-sub::after{left:auto;right:100%}
 .flip .mg-fly{left:auto;right:calc(100% + 10px);transform:translateX(4px)}
+/* admin menu: a 4th level sits indented under its parent inside the flyout; group titles link to their category */
+.mega .mg-fly a.mg-parent{color:var(--text);font-weight:600}
+.mega .mg-fly a.mg-l4{padding:5px 10px 5px 24px;font-size:13px}
+.mega h6 a.mg-head{display:inline;padding:0;font-size:inherit;color:inherit}.mega h6 a.mg-head:hover{color:var(--red)}
+.mm-links a.mm-l4{padding-left:28px;font-size:13px;opacity:.85}
 
 /* ===== SECTION RHYTHM ===== */
 .sec{padding-top:var(--s8);scroll-margin-top:80px}

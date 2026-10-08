@@ -180,6 +180,18 @@ export async function getBrands() {
   return res.data;
 }
 
+export type ApiMenuItem = { id: string; label: string; href: string; children: ApiMenuItem[] };
+
+/** a menu the admin manages under Website → Menus, by slot ("header.primary", "footer.links" …); null when unset */
+export async function getMenu(slot: string): Promise<ApiMenuItem[] | null> {
+  try {
+    const res = await get<{ data: { items: ApiMenuItem[] } }>(`/menus/${slot}`);
+    return res.data.items?.length ? res.data.items : null;
+  } catch {
+    return null;
+  }
+}
+
 /** id → category with its trail from the root (breadcrumbs) */
 export async function categoryIndex() {
   const index = new Map<string, { slug: string; name: string; path: [string, string][] }>();

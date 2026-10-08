@@ -5,12 +5,13 @@ import { getSingleton, type Singleton } from "./admin/api";
 import { MENU } from "./data";
 import { megaHref, subHref, topHref } from "./nav";
 
-/* Header category bar + mobile menu. Edited in Admin → Settings → Header Menu. */
+/* Header category bar + mobile menu. The live menu comes from the AgainERP admin (lib/shop/menu.ts, passed in
+   by the root layout); this built-in one — edited in this site's Admin → Settings → Header Menu — is the fallback. */
 
-/** `children` open in a flyout beside the link */
+/** `children` open in a flyout beside the link; theirs show indented inside that flyout */
 export type MenuLink = { label: string; href: string; children?: MenuLink[] };
-/** one titled group of a top item's dropdown (mega menu) */
-export type MenuColumn = { title: string; links: MenuLink[] };
+/** one titled group of a top item's dropdown (mega menu); `href` makes the title a link */
+export type MenuColumn = { title: string; href?: string; links: MenuLink[] };
 /** top-level item; no columns = plain link, no dropdown */
 export type MenuItem = { label: string; href: string; enabled: boolean; columns: MenuColumn[] };
 
