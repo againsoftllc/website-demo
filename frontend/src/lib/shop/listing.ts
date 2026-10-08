@@ -4,13 +4,16 @@
 import type { Product } from "../products";
 import type { Facets, ListQuery } from "./api";
 
+/** "default": what a shopper can buy first — in stock, then call for price, then pre-order / coming soon,
+    then out of stock (newest first inside each); the API's "availability" sort */
 export const SORTS = [
+  ["default", "Default"],
   ["newest", "Newest"],
   ["price-asc", "Price: Low to High"],
   ["price-desc", "Price: High to Low"],
 ] as const;
 export type Sort = (typeof SORTS)[number][0];
-export const API_SORT: Record<Sort, ListQuery["sort"]> = { newest: "newest", "price-asc": "price_asc", "price-desc": "price_desc" };
+export const API_SORT: Record<Sort, ListQuery["sort"]> = { default: "availability", newest: "newest", "price-asc": "price_asc", "price-desc": "price_desc" };
 export const PER_PAGE = [12, 24, 48];
 
 /** URL query of a listing: brand = brand slugs, spec = "code:value" pairs, stock=in = in stock only */
@@ -37,7 +40,7 @@ export const specParam = (attrs: Record<string, string[]>) => Object.entries(att
 
 /** the API filters a listing's URL query stands for */
 export function listQuery(slug: string, query: Query, brand?: string): ListQuery {
-  const sort = SORTS.some((s) => s[0] === query.sort) ? (query.sort as Sort) : "newest";
+  const sort = SORTS.some((s) => s[0] === query.sort) ? (query.sort as Sort) : "default";
   return {
     category: slug === "all" ? undefined : slug,
     brand,

@@ -44,7 +44,7 @@ export default function CategoryView({ slug, query, category, brand, initial, ch
   const [attrs, setAttrs] = useState<Record<string, string[]>>(start.attrs ?? {});
   const [min, setMin] = useState(num(query.min));
   const [max, setMax] = useState(num(query.max));
-  const [sort, setSort] = useState<Sort>(SORTS.find((s) => API_SORT[s[0]] === start.sort)?.[0] ?? "newest");
+  const [sort, setSort] = useState<Sort>(SORTS.find((s) => API_SORT[s[0]] === start.sort)?.[0] ?? "default");
   const [per, setPer] = useState(start.perPage ?? 12);
   const [page, setPage] = useState(start.page ?? 1);
   const [panel, setPanel] = useState(false);
@@ -109,7 +109,7 @@ export default function CategoryView({ slug, query, category, brand, initial, ch
       if (inStock) sp.set("stock", "in");
       if (min) sp.set("min", min);
       if (max) sp.set("max", max);
-      if (sort !== "newest") sp.set("sort", sort);
+      if (sort !== "default") sp.set("sort", sort);
       if (per !== 12) sp.set("per", String(per));
       if (page > 1) sp.set("page", String(page));
       const s = sp.toString();

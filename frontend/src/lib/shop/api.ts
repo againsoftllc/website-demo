@@ -104,7 +104,7 @@ export type ListQuery = {
   inStock?: boolean;
   /** only products with an offer (compare-at price above the selling price) */
   onSale?: boolean;
-  sort?: "newest" | "price_asc" | "price_desc";
+  sort?: "availability" | "newest" | "price_asc" | "price_desc";
   page?: number;
   perPage?: number;
 };
