@@ -14,11 +14,13 @@ export async function brandFor(slug: string): Promise<Brand | undefined> {
   return b ? brandTile(b.name, b.slug, media(b.logo_url)) : undefined;
 }
 
-export function brandMetadata(b: Brand): Metadata {
+export function brandMetadata(b: Brand, page = 1): Metadata {
+  const description = `Buy genuine ${b.name} products with official warranty, 0% EMI and fast delivery in Bangladesh.`;
   return {
     title: `${b.name} Price in Bangladesh`,
-    description: `Buy genuine ${b.name} products with official warranty, 0% EMI and fast delivery in Bangladesh.`,
-    alternates: { canonical: `/${b.slug}` },
+    description,
+    alternates: { canonical: page > 1 ? `/${b.slug}?page=${page}` : `/${b.slug}` },
+    openGraph: { title: `${b.name} Price in Bangladesh`, description, url: `/${b.slug}`, images: [{ url: b.logo ?? "/logo.png.png", alt: b.name }] },
   };
 }
 

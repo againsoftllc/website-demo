@@ -6,8 +6,9 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/privacy-policy" },
-  title: "Privacy Policy",
-  description: "How Ultra Technology collects, uses, stores and shares your personal data, and the rights you have over it.",
+  // the previous shop's title and description, word for word (no ranking change at launch)
+  title: { absolute: "Ultratech Privacy Policy | Your Data, Our Responsibility" },
+  description: "Read Ultratech’s Privacy Policy to learn how we protect your personal data. Safe, secure, and transparent shopping—your trust matters!",
 };
 
 const SECTIONS: [string, string, ReactNode][] = [

@@ -6,8 +6,9 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/terms-conditions" },
-  title: "Terms & Conditions",
-  description: "Terms and conditions for buying from Ultra Technology: pricing, payment, processing time, RMA claims, physical damage and warranty.",
+  // the previous shop's title and description, word for word (no ranking change at launch)
+  title: { absolute: "Ultratech Terms & Conditions | Know Your Rights & Responsibilities" },
+  description: "Read Ultratech’s Terms & Conditions for a clear understanding of your rights, usage policies, and our service commitments. Stay informed!",
 };
 
 const SECTIONS: [string, string, ReactNode][] = [

@@ -34,7 +34,8 @@ export const metadata: Metadata = {
     template: "%s | Ultra Technology",
   },
   applicationName: "Ultra Technology",
-  openGraph: { siteName: "Ultra Technology", type: "website", locale: "en_BD" },
+  // pages without their own picture share the logo (as the previous shop did)
+  openGraph: { siteName: "Ultra Technology", type: "website", locale: "en_BD", images: [{ url: "/logo.png.png", alt: "Ultra Technology" }] },
   description:
     "Buy genuine laptops, gaming PCs, processors, graphics cards, SSD, RAM and monitors at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.",
 };

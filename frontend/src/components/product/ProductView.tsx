@@ -18,10 +18,18 @@ import { callForPrice, catOf, productHref, stockClass, type Product } from "@/li
 /* product page body; routed from src/app/[slug] */
 export function productMetadata(p: Product): Metadata {
   const price = callForPrice(p) ? "Call for price" : `at ${tk(p.price)}`;
+  // a real product's own SEO title / description (the previous shop's, imported) win, word for word —
+  // changing 13k titles at launch would shake the rankings
+  const title = p.seoTitle ? { absolute: p.seoTitle } : `${p.name} Price in Bangladesh`;
+  const description = p.seoDescription || (p.real && p.summary ? p.summary : `Buy ${p.name} ${price} in Bangladesh. ${p.spec}. ${warranty(p)}, 0% EMI and fast delivery.`);
+  const image = p.images?.[0] ?? p.image;
   return {
-    title: `${p.name} Price in Bangladesh`,
-    description: p.real && p.summary ? p.summary : `Buy ${p.name} ${price} in Bangladesh. ${p.spec}. ${warranty(p)}, 0% EMI and fast delivery.`,
+    title,
+    description,
     alternates: { canonical: productHref(p) },
+    // a page's openGraph replaces the site default, so the logo stands in when there is no photo yet
+    openGraph: { title: p.seoTitle || p.name, description, url: productHref(p), images: [{ url: image ?? "/logo.png.png", alt: p.name }] },
+    twitter: { card: image ? "summary_large_image" : "summary" },
   };
 }
 

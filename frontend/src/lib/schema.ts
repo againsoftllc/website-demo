@@ -109,16 +109,19 @@ export function productLd(p: Product): Node[] {
       description: summary(p),
       brand: { "@type": "Brand", name: p.brand },
       ...(cat ? { category: cat.name } : {}),
-      offers: {
-        "@type": "Offer",
-        url,
-        priceCurrency: "BDT",
-        price: p.price,
-        ...(p.offer?.endsAt ? { priceValidUntil: p.offer.endsAt.slice(0, 10) } : {}),
-        availability: availability(p),
-        itemCondition: condition(p),
-        seller: { "@id": ORG_ID },
-      },
+      // "call for price" (price 0) has no price to state — a ৳0 offer would be flagged as invalid
+      ...(p.price > 0 ? {
+        offers: {
+          "@type": "Offer",
+          url,
+          priceCurrency: "BDT",
+          price: p.price,
+          ...(p.offer?.endsAt ? { priceValidUntil: p.offer.endsAt.slice(0, 10) } : {}),
+          availability: availability(p),
+          itemCondition: condition(p),
+          seller: { "@id": ORG_ID },
+        },
+      } : {}),
     },
     breadcrumbLd([...(cat ? [[cat.name, `/${cat.slug}`] as Crumb] : []), [p.name, productHref(p)]]),
   ];

@@ -70,6 +70,9 @@ export type Product = {
   specGroups?: SpecGroup[];
   /** full description (HTML from the store's admin) */
   overviewHtml?: string;
+  /** the page's own SEO title / meta description from the admin (the previous shop's, after the import) */
+  seoTitle?: string;
+  seoDescription?: string;
   variants?: ProductVariant[];
   rating?: { avg: number; count: number };
   reviewList?: { name: string; stars: number; text: string; date: string; verified: boolean }[];

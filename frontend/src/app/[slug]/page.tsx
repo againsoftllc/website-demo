@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { listingLd } from "@/lib/schema";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import BrandListing, { BRAND_QUERY_KEYS, brandFor, brandMetadata } from "@/components/shop/BrandListing";
 import ProductView, { productMetadata } from "@/components/product/ProductView";
 import CategoryView from "@/components/shop/CategoryView";
 import { listQuery, readQuery, type Query, type ShopCategory } from "@/lib/shop/listing";
 import PriceList from "@/components/shop/PriceList";
-import { getFacets, getProduct, listProducts, resolveSlug, type Resolved } from "@/lib/shop/api";
+import { findRedirect, getFacets, getProduct, listProducts, resolveSlug, type Resolved } from "@/lib/shop/api";
 import { callForPrice } from "@/lib/products";
 
 /* one top-level address space, like the live site: /all, /{category}, /{product}, /{brand}.
@@ -21,8 +21,11 @@ async function what(slug: string) {
   return resolveSlug(slug);
 }
 
-export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  // filtered and sorted views point at the plain listing; page 2+ keeps its own canonical
+  const page = Number((await searchParams).page) || 1;
+  const listing = page > 1 ? `/${slug}?page=${page}` : `/${slug}`;
   const r = await what(slug);
   if (r?.type === "product") {
     const p = await getProduct(slug);
@@ -30,29 +33,59 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   }
   if (r?.type === "category") {
     const c = r.category;
+    const description = c.meta_description || `Buy genuine ${c.name.toLowerCase()} at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.`;
     return {
-      title: c.meta_title || `${c.name} Price in Bangladesh`,
-      description: c.meta_description || `Buy genuine ${c.name.toLowerCase()} at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.`,
-      // filtered, sorted and paged views all point at the plain listing
-      alternates: { canonical: `/${slug}` },
+      // the category's own meta title (the previous shop's) word for word, without the site suffix
+      title: c.meta_title ? { absolute: c.meta_title } : `${c.name} Price in Bangladesh`,
+      description,
+      alternates: { canonical: listing },
+      openGraph: { title: c.meta_title || c.name, description, url: `/${slug}`, images: [{ url: "/logo.png.png", alt: c.name }] },
     };
   }
   if (r?.type === "brand") {
     const b = await brandFor(r.brand.slug);
-    return b ? brandMetadata(b) : {};
+    return b ? brandMetadata(b, page) : {};
   }
-  if (r?.type === "all") return { title: "All Products Price in Bangladesh", alternates: { canonical: "/all" } };
+  if (r?.type === "all") return { title: "All Products Price in Bangladesh", alternates: { canonical: listing } };
   return {};
+}
+
+type SP = Record<string, string | string[] | undefined>;
+const queryString = (sp: SP) => {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) for (const x of [v].flat()) if (x != null) q.append(k, x);
+  const s = q.toString();
+  return s ? `?${s}` : "";
+};
+const decode = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
+
+/** The previous shop's URLs keep working (301): its index.php links, keywords whose page has a new slug
+    (admin: SEO → Redirects), and stray spaces or upper case in a slug. */
+async function legacy(slug: string, sp: SP) {
+  const raw = decode(slug);
+  if (raw.toLowerCase() === "index.php") {
+    const to = await findRedirect(`/index.php${queryString(sp)}`);
+    const search = typeof sp.search === "string" ? sp.search.trim() : "";
+    permanentRedirect(to === "/all" && search ? `/all?q=${encodeURIComponent(search)}` : to ?? "/");
+  }
+  const clean = raw.trim().toLowerCase();
+  if (clean !== raw) permanentRedirect(`/${encodeURIComponent(clean)}${queryString(sp)}`);
 }
 
 export default async function SlugPage({ params, searchParams }: PageProps<"/[slug]">) {
   const { slug } = await params;
+  const sp = await searchParams;
+  await legacy(slug, sp);
   const r = await what(slug);
-  if (!r) notFound();
+  if (!r) {
+    const to = await findRedirect(`/${decode(slug)}`);
+    if (to) permanentRedirect(`${to}${queryString(sp)}`);
+    notFound();
+  }
   if (r.type === "brand") {
     const brand = await brandFor(r.brand.slug);
     if (!brand) notFound();
-    return <BrandListing brand={brand} query={readQuery(await searchParams, BRAND_QUERY_KEYS)} />;
+    return <BrandListing brand={brand} query={readQuery(sp, BRAND_QUERY_KEYS)} />;
   }
 
   if (r.type === "product") {
@@ -63,7 +96,7 @@ export default async function SlugPage({ params, searchParams }: PageProps<"/[sl
     return <ProductView p={p} />;
   }
 
-  const query = readQuery(await searchParams, ["q", "brand", "spec", "stock", "min", "max", "sort", "per", "page"]);
+  const query = readQuery(sp, ["q", "brand", "spec", "stock", "min", "max", "sort", "per", "page"]);
   const cat: Cat | undefined = r.type === "category" ? r.category : undefined;
   return <Listing slug={slug} query={query} cat={cat} />;
 }

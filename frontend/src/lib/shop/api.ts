@@ -104,6 +104,8 @@ export type ListQuery = {
   inStock?: boolean;
   /** only products with an offer (compare-at price above the selling price) */
   onSale?: boolean;
+  /** also unlisted products that still have their own page (e.g. discontinued) — sitemaps */
+  includeHidden?: boolean;
   sort?: "availability" | "newest" | "price_asc" | "price_desc";
   page?: number;
   perPage?: number;
@@ -130,6 +132,7 @@ function listParams(q: ListQuery) {
   if (q.priceMax) p.set("price_max", String(q.priceMax));
   if (q.inStock) p.set("in_stock", "true");
   if (q.onSale) p.set("on_sale", "true");
+  if (q.includeHidden) p.set("include_hidden", "true");
   if (q.sort && q.sort !== "newest") p.set("sort", q.sort);
   if (q.page && q.page > 1) p.set("page", String(q.page));
   if (q.perPage) p.set("per_page", String(q.perPage));
@@ -202,6 +205,28 @@ export async function getCategories() {
 export async function getBrands() {
   const res = await get<{ data: ApiBrand[] }>("/brands", new URLSearchParams({ channel: "catalog" }));
   return res.data;
+}
+
+/* ---------- the previous shop's URLs ---------- */
+
+/** where an old URL lives now (admin: SEO → Redirects; old index.php links included), or null */
+export async function findRedirect(path: string): Promise<string | null> {
+  try {
+    const res = await get<{ to_path: string }>("/redirects/lookup", new URLSearchParams({ path }));
+    return res.to_path || null;
+  } catch {
+    return null;
+  }
+}
+
+/** the imported copy of an old /image/… file (resized cache copies included), or null */
+export async function findLegacyImage(path: string): Promise<string | null> {
+  try {
+    const res = await get<{ url: string }>("/redirects/image", new URLSearchParams({ path }));
+    return res.url || null;
+  } catch {
+    return null;
+  }
 }
 
 export type ApiMenuItem = { id: string; label: string; href: string; children: ApiMenuItem[] };
@@ -317,6 +342,8 @@ export function toProductDetail(d: ApiProductDetail, cats: Awaited<ReturnType<ty
     catName: cat?.name ?? d.category,
     catPath: cat?.path,
     summary: d.seo_description ?? base.highlights?.[0],
+    seoTitle: d.seo_title ?? undefined,
+    seoDescription: d.seo_description ?? undefined,
     images: images.length ? images : base.image ? [base.image] : [],
     image: base.image ?? images[0],
     specGroups,

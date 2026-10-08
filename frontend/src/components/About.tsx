@@ -12,7 +12,8 @@ export default function About() {
       <article className="seo">
         <span className="eyebrow" style={{ color: "var(--red)" }}>About us</span>
         <div className={expanded ? "" : "clip"} id="clip">
-          <h2>Ultra Technology — Trusted Computer Shop in Bangladesh</h2>
+          {/* the home page's one H1 (the previous shop's home had one too) */}
+          <h1>Ultra Technology is the Best Computer Retailer Shop in Bangladesh</h1>
           <p>Ultra Technology is a computer retailer at ECS Computer City, Multiplan Center, Dhaka. We sell genuine <a>laptops</a>, <a>desktop PCs</a> and <a>PC components</a> — <a>AMD Ryzen</a> and <a>Intel</a> processors, <a>graphics cards</a>, <a>motherboards</a>, <a>RAM</a>, <a>SSD</a>, <a>monitors</a> and <a>UPS</a> — with official warranty and competitive prices.</p>
           <h3>Build a custom PC in Bangladesh</h3>
           <p>Our <Link href="/pc-builder">PC Builder</Link> checks compatibility automatically. Our technicians assemble, test and deliver your PC — from budget office builds around ৳25,000 to RTX 50 series gaming rigs.</p>

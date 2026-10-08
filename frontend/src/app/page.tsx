@@ -8,7 +8,12 @@ import Stories from "@/components/Stories";
 import { FAQ } from "@/lib/data";
 import { storeLd } from "@/lib/schema";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+// the previous shop's home title and description, word for word — the most-ranked page should not change at launch
+export const metadata: Metadata = {
+  title: { absolute: "Ultra Technology | Computer Shop in Bangladesh | Custom PC & PC Builder" },
+  description: "PC Builder Bangladesh by Ultra Technology. Build your custom PC online with compatible components, live prices, expert guidance, and exciting gifts.",
+  alternates: { canonical: "/" },
+};
 /* category counts and new arrivals come from the catalogue API — refresh every minute */
 export const revalidate = 60;
 

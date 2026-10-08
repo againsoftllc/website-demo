@@ -6,8 +6,9 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about-ultra-technology" },
-  title: "About Ultratech",
-  description: "Welcome to Ultra Technology — 2,000+ last generation products from the main technological brands. Trade License TRAD/DSCC/3373542019. Member of Bangladesh Computer Samity (BCS).",
+  // the previous shop's title and description, word for word (no ranking change at launch)
+  title: { absolute: "About Ultratech | Trusted Tech Retailer in Bangladesh" },
+  description: "Ultratech is Bangladesh’s trusted tech store for PCs, gadgets & accessories. Best prices, top brands & fast delivery. Know more about us!",
 };
 
 const FACTS: [string, string][] = [
