@@ -64,6 +64,8 @@ export type Product = {
   /** breadcrumb trail of the primary category, root first: [name, slug] */
   catPath?: [string, string][];
   sku?: string;
+  /** filterable spec values by attribute code, e.g. { socket: "AMD AM5", memory_type: "DDR5" } */
+  attrs?: Record<string, string>;
   images?: string[];
   specGroups?: SpecGroup[];
   /** full description (HTML from the store's admin) */

@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { SLOTS, clash, pickedIn, slotByKey, slotProducts, type SlotKey, type Tab } from "@/lib/builder";
+import { SLOTS, clash, pickedIn, slotByKey, type Slot, type SlotKey, type Tab } from "@/lib/builder";
 import { ic, tk } from "@/lib/data";
 import { numId, productHref, stockClass, type Product } from "@/lib/products";
 import { lockScroll } from "@/lib/scrollLock";
+import { productsInCategory } from "@/lib/shop/api";
 import CompareButton from "../compare/CompareButton";
 import ProductArt from "../shop/ProductArt";
 import SlotArt from "./SlotArt";
@@ -15,6 +16,18 @@ const SORTS = [["popular", "Most popular"], ["price-asc", "Price: Low to High"],
 type Sort = (typeof SORTS)[number][0];
 
 export type View = "list" | "grid";
+
+/* a slot's products: its whole store category from the catalogue API, loaded once per visit */
+const slotCache = new Map<string, Promise<Product[]>>();
+function loadSlot(s: Slot) {
+  let req = slotCache.get(s.cat);
+  if (!req) {
+    req = productsInCategory(s.cat);
+    req.catch(() => slotCache.delete(s.cat));
+    slotCache.set(s.cat, req);
+  }
+  return req.then((items) => (s.only ? items.filter(s.only) : items));
+}
 
 // stable pseudo-popularity so "Most popular" isn't just catalogue order
 const pop = (p: Product) => (Math.sin(numId(p) * 12.9898) * 43758.5453) % 1;
@@ -31,7 +44,14 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
   const [inStock, setInStock] = useState(false);
   const [compatOnly, setCompatOnly] = useState(true);
 
-  const all = useMemo(() => slotProducts(s), [s]);
+  const [loaded, setLoaded] = useState<{ cat: string; items: Product[] } | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadSlot(s).then((items) => live && setLoaded({ cat: s.cat, items }), () => live && setLoaded({ cat: s.cat, items: [] }));
+    return () => { live = false; };
+  }, [s]);
+  const loading = loaded?.cat !== s.cat;
+  const all = useMemo(() => (loading ? [] : loaded!.items), [loading, loaded]);
   const brands = [...new Set(all.map((p) => p.brand))].sort();
   const rows = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -161,7 +181,8 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
               </li>
             );
           })}
-          {!shown.length && <li className="empty"><b>Nothing matches</b><p>Clear the quick filter or show incompatible parts.</p></li>}
+          {loading && <li className="empty"><b>Loading {s.label.toLowerCase()}…</b><p>Fetching the latest parts and prices.</p></li>}
+          {!loading && !shown.length && <li className="empty"><b>Nothing matches</b><p>{all.length ? "Clear the quick filter or show incompatible parts." : "No products in this category yet."}</p></li>}
         </ul>
       </section>
 

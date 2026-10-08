@@ -1,5 +1,10 @@
 import type { IconKey } from "./data";
-import { PRODUCTS, productById, type Product } from "./products";
+import type { Product, ProductId } from "./products";
+import { findProduct } from "./shop/registry";
+
+/* PC builder — slots are filled from the store's real categories (AgainERP API, lib/shop/api productsInCategory).
+   Compatibility reads each product's spec filters (socket, memory type …) and, where those are missing, its name
+   (model numbers, chipsets). A check only fails when both sides are known — an unknown spec never blocks a part. */
 
 export type Tab = "overview" | "components" | "extras" | "peripherals";
 export type SlotKey =
@@ -12,8 +17,9 @@ export type Slot = {
   label: string;
   icon: IconKey;
   tab: Exclude<Tab, "overview">;
+  /** the store category (slug) the slot lists */
   cat: string;
-  /** narrows a shared category (keyboard vs mouse) */
+  /** narrows a shared category */
   only?: (p: Product) => boolean;
   /** several different products allowed (Add / Added) vs one (Choose) */
   multi: boolean;
@@ -26,59 +32,114 @@ export const SLOTS: Slot[] = [
   { key: "cpu", label: "CPU", icon: "cpu", tab: "components", cat: "processor", multi: false, core: true },
   { key: "cooler", label: "CPU Cooler", icon: "cooler", tab: "components", cat: "cpu-cooler", multi: false, core: true },
   { key: "motherboard", label: "Motherboard", icon: "mb", tab: "components", cat: "motherboard", multi: false, core: true },
-  { key: "memory", label: "Memory", icon: "ram", tab: "components", cat: "ram", multi: true, core: true },
+  { key: "memory", label: "Memory", icon: "ram", tab: "components", cat: "ram", only: (p) => !/laptop|so-?dimm|notebook/i.test(p.name), multi: true, core: true },
   { key: "gpu", label: "Graphics Card", icon: "gpu", tab: "components", cat: "graphics-card", multi: false, core: true },
   { key: "psu", label: "PSU", icon: "psu", tab: "components", cat: "power-supply", multi: false, core: true },
   { key: "ssd", label: "SSD", icon: "ssd", tab: "components", cat: "ssd", multi: true, core: true },
   { key: "hdd", label: "HDD", icon: "hdd", tab: "components", cat: "hdd", multi: true },
-  { key: "os", label: "Operating System", icon: "os", tab: "components", cat: "software", multi: true },
-  { key: "fans", label: "Case Fans", icon: "fan", tab: "extras", cat: "case-fan", multi: true },
-  { key: "wifi", label: "WiFi Adapters", icon: "wifi", tab: "extras", cat: "wifi-adapter", multi: false },
-  { key: "accessories", label: "Accessories", icon: "tool", tab: "extras", cat: "pc-accessory", multi: true },
+  { key: "os", label: "Internet Security", icon: "os", tab: "components", cat: "internet-security", multi: true },
+  { key: "fans", label: "Case Fans", icon: "fan", tab: "extras", cat: "casing-fan", multi: true },
+  { key: "wifi", label: "Network Adapter", icon: "wifi", tab: "extras", cat: "adapter-bd", multi: false },
+  { key: "accessories", label: "Thermal Paste", icon: "tool", tab: "extras", cat: "thermal-paste", multi: true },
   { key: "monitor", label: "Monitors", icon: "mon", tab: "peripherals", cat: "monitor", multi: true },
-  { key: "mouse", label: "Mouse", icon: "mouse", tab: "peripherals", cat: "keyboard-mouse", only: (p) => /mouse/i.test(p.name) && !/keyboard|combo/i.test(p.name), multi: false },
-  { key: "keyboard", label: "Keyboard", icon: "kb", tab: "peripherals", cat: "keyboard-mouse", only: (p) => /keyboard/i.test(p.name), multi: false },
+  { key: "mouse", label: "Mouse", icon: "mouse", tab: "peripherals", cat: "mouse", multi: false },
+  { key: "keyboard", label: "Keyboard", icon: "kb", tab: "peripherals", cat: "keyboard", multi: false },
   { key: "mousepad", label: "Mouse Pad", icon: "pad", tab: "peripherals", cat: "mouse-pad", multi: false },
-  { key: "controller", label: "Controller", icon: "game", tab: "peripherals", cat: "controller", multi: true },
-  { key: "headset", label: "Headset", icon: "head", tab: "peripherals", cat: "headset", multi: false },
+  { key: "controller", label: "Gamepad", icon: "game", tab: "peripherals", cat: "gamepad", multi: true },
+  { key: "headset", label: "Headphone", icon: "head", tab: "peripherals", cat: "headphone", multi: false },
   { key: "mic", label: "Microphone", icon: "mic", tab: "peripherals", cat: "microphone", multi: false },
 ];
 export const slotByKey = new Map(SLOTS.map((s) => [s.key, s]));
-export const slotProducts = (s: Slot) => PRODUCTS.filter((p) => p.cat === s.cat && (!s.only || s.only(p)));
 
-export type Pick = { id: number; qty: number };
+export type Pick = { id: ProductId; qty: number };
 export type Build = Partial<Record<SlotKey, Pick[]>>;
 export type Picked = { slot: Slot; product: Product; qty: number };
 
 export const pickedIn = (b: Build, k: SlotKey): Picked[] =>
   (b[k] ?? []).flatMap((x) => {
-    const product = productById.get(x.id);
+    const product = findProduct(x.id);
     return product ? [{ slot: slotByKey.get(k)!, product, qty: x.qty }] : [];
   });
 export const allPicked = (b: Build) => SLOTS.flatMap((s) => pickedIn(b, s.key));
 const one = (b: Build, k: SlotKey) => pickedIn(b, k)[0]?.product;
 
-/* ---------- spec parsing (from the catalogue's name / spec strings) ---------- */
-export const socketOf = (p: Product) => p.spec.match(/\b(AM4|AM5|LGA1700|LGA1851)\b/)?.[1];
-export const ddrOf = (p: Product) => `${p.name} ${p.spec}`.match(/\b(DDR4|DDR5)\b/)?.[1];
-const formOf = (p: Product) => (/E-ATX/.test(p.spec) ? "E-ATX" : /mATX/.test(p.spec) ? "mATX" : /ATX/.test(p.spec) ? "ATX" : undefined);
-const CASE_FITS: Record<string, string[]> = { "E-ATX": ["E-ATX", "ATX", "mATX"], ATX: ["ATX", "mATX"], mATX: ["mATX"] };
-export const wattOf = (p: Product) => +(p.name.match(/(\d{3,4})W\b/)?.[1] ?? p.name.match(/\b(\d{3,4})\b/)?.[1] ?? 0);
-const modulesOf = (p: Product) => +(p.name.match(/\((\d)x\d+GB\)/)?.[1] ?? 1);
-/** Intel "F" parts have no integrated graphics; Ryzen 5000 non-G parts neither (none in catalogue). */
-const noIGPU = (p: Product) => /\d{4,5}F\b/.test(p.name);
+/* ---------- specs: spec filters first, then the name / spec line ---------- */
+const text = (p: Product) => `${p.name} ${p.spec} ${Object.values(p.attrs ?? {}).join(" ")}`;
+
+/* chipset → socket (motherboards), e.g. "B650M" → AM5 */
+const CHIPSET: [RegExp, string][] = [
+  [/\b(A320|B350|X370|B450|X470|A520|B550|X570)/i, "AM4"],
+  [/\b(A620|B650|X670|B840|B850|X870)/i, "AM5"],
+  [/\b(H610|B660|H670|Z690|B760|H770|Z790)/i, "LGA1700"],
+  [/\b(H810|B860|Z890)/i, "LGA1851"],
+  [/\b(H410|B460|H470|Z490|H510|B560|H570|Z590)/i, "LGA1200"],
+  [/\b(H110|B150|H170|Z170|B250|H270|Z270|H310|B360|B365|H370|Z370|Z390)/i, "LGA1151"],
+  [/\b(H81|B85|H87|Z87|H97|Z97)\b/i, "LGA1150"],
+  [/\b(H61|B75|H77|Z77|Z75)\b/i, "LGA1155"],
+];
+
+/* Intel generation → socket (2nd–14th) */
+const intelGen = (g: number) => (g >= 12 ? "LGA1700" : g >= 10 ? "LGA1200" : g >= 6 ? "LGA1151" : g >= 4 ? "LGA1150" : g >= 2 ? "LGA1155" : undefined);
+
+export function socketOf(p: Product): string | undefined {
+  const t = text(p);
+  const direct = t.match(/\b(AM4|AM5|LGA ?(?:1851|1700|1200|1151|1150|1155))\b/i)?.[1];
+  if (direct) return direct.toUpperCase().replace(/\s/g, "");
+  // CPUs: Ryzen 7000/8000/9000 → AM5, older → AM4; Intel 12th–14th gen → LGA1700, 10th–11th → LGA1200, Core Ultra 200 → LGA1851
+  const ryzen = p.name.match(/Ryzen\s+(?:\d|Threadripper)\s+(?:PRO\s+)?(\d)\d{3}/i)?.[1];
+  if (ryzen) return +ryzen >= 7 ? "AM5" : "AM4";
+  if (/Core\s+Ultra\s+[579]\s+2\d\d/i.test(p.name)) return "LGA1851";
+  if (/Athlon\s+(?:PRO\s+)?(?:3000G|[23]\d0GE?)\b/i.test(p.name)) return "AM4";
+  // "Core i5-12400" (5 digits = 10th gen and later), "Core i7-8700" (4 digits = 2nd–9th), or "14th Gen" in the name
+  const five = p.name.match(/\bi[3579][- ]?(1\d)\d{3}/i)?.[1];
+  if (five) return intelGen(+five);
+  const four = p.name.match(/\bi[3579][- ]?([2-9])\d{3}(?!\d)/i)?.[1];
+  if (four) return intelGen(+four);
+  const pentium = p.name.match(/\b(?:Pentium|Celeron)\b.*?\bG([5-7])(\d)\d{2}/i);
+  if (pentium) return pentium[1] === "7" ? "LGA1700" : pentium[1] === "6" || pentium[2] === "9" ? "LGA1200" : "LGA1151";
+  const genWord = p.name.match(/\b(\d{1,2})(?:st|nd|rd|th)\s+Gen/i)?.[1];
+  if (genWord && /Intel/i.test(p.name)) return intelGen(+genWord);
+  return CHIPSET.find(([re]) => re.test(p.name))?.[1];
+}
+
+export function ddrOf(p: Product): string | undefined {
+  const d = text(p).match(/\b(DDR[345])\b/i)?.[1];
+  if (d) return d.toUpperCase();
+  // AM5 and LGA1851 boards take DDR5 only
+  const s = /motherboard|\b[ABHXZ]\d{3}[MEI]?\b/i.test(p.name) ? socketOf(p) : undefined;
+  return s === "AM5" || s === "LGA1851" ? "DDR5" : s === "AM4" ? "DDR4" : undefined;
+}
+
+function formOf(p: Product): string | undefined {
+  const t = text(p);
+  if (/\bE-?ATX\b|full tower/i.test(t)) return "E-ATX";
+  if (/mini[- ]?itx|\bITX\b|\b[ABHXZ]\d{3}I\b/i.test(t)) return "ITX";
+  if (/micro[- ]?atx|\bm-?atx\b|\b[ABHXZ]\d{3}M\b|micro tower|mini tower/i.test(t)) return "mATX";
+  if (/\bATX\b|mid tower/i.test(t)) return "ATX";
+  return undefined;
+}
+const CASE_FITS: Record<string, string[]> = { "E-ATX": ["E-ATX", "ATX", "mATX", "ITX"], ATX: ["ATX", "mATX", "ITX"], mATX: ["mATX", "ITX"], ITX: ["ITX"] };
+
+export const wattOf = (p: Product) => +(p.name.match(/(\d{3,4})\s?W\b/i)?.[1] ?? 0);
+const modulesOf = (p: Product) => +(p.name.match(/\((\d)\s?x\s?\d+\s?GB\)/i)?.[1] ?? p.name.match(/\b(\d)\s?x\s?\d+\s?GB\b/i)?.[1] ?? 1);
+/** Intel "F" parts and Ryzen without "G" have no integrated graphics */
+const noIGPU = (p: Product) => /\d{4,5}F\b/.test(p.name) || (/Ryzen/i.test(p.name) && /Ryzen\s+\d\s+(?:PRO\s+)?[1-5]\d{3}(?!G)\b/i.test(p.name));
 /** Boxed coolers ship only with non-X Ryzen and non-K Intel parts. */
 const noStockCooler = (p: Product) => /X3D|\d{4}X\b|\d{3,5}K\b|Ultra/.test(p.name);
 
+/** both known and different — an unknown side is never a clash */
+const differs = (a?: string, b?: string) => !!a && !!b && a !== b;
+
 function cpuWatts(p: Product) {
-  if (/i9|Ryzen 9/.test(p.name)) return 170;
+  if (/i9|Ryzen 9|Ultra 9/.test(p.name)) return 170;
   if (/i7|Ryzen 7|Ultra 7/.test(p.name)) return 125;
-  if (/i3/.test(p.name)) return 60;
+  if (/i3|Ryzen 3/.test(p.name)) return 60;
   return 90;
 }
 const GPU_WATTS: [RegExp, number][] = [
-  [/5090/, 575], [/5080/, 360], [/5070 Ti/, 300], [/5070/, 250], [/5060 Ti/, 180], [/5060/, 145],
-  [/9070 XT/, 304], [/9070/, 220], [/9060 XT/, 160], [/RX 7600/, 165], [/3050/, 70],
+  [/5090/, 575], [/4090/, 450], [/5080/, 360], [/4080/, 320], [/5070 Ti/, 300], [/4070 Ti/, 285], [/5070/, 250], [/4070/, 200],
+  [/5060 Ti/, 180], [/4060 Ti/, 165], [/5060/, 145], [/4060/, 115], [/9070 XT/, 304], [/9070/, 220], [/7900/, 315], [/7800/, 263],
+  [/7700/, 245], [/9060 XT/, 160], [/7600/, 165], [/3060/, 170], [/3050/, 70], [/1650/, 75], [/GT 7\d0|GT 10\d0/, 30],
 ];
 const gpuWatts = (p: Product) => GPU_WATTS.find(([re]) => re.test(p.name))?.[1] ?? 150;
 
@@ -90,20 +151,20 @@ export function power(b: Build) {
   return { draw, recommended: Math.ceil((draw * 1.4) / 50) * 50 };
 }
 
-/** Why `p` would clash with the rest of the build in slot `k` (null = fine). */
+/** Why `p` would clash with the rest of the build in slot `k` (null = fine or can't tell). */
 export function clash(b: Build, k: SlotKey, p: Product): string | null {
   const cpu = one(b, "cpu"), mb = one(b, "motherboard"), chassis = one(b, "chassis");
   const ram = pickedIn(b, "memory").map((x) => x.product);
-  if (k === "cpu" && mb && socketOf(p) !== socketOf(mb)) return `Needs ${socketOf(p)} — your motherboard is ${socketOf(mb)}`;
+  if (k === "cpu" && mb && differs(socketOf(p), socketOf(mb))) return `Needs ${socketOf(p)} — your motherboard is ${socketOf(mb)}`;
   if (k === "motherboard") {
-    if (cpu && socketOf(p) !== socketOf(cpu)) return `${socketOf(p)} socket — your CPU needs ${socketOf(cpu)}`;
+    if (cpu && differs(socketOf(p), socketOf(cpu))) return `${socketOf(p)} socket — your CPU needs ${socketOf(cpu)}`;
     const d = ram[0] && ddrOf(ram[0]);
-    if (d && ddrOf(p) !== d) return `${ddrOf(p)} board — your memory is ${d}`;
+    if (differs(ddrOf(p), d)) return `${ddrOf(p)} board — your memory is ${d}`;
     const f = chassis && formOf(chassis);
-    if (f && !CASE_FITS[f]?.includes(formOf(p) ?? "")) return `${formOf(p)} won't fit your ${f} case`;
+    if (f && formOf(p) && !CASE_FITS[f]?.includes(formOf(p)!)) return `${formOf(p)} won't fit your ${f} case`;
   }
-  if (k === "memory" && mb && ddrOf(p) !== ddrOf(mb)) return `${ddrOf(p)} — your motherboard needs ${ddrOf(mb)}`;
-  if (k === "chassis" && mb && !CASE_FITS[formOf(p) ?? ""]?.includes(formOf(mb) ?? "")) return `${formOf(p)} case can't hold your ${formOf(mb)} board`;
+  if (k === "memory" && mb && differs(ddrOf(p), ddrOf(mb))) return `${ddrOf(p)} — your motherboard needs ${ddrOf(mb)}`;
+  if (k === "chassis" && mb && formOf(p) && formOf(mb) && !CASE_FITS[formOf(p)!]?.includes(formOf(mb)!)) return `${formOf(p)} case can't hold your ${formOf(mb)} board`;
   if (k === "psu") {
     const { recommended } = power(b);
     if (wattOf(p) && wattOf(p) < recommended) return `${wattOf(p)}W is below the ${recommended}W this build needs`;
@@ -113,30 +174,40 @@ export function clash(b: Build, k: SlotKey, p: Product): string | null {
 
 export type Check = { level: "ok" | "warn" | "error"; msg: string };
 
-/** Whole-build checks shown on the Overview. */
+/** Whole-build checks shown on the Overview; "warn" where a spec couldn't be read. */
 export function checks(b: Build): Check[] {
   const out: Check[] = [];
   const cpu = one(b, "cpu"), mb = one(b, "motherboard"), gpu = one(b, "gpu"), psu = one(b, "psu"), chassis = one(b, "chassis");
   const ram = pickedIn(b, "memory");
 
-  if (cpu && mb) out.push(socketOf(cpu) === socketOf(mb)
-    ? { level: "ok", msg: `CPU and motherboard share the ${socketOf(cpu)} socket` }
-    : { level: "error", msg: `CPU socket ${socketOf(cpu)} doesn't match motherboard ${socketOf(mb)}` });
+  if (cpu && mb) {
+    const [a, m] = [socketOf(cpu), socketOf(mb)];
+    out.push(!a || !m ? { level: "warn", msg: "Couldn't confirm the CPU and motherboard sockets — please check the specs" }
+      : a === m ? { level: "ok", msg: `CPU and motherboard share the ${a} socket` }
+      : { level: "error", msg: `CPU socket ${a} doesn't match motherboard ${m}` });
+  }
   if (mb && ram.length) {
-    const bad = ram.find((x) => ddrOf(x.product) !== ddrOf(mb));
-    out.push(bad ? { level: "error", msg: `${ddrOf(bad.product)} memory won't work in a ${ddrOf(mb)} motherboard` } : { level: "ok", msg: `${ddrOf(mb)} memory matches the motherboard` });
+    const m = ddrOf(mb);
+    const bad = ram.find((x) => differs(ddrOf(x.product), m));
+    out.push(bad ? { level: "error", msg: `${ddrOf(bad.product)} memory won't work in a ${m} motherboard` }
+      : m && ram.every((x) => ddrOf(x.product)) ? { level: "ok", msg: `${m} memory matches the motherboard` }
+      : { level: "warn", msg: "Couldn't confirm the memory type — please check the specs" });
   }
   if (mb && chassis) {
-    const fits = CASE_FITS[formOf(chassis) ?? ""]?.includes(formOf(mb) ?? "");
-    out.push(fits ? { level: "ok", msg: `${formOf(mb)} motherboard fits the ${formOf(chassis)} case` } : { level: "error", msg: `${formOf(mb)} motherboard doesn't fit a ${formOf(chassis)} case` });
+    const [c, m] = [formOf(chassis), formOf(mb)];
+    out.push(!c || !m ? { level: "warn", msg: "Couldn't confirm the motherboard fits the case — please check the specs" }
+      : CASE_FITS[c]?.includes(m) ? { level: "ok", msg: `${m} motherboard fits the ${c} case` }
+      : { level: "error", msg: `${m} motherboard doesn't fit a ${c} case` });
   }
   const modules = ram.reduce((s, x) => s + x.qty * modulesOf(x.product), 0);
   if (modules > 4) out.push({ level: "error", msg: `${modules} memory sticks selected — boards have 4 slots at most` });
-  if (cpu && !gpu && noIGPU(cpu)) out.push({ level: "error", msg: `${cpu.name.replace(" Processor", "")} has no integrated graphics — add a graphics card` });
+  if (cpu && !gpu && noIGPU(cpu)) out.push({ level: "error", msg: `${cpu.name.replace(/ Processor.*/i, "")} has no integrated graphics — add a graphics card` });
   if (cpu && !pickedIn(b, "cooler").length && noStockCooler(cpu)) out.push({ level: "warn", msg: "This CPU doesn't include a cooler — add a CPU cooler" });
   if (psu) {
     const { recommended } = power(b);
-    out.push(wattOf(psu) >= recommended ? { level: "ok", msg: `${wattOf(psu)}W PSU covers the recommended ${recommended}W` } : { level: "error", msg: `${wattOf(psu)}W PSU is below the recommended ${recommended}W` });
+    out.push(!wattOf(psu) ? { level: "warn", msg: "Couldn't read the PSU wattage — please check the specs" }
+      : wattOf(psu) >= recommended ? { level: "ok", msg: `${wattOf(psu)}W PSU covers the recommended ${recommended}W` }
+      : { level: "error", msg: `${wattOf(psu)}W PSU is below the recommended ${recommended}W` });
   }
   const missing = (["cpu", "motherboard", "memory", "psu", "chassis"] as SlotKey[]).filter((k) => !pickedIn(b, k).length).map((k) => slotByKey.get(k)!.label);
   if (!pickedIn(b, "ssd").length && !pickedIn(b, "hdd").length) missing.push("Storage");
@@ -144,16 +215,21 @@ export function checks(b: Build): Check[] {
   return out;
 }
 
-/* ---------- share links: ?b=cpu-12.1,memory-55.2 ---------- */
+/* ---------- share links: ?b=cpu-123.1,memory-456.2 (the number of "oc-prod-123"; demo ids are plain numbers) ---------- */
+const PREFIX = "oc-prod-";
+const shareId = (id: ProductId) => (typeof id === "string" && id.startsWith(PREFIX) ? id.slice(PREFIX.length) : String(id));
+
 export const encodeBuild = (b: Build) =>
-  SLOTS.flatMap((s) => (b[s.key] ?? []).map((x) => `${s.key}-${x.id}.${x.qty}`)).join(",");
+  SLOTS.flatMap((s) => (b[s.key] ?? []).map((x) => `${s.key}-${shareId(x.id)}.${x.qty}`)).join(",");
+
+/** a shared build; its products may still have to be loaded (PcBuilder fetches the ones the browser doesn't know) */
 export function decodeBuild(v: string): Build {
   const b: Build = {};
   v.split(",").forEach((part) => {
     const m = part.match(/^([a-z]+)-(\d+)\.(\d+)$/);
-    if (!m || !slotByKey.has(m[1] as SlotKey) || !productById.has(+m[2])) return;
+    if (!m || !slotByKey.has(m[1] as SlotKey)) return;
     const k = m[1] as SlotKey;
-    b[k] = [...(b[k] ?? []), { id: +m[2], qty: Math.min(+m[3] || 1, 8) }];
+    b[k] = [...(b[k] ?? []), { id: `${PREFIX}${m[2]}`, qty: Math.min(+m[3] || 1, 8) }];
   });
   return b;
 }

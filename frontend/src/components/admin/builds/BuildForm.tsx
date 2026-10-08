@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { ProductId } from "@/lib/products";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { Icon } from "@/components/Icon";
 import { errorText, logActivity } from "@/lib/admin/api";
@@ -75,7 +76,9 @@ function BuildForm({ initial, isNew, all, save, remove, mode, products, byId, ca
   useUnsaved(dirty && !busy);
 
   const setSlot = (k: SlotKey, picks: Build[SlotKey]) => set({ parts: { ...b.parts, [k]: picks?.length ? picks : undefined } });
-  const picked = SLOTS.flatMap((s) => (b.parts[s.key] ?? []).map((x) => ({ slot: s, p: byId.get(x.id), qty: x.qty })));
+  // this admin edits builds from the demo catalogue (numeric ids)
+  const demoId = (id: ProductId | undefined) => (typeof id === "number" ? id : undefined);
+  const picked = SLOTS.flatMap((s) => (b.parts[s.key] ?? []).map((x) => ({ slot: s, p: byId.get(demoId(x.id) ?? -1), qty: x.qty })));
   const partsTotal = picked.reduce((s, x) => s + (x.p?.price ?? 0) * x.qty, 0);
   const total = partsTotal + (b.assembly ? ASSEMBLY_FEE : 0);
   const watts = power(b.parts);
@@ -84,7 +87,7 @@ function BuildForm({ initial, isNew, all, save, remove, mode, products, byId, ca
   const usedIds = picked.map((x) => x.p?.id).filter((x): x is number => x !== undefined);
 
   const generate = () => {
-    const first = (k: SlotKey) => { const x = b.parts[k]?.[0]; const p = x && byId.get(x.id); return p ? lineFor(p, x.qty) : ""; };
+    const first = (k: SlotKey) => { const x = b.parts[k]?.[0]; const p = x && byId.get(demoId(x.id) ?? -1); return p ? lineFor(p, x.qty) : ""; };
     const store = first("ssd") || first("hdd");
     set({ highlights: [first("cpu"), first("gpu") || "Integrated graphics", first("memory"), store] });
   };
@@ -194,7 +197,7 @@ function BuildForm({ initial, isNew, all, save, remove, mode, products, byId, ca
                   <div className="ad-part" key={`${s.key}-${i}`}>
                     <label>{i === 0 ? <><Icon k={s.icon} />{s.label}{s.core && <em>*</em>}</> : null}</label>
                     <ProductPicker
-                      products={products} catMap={catMap} filter={fits} value={x?.id} exclude={usedIds}
+                      products={products} catMap={catMap} filter={fits} value={demoId(x?.id)} exclude={usedIds}
                       placeholder={x ? undefined : i > 0 ? `Add another ${s.label.toLowerCase()}` : `Choose ${s.label.toLowerCase()}`}
                       onChange={(id) => setSlot(s.key, id === undefined ? picks.filter((_, j) => j !== i) : x ? picks.map((y, j) => (j === i ? { id, qty: y.qty } : y)) : [...picks, { id, qty: 1 }])}
                     />

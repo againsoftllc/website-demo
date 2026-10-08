@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SLOTS, allPicked, checks, decodeBuild, encodeBuild, power, slotByKey, type Build, type SlotKey, type Tab } from "@/lib/builder";
 import { tk } from "@/lib/data";
 import type { Product, ProductId } from "@/lib/products";
+import { productById } from "@/lib/shop/api";
+import { findProduct, remember } from "@/lib/shop/registry";
 import { useCart } from "../cart/CartProvider";
 import ConfirmDialog from "../ConfirmDialog";
 import ProductArt from "../shop/ProductArt";
@@ -62,6 +64,21 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
   useEffect(() => {
     if (!loaded) return;
     try { localStorage.setItem(KEY, JSON.stringify({ build })); } catch {}
+  }, [build, loaded]);
+
+  // a shared link or a build saved earlier can hold parts this browser hasn't seen: load them from the catalogue
+  useEffect(() => {
+    if (!loaded) return;
+    const missing = [...new Set(Object.values(build).flat().map((x) => x!.id))].filter((id) => typeof id === "string" && !findProduct(id)) as string[];
+    if (!missing.length) return;
+    let live = true;
+    Promise.all(missing.map(productById)).then((found) => {
+      const ok = found.filter((p): p is Product => !!p);
+      remember(...ok);
+      // drop parts that no longer exist; re-render with the loaded ones
+      if (live) setBuild((b) => Object.fromEntries(Object.entries(b).map(([k, picks]) => [k, picks!.filter((x) => typeof x.id !== "string" || findProduct(x.id))])) as Build);
+    });
+    return () => { live = false; };
   }, [build, loaded]);
 
   const pickView = (v: View) => {
@@ -123,6 +140,7 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
   }, []);
 
   const choose = useCallback((k: SlotKey, p: Product) => {
+    remember(p);
     const s = slotByKey.get(k)!;
     const cur = build[k] ?? [];
     const has = cur.some((x) => x.id === p.id);

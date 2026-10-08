@@ -38,6 +38,8 @@ export type ApiListProduct = {
   sku: string | null;
   rating: number | null;
   review_count: number | null;
+  /** filterable spec values by attribute code (socket, memory_type, …) */
+  filter_attributes?: Record<string, string>;
 };
 
 type ApiVariant = {
@@ -145,6 +147,26 @@ export async function getFacets(q: ListQuery, init?: { signal?: AbortSignal }) {
   const filters: ListQuery = { ...q, page: undefined, perPage: undefined, sort: undefined, brand: undefined, brands: q.brand ? [q.brand] : q.brands };
   const res = await get<{ data: Facets } | Facets>("/products/facets", listParams(filters), init);
   return "data" in res ? res.data : res;
+}
+
+/** every product of a category (newest first, up to `max`) — pages after the first load in parallel */
+export async function productsInCategory(slug: string, max = 1200) {
+  const per = 200;
+  const first = await listProducts({ category: slug, perPage: per });
+  const pages = Math.min(Math.ceil(first.total / per), Math.ceil(max / per));
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => listProducts({ category: slug, perPage: per, page: i + 2 })));
+  const seen = new Set<string | number>();
+  return [first, ...rest].flatMap((r) => r.items).filter((p) => !seen.has(p.id) && !!seen.add(p.id));
+}
+
+/** one product by its API id ("oc-prod-123"), or null */
+export async function productById(id: string) {
+  try {
+    const res = await get<{ data: ApiListProduct } | ApiListProduct>(`/products/${encodeURIComponent(id)}`);
+    return toProduct("data" in res ? res.data : res);
+  } catch {
+    return null;
+  }
 }
 
 export async function newestProducts(limit = 12) {
@@ -262,6 +284,7 @@ export function toProduct(a: ApiListProduct): Product {
     image: media(a.thumbnail),
     highlights: points.slice(0, 4),
     sku: a.sku ?? undefined,
+    ...(a.filter_attributes && Object.keys(a.filter_attributes).length ? { attrs: a.filter_attributes } : {}),
     rating: { avg: a.rating ?? 0, count: a.review_count ?? 0 },
     real: true,
   };
