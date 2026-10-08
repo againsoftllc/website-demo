@@ -162,6 +162,25 @@
 .pd-sec-h{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.01em;margin-bottom:var(--s4);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
 .pd-sec-h span{font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--s-2);color:var(--muted)}
 .pd-ov p{color:var(--muted);line-height:1.8;max-width:900px}
+/* store descriptions (HTML written in the AgainERP admin) on product and category pages:
+   lists sit under their heading, and wide tables / images / long words never push the page sideways */
+.pd-ov{max-width:900px;min-width:0;overflow-wrap:anywhere;color:var(--muted);line-height:1.8}
+.pd-ov :is(p,div){margin:0 0 .8em}
+.pd-ov :is(h1,h2,h3,h4,h5){color:var(--text);font-weight:800;line-height:1.35;letter-spacing:-.01em;margin:1.3em 0 .5em}
+.pd-ov :is(h1,h2){font-size:20px}.pd-ov h3{font-size:17px}.pd-ov :is(h4,h5){font-size:15px}
+.pd-ov :is(h1,h2,h3,h4,h5):first-child{margin-top:0}
+.pd-ov :is(ul,ol){margin:.4em 0 1em;padding-left:1.4em}
+.pd-ov ul{list-style:disc}.pd-ov ol{list-style:decimal}
+.pd-ov li{margin:.3em 0;padding-left:.2em}
+.pd-ov li::marker{color:var(--red)}
+.pd-ov a{color:var(--red);text-decoration:underline;text-underline-offset:2px}
+.pd-ov :is(img,video,iframe){max-width:100%;height:auto;border-radius:var(--r)}
+.pd-ov table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:.6em 0 1.2em;font-size:14px}
+.pd-ov :is(td,th){border:1px solid var(--line);padding:8px 12px;vertical-align:top;min-width:120px}
+.pd-ov tr:first-child td{color:var(--text)}
+.cat-about{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--line)}
+.price-list>.cat-about:first-child{margin-top:0;padding-top:0;border-top:0}
+@media(max-width:600px){.pd-ov{font-size:14px;line-height:1.7}.pd-ov :is(h1,h2){font-size:18px}.pd-ov h3{font-size:16px}.pd-ov :is(ul,ol){padding-left:1.2em}}
 /* disclaimer as quiet fine print under the specs */
 .pd-fine{margin-top:var(--s3);max-width:900px;font-size:11px;line-height:1.6;color:var(--dim)}
 .pd-fine b{font-weight:600}
