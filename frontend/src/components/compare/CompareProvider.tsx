@@ -1,21 +1,22 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { productById, type Product } from "@/lib/products";
+import type { Product, ProductId } from "@/lib/products";
+import { findProduct } from "@/lib/shop/registry";
 
 export const MAX_COMPARE = 4;
 const KEY = "ultratech-compare";
 
 type Compare = {
-  ids: number[];
+  ids: ProductId[];
   products: Product[];
-  has: (id: number) => boolean;
+  has: (id: ProductId) => boolean;
   /** returns false when the list is already full */
-  toggle: (id: number) => boolean;
-  add: (id: number) => boolean;
-  remove: (id: number) => void;
-  replace: (oldId: number, newId: number) => void;
-  set: (ids: number[]) => void;
+  toggle: (id: ProductId) => boolean;
+  add: (id: ProductId) => boolean;
+  remove: (id: ProductId) => void;
+  replace: (oldId: ProductId, newId: ProductId) => void;
+  set: (ids: ProductId[]) => void;
   clear: () => void;
   ready: boolean;
   notice: string;
@@ -24,7 +25,7 @@ type Compare = {
 const Ctx = createContext<Compare | null>(null);
 
 export function CompareProvider({ children }: { children: ReactNode }) {
-  const [ids, setIds] = useState<number[]>([]);
+  const [ids, setIds] = useState<ProductId[]>([]);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -32,7 +33,7 @@ export function CompareProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(KEY);
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (raw) setIds((JSON.parse(raw) as number[]).filter((id) => productById.has(id)).slice(0, MAX_COMPARE));
+      if (raw) setIds((JSON.parse(raw) as ProductId[]).filter((id) => !!findProduct(id)).slice(0, MAX_COMPARE));
     } catch {}
     setReady(true);
   }, []);
@@ -45,22 +46,22 @@ export function CompareProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [notice]);
 
-  const add = useCallback((id: number) => {
+  const add = useCallback((id: ProductId) => {
     if (ids.includes(id)) return true;
     if (ids.length >= MAX_COMPARE) { setNotice(`You can compare up to ${MAX_COMPARE} products — remove one first.`); return false; }
     setIds([...ids, id]);
     setNotice(`Added to compare (${ids.length + 1}/${MAX_COMPARE})`);
     return true;
   }, [ids]);
-  const remove = useCallback((id: number) => setIds((c) => c.filter((x) => x !== id)), []);
-  const toggle = useCallback((id: number) => (ids.includes(id) ? (remove(id), true) : add(id)), [ids, add, remove]);
-  const replace = useCallback((oldId: number, newId: number) =>
+  const remove = useCallback((id: ProductId) => setIds((c) => c.filter((x) => x !== id)), []);
+  const toggle = useCallback((id: ProductId) => (ids.includes(id) ? (remove(id), true) : add(id)), [ids, add, remove]);
+  const replace = useCallback((oldId: ProductId, newId: ProductId) =>
     setIds((c) => (c.includes(newId) ? c : c.map((x) => (x === oldId ? newId : x)))), []);
-  const set = useCallback((next: number[]) => setIds([...new Set(next)].filter((id) => productById.has(id)).slice(0, MAX_COMPARE)), []);
+  const set = useCallback((next: ProductId[]) => setIds([...new Set(next)].filter((id) => !!findProduct(id)).slice(0, MAX_COMPARE)), []);
   const clear = useCallback(() => setIds([]), []);
 
   const value = useMemo<Compare>(() => ({
-    ids, products: ids.map((id) => productById.get(id)!), has: (id) => ids.includes(id),
+    ids, products: ids.map((id) => findProduct(id)!), has: (id) => ids.includes(id),
     toggle, add, remove, replace, set, clear, ready, notice,
   }), [ids, toggle, add, remove, replace, set, clear, ready, notice]);
 

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Bundle } from "@/lib/bundles";
 import { tk } from "@/lib/data";
-import { productHref } from "@/lib/products";
+import { productHref, type ProductId } from "@/lib/products";
 import ProductArt from "../shop/ProductArt";
 
 /** the bundle this product belongs to, as a strip under the flash-sale one — hover a photo for its name */
-export default function BundleDeal({ bundle, current }: { bundle: Bundle; current: number }) {
+export default function BundleDeal({ bundle, current }: { bundle: Bundle; current: ProductId }) {
   return (
     <div className="pd-offer pd-bundle">
       <span className="pd-offer-l">

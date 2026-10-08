@@ -3,32 +3,44 @@ import { BUILDS, tk, type IconKey } from "@/lib/data";
 import { BRAND_LIST, LOGO_BRANDS, brandHref } from "@/lib/brands";
 import { POSTS } from "@/lib/blog";
 import { BUNDLES } from "@/lib/bundles";
-import { featuredProducts } from "@/lib/productInfo";
-import { CATEGORIES, countIn } from "@/lib/products";
+import { CATEGORIES } from "@/lib/products";
+import { listProducts, newestProducts } from "@/lib/shop/api";
 import { PostCard } from "./blog/BlogList";
 import BundleCard from "./bundles/BundleCard";
 import { Arrow, Cart, Icon } from "./Icon";
 import RailNav from "./RailNav";
 import ProductCard from "./shop/ProductCard";
 
-export function Categories() {
+/* home tile → the store's category where the slugs differ */
+const STORE_SLUG: Record<string, string> = { "keyboard-mouse": "keyboard" };
+
+/** the 12 main category tiles, with live product counts from the catalogue API */
+export async function Categories() {
+  const tiles = await Promise.all(CATEGORIES.slice(0, 12).map(async (c) => {
+    const slug = STORE_SLUG[c.slug] ?? c.slug;
+    const total = await listProducts({ category: slug, perPage: 1 }).then((r) => r.total, () => null);
+    return { ...c, slug, total };
+  }));
   return (
     <section className="wrap sec">
       <div className="head"><div><span className="eyebrow">Browse</span><h2>Shop by Category</h2></div><Link href="/all" className="more-link">All categories <Arrow /></Link></div>
       <div className="cats" id="cats">
-        {CATEGORIES.slice(0, 12).map((c) => (
-          <Link key={c.slug} href={`/${c.slug}`} className="cat"><div className="ic"><Icon k={c.icon} /></div><b>{c.name}</b><span>{countIn(c.slug)} products</span></Link>
+        {tiles.map((c) => (
+          <Link key={c.slug} href={`/${c.slug}`} className="cat"><div className="ic"><Icon k={c.icon} /></div><b>{c.name}</b>{c.total != null && <span>{c.total.toLocaleString("en-US")} products</span>}</Link>
         ))}
       </div>
     </section>
   );
 }
 
-export function FeaturedProducts() {
+/** the newest products from the catalogue API */
+export async function FeaturedProducts() {
+  const items = await newestProducts(12).catch(() => []);
+  if (!items.length) return null;
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Trending now</span><h2>Popular Products</h2></div><Link href="/all" className="more-link">View all products <Arrow /></Link></div>
-      <div className="grid">{featuredProducts(12).map((p) => <ProductCard key={p.id} p={p} />)}</div>
+      <div className="head"><div><span className="eyebrow">Just in</span><h2>New Arrivals</h2></div><Link href="/all" className="more-link">View all products <Arrow /></Link></div>
+      <div className="grid">{items.map((p) => <ProductCard key={p.id} p={p} />)}</div>
     </section>
   );
 }

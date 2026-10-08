@@ -2,11 +2,11 @@
 
 import { useMemo } from "react";
 import { GOES_WITH } from "@/lib/productInfo";
-import { PRODUCTS } from "@/lib/products";
+import { PRODUCTS, type ProductId } from "@/lib/products";
 import RailNav from "../RailNav";
 import ProductCard from "../shop/ProductCard";
 
-export default function Together({ cats, exclude }: { cats: string[]; exclude: number[] }) {
+export default function Together({ cats, exclude }: { cats: string[]; exclude: ProductId[] }) {
   const picks = useMemo(() => {
     const want = [...new Set(cats.flatMap((c) => GOES_WITH[c] ?? ["keyboard-mouse", "headset", "ssd"]))].filter((c) => !cats.includes(c));
     // two good-value in-stock picks per complementary category, discounted first

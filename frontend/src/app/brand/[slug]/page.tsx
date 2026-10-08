@@ -2,40 +2,43 @@ import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { brandNode, listingLd } from "@/lib/schema";
 import { notFound } from "next/navigation";
-import CategoryView, { type Query } from "@/components/shop/CategoryView";
-import { BRAND_LIST, brandBySlug, brandSlug } from "@/lib/brands";
-import { PRODUCTS } from "@/lib/products";
+import CategoryView from "@/components/shop/CategoryView";
+import { listQuery, readQuery } from "@/lib/shop/listing";
+import { brandTile } from "@/lib/brands";
+import { getBrands, getFacets, listProducts, media } from "@/lib/shop/api";
 
-export function generateStaticParams() {
-  return BRAND_LIST.map((b) => ({ slug: b.slug }));
+/* a brand's store page — products from the AgainERP API, rendered on request and cached for a minute */
+export const revalidate = 60;
+
+async function brandFor(slug: string) {
+  const b = (await getBrands().catch(() => [])).find((x) => x.slug === slug);
+  return b ? brandTile(b.name, b.slug, media(b.logo_url)) : undefined;
 }
 
 export async function generateMetadata({ params }: PageProps<"/brand/[slug]">): Promise<Metadata> {
-  const b = brandBySlug.get((await params).slug);
+  const b = await brandFor((await params).slug);
   if (!b) return {};
   return {
     title: `${b.name} Price in Bangladesh`,
-    description: `Buy genuine ${b.name} products with official warranty. ${b.count} products in stock, 0% EMI and fast delivery.`,
+    description: `Buy genuine ${b.name} products with official warranty, 0% EMI and fast delivery in Bangladesh.`,
     alternates: { canonical: `/brand/${b.slug}` },
   };
 }
 
 export default async function BrandPage({ params, searchParams }: PageProps<"/brand/[slug]">) {
-  const brand = brandBySlug.get((await params).slug);
+  const brand = await brandFor((await params).slug);
   if (!brand) notFound();
 
-  const sp = await searchParams;
-  const query: Query = {};
-  for (const k of ["cat", "stock", "min", "max", "sort", "per", "page"] as const) {
-    const v = sp[k];
-    if (typeof v === "string") query[k] = v;
-  }
+  const query = readQuery(await searchParams, ["spec", "stock", "min", "max", "sort", "per", "page"]);
+  const lq = listQuery("all", query, brand.slug);
+  const [res, facets] = await Promise.all([listProducts(lq), getFacets(lq).catch(() => null)]);
+  brand.count = res.total;
   const ld = listingLd(`/brand/${brand.slug}`, `${brand.name} Products`, `Genuine ${brand.name} products with official warranty in Bangladesh.`,
-    PRODUCTS.filter((p) => brandSlug(p.brand) === brand.slug), [["Brands", "/brand"], [brand.name, `/brand/${brand.slug}`]], brandNode(brand));
+    res.items, [["Brands", "/brand"], [brand.name, `/brand/${brand.slug}`]], brandNode(brand));
   return (
     <>
       <JsonLd data={ld} />
-      <CategoryView key={brand.slug} slug="all" brand={brand} query={query} />
+      <CategoryView key={brand.slug} slug="all" brand={brand} query={query} initial={{ ...res, facets }} />
     </>
   );
 }

@@ -1,12 +1,12 @@
 import { highlights } from "@/lib/productInfo";
-import { catBySlug, type Product } from "@/lib/products";
+import { catOf, type Product } from "@/lib/products";
 import { glyphSvg, specKind } from "@/lib/specIcons";
 import { Arrow } from "../Icon";
 
 /** the product card's highlights, each as a labelled tile with an icon for its kind of spec (lib/specIcons) —
     "Cores / Threads: 6C/12T" splits into label and value; anything no rule knows gets the category's icon */
 export default function KeyFeatures({ p }: { p: Product }) {
-  const fallback = catBySlug(p.cat)?.icon ?? "tool";
+  const fallback = catOf(p).icon;
   const items = highlights(p).map((h) => {
     const kind = specKind(h);
     const at = h.indexOf(": ");

@@ -3,11 +3,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ASSEMBLY_FEE } from "@/lib/builder";
 import { customHref, findBundle, type Bundle } from "@/lib/bundles";
-import { catBySlug, productById, productHref, type Product, type Stock } from "@/lib/products";
+import { catOf, numId, productHref, type Product, type ProductId, type ProductVariant, type Stock } from "@/lib/products";
+import { findProduct } from "@/lib/shop/registry";
 import { lockScroll } from "@/lib/scrollLock";
 
-/** Stored line. key is "p:<productId>", "b:<bundleSlug>" or "s:<service>". */
-type Line = { key: string; qty: number };
+/** Stored line. key is "p:<productId>" (real products with a chosen variant: "p:<productId>~<variantId>"),
+    "b:<bundleSlug>" or "s:<service>". A variant line keeps the variant's name and price. */
+type Line = { key: string; qty: number; variant?: { id: string; name: string; price: number } };
 
 export type CartLine = {
   key: string;
@@ -31,7 +33,7 @@ type Cart = {
   lines: CartLine[];
   count: number;
   subtotal: number;
-  add: (id: number, qty?: number) => void;
+  add: (id: ProductId, qty?: number, variant?: ProductVariant) => void;
   addBundle: (slug: string, qty?: number) => void;
   addService: (key: string) => void;
   setQty: (key: string, qty: number) => void;
@@ -53,15 +55,18 @@ const Ctx = createContext<Cart | null>(null);
 function resolve(l: Line): CartLine | null {
   const [kind, id] = [l.key.slice(0, 1), l.key.slice(2)];
   if (kind === "p") {
-    const p = productById.get(+id);
-    return p ? { key: l.key, qty: l.qty, name: p.name, price: p.price, stock: p.stock, href: productHref(p), label: catBySlug(p.cat)!.name, product: p } : null;
+    const raw = id.split("~")[0];
+    const p = findProduct(/^\d+$/.test(raw) ? +raw : raw);
+    if (!p) return null;
+    const v = l.variant;
+    return { key: l.key, qty: l.qty, name: v ? `${p.name} — ${v.name}` : p.name, price: v?.price ?? p.price, stock: p.stock, href: productHref(p), label: catOf(p).name, product: p };
   }
   if (kind === "s") {
     const s = SERVICES[id];
     return s ? { key: l.key, qty: l.qty, name: s.name, price: s.price, stock: "In stock", href: "/pc-builder", label: "Service", service: true } : null;
   }
   const b = findBundle(id);
-  return b ? { key: l.key, qty: l.qty, name: b.name, price: b.price, stock: b.stock, href: b.custom ? customHref(b.items.map((p) => p.id), (b.gifts ?? []).map((g) => g.id)) : `/bundles/${b.slug}`, label: `Bundle · ${b.items.length} items`, bundle: b } : null;
+  return b ? { key: l.key, qty: l.qty, name: b.name, price: b.price, stock: b.stock, href: b.custom ? customHref(b.items.map(numId), (b.gifts ?? []).map((g) => g.id)) : `/bundles/${b.slug}`, label: `Bundle · ${b.items.length} items`, bundle: b } : null;
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -96,15 +101,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (drawer) return lockScroll();
   }, [drawer]);
 
-  const addKey = useCallback((key: string, qty: number) => {
-    const line = resolve({ key, qty });
+  const addKey = useCallback((key: string, qty: number, variant?: Line["variant"]) => {
+    const line = resolve({ key, qty, variant });
     if (line) setNotice((cur) => ({ id: Date.now(), line, n: cur && Date.now() - cur.id < 1500 ? cur.n + qty : qty }));
     setItems((cur) => {
       const hit = cur.find((l) => l.key === key);
-      return hit ? cur.map((l) => (l.key === key ? { ...l, qty: Math.min(l.qty + qty, 99) } : l)) : [...cur, { key, qty }];
+      return hit ? cur.map((l) => (l.key === key ? { ...l, qty: Math.min(l.qty + qty, 99) } : l)) : [...cur, { key, qty, ...(variant ? { variant } : {}) }];
     });
   }, []);
-  const add = useCallback((id: number, qty = 1) => addKey(`p:${id}`, qty), [addKey]);
+  const add = useCallback((id: ProductId, qty = 1, v?: ProductVariant) =>
+    addKey(v ? `p:${id}~${v.id}` : `p:${id}`, qty, v ? { id: v.id, name: v.name, price: v.price } : undefined), [addKey]);
   const addBundle = useCallback((slug: string, qty = 1) => addKey(`b:${slug}`, qty), [addKey]);
   // a service is never needed twice, so re-adding keeps quantity at 1
   const addService = useCallback((key: string) => setItems((cur) => (cur.some((l) => l.key === `s:${key}`) ? cur : [...cur, { key: `s:${key}`, qty: 1 }])), []);

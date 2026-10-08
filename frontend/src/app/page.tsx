@@ -9,6 +9,8 @@ import { FAQ } from "@/lib/data";
 import { storeLd } from "@/lib/schema";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+/* category counts and new arrivals come from the catalogue API — refresh every minute */
+export const revalidate = 60;
 
 const faqLd = {
   "@context": "https://schema.org",

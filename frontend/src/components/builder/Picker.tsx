@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { SLOTS, clash, pickedIn, slotByKey, slotProducts, type SlotKey, type Tab } from "@/lib/builder";
 import { ic, tk } from "@/lib/data";
-import { productHref, stockClass, type Product } from "@/lib/products";
+import { numId, productHref, stockClass, type Product } from "@/lib/products";
 import { lockScroll } from "@/lib/scrollLock";
 import CompareButton from "../compare/CompareButton";
 import ProductArt from "../shop/ProductArt";
@@ -17,7 +17,7 @@ type Sort = (typeof SORTS)[number][0];
 export type View = "list" | "grid";
 
 // stable pseudo-popularity so "Most popular" isn't just catalogue order
-const pop = (p: Product) => (Math.sin(p.id * 12.9898) * 43758.5453) % 1;
+const pop = (p: Product) => (Math.sin(numId(p) * 12.9898) * 43758.5453) % 1;
 
 export default function Picker({ api, tab, slot, setSlot, view, setView }: {
   api: BuilderApi; tab: Exclude<Tab, "overview">; slot: SlotKey; setSlot: (k: SlotKey) => void; view: View; setView: (v: View) => void;
@@ -139,7 +139,7 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
 
         <ul className={`pk-list ${view}`}>
           {shown.map(({ p, why }) => {
-            const on = chosen.has(p.id);
+            const on = chosen.has(numId(p));
             const out = p.stock === "Out of stock";
             return (
               <li key={p.id} className={`pk-row ${on ? "on" : ""} ${why ? "bad" : ""}`}>

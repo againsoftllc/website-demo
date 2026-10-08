@@ -9,7 +9,7 @@ import { EMI_MIN } from "../checkout";
 import { specRows } from "../compare";
 import { BANNERS, BUILDS, FAQ } from "../data";
 import { GOES_WITH, features, overview, sku, stockQty, warranty } from "../productInfo";
-import { CATEGORIES, PRODUCTS, type Product } from "../products";
+import { CATEGORIES, PRODUCTS, numId, type Product } from "../products";
 import { MENU_SETTINGS } from "../menu";
 import { SOCIAL_LINKS } from "../socials";
 import type { Collection, Key, Singleton } from "./api";
@@ -22,6 +22,7 @@ export function toAdminProduct(p: Product): AdminProduct {
   const f = features(p);
   return {
     ...p,
+    id: numId(p), // the admin edits the demo catalogue (numeric ids)
     sku: sku(p),
     qty: stockQty(p),
     gallery: [],
@@ -71,7 +72,7 @@ function matchParts(lines: string[]): Build {
       return want.every((w) => have.has(w));
     });
     const slot = p && SLOTS.find((s) => s.cat === p.cat && (!s.only || s.only(p)));
-    if (p && slot && !parts[slot.key]) parts[slot.key] = [{ id: p.id, qty: 1 }];
+    if (p && slot && !parts[slot.key]) parts[slot.key] = [{ id: numId(p), qty: 1 }];
   }
   return parts;
 }
@@ -101,7 +102,7 @@ export const db = {
     seed: () => BUNDLES.map((b, i) => ({
       slug: b.slug, name: b.name, tagline: b.tagline, type: b.type,
       theme: themeFor(b.items.map((p) => p.cat), b.type).id,
-      items: b.items.map((p) => p.id), pct: b.pct, gifts: [], badge: "",
+      items: b.items.map(numId), pct: b.pct, gifts: [], badge: "",
       startsAt: "", endsAt: "", featured: i < 3, status: "active",
     })),
   }),

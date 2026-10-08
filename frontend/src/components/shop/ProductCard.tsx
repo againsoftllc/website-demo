@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { tk } from "@/lib/data";
 import { highlights, offerOf } from "@/lib/productInfo";
-import { productHref, stockClass, type Product } from "@/lib/products";
+import { callForPrice, productHref, stockClass, type Product } from "@/lib/products";
+import { remember } from "@/lib/shop/registry";
 import { useCart } from "../cart/CartProvider";
 import CompareButton from "../compare/CompareButton";
 import { useWishlist } from "../wishlist/WishlistProvider";
@@ -16,8 +17,12 @@ export default function ProductCard({ p }: { p: Product }) {
   const wish = useWishlist();
   const fav = wish.has(p.id);
   const [added, setAdded] = useState(false);
-  const out = p.stock === "Out of stock";
+  const ask = callForPrice(p);
+  const out = p.stock === "Out of stock" || ask;
   const offer = offerOf(p);
+
+  // real products: let the cart / wishlist / compare find this one by id later
+  useEffect(() => { remember(p); }, [p]);
 
   useEffect(() => {
     if (!added) return;
@@ -31,7 +36,7 @@ export default function ProductCard({ p }: { p: Product }) {
         <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" /></svg>
       </button>
       <CompareButton id={p.id} />
-      {p.old && <span className="off">-{Math.round((1 - p.price / p.old) * 100)}%</span>}
+      {p.old && !ask && <span className="off">-{Math.round((1 - p.price / p.old) * 100)}%</span>}
       {p.condition !== "New" && <span className="cond">{p.condition}</span>}
       {/* the offer strip sits on the photo, so cards with and without an offer keep the same layout */}
       <div className="pmedia">
@@ -46,12 +51,12 @@ export default function ProductCard({ p }: { p: Product }) {
       <div className="pfoot">
         <div>
           <span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>
-          <div className="pprice"><b>{tk(p.price)}</b>{p.old && <s>{tk(p.old)}</s>}</div>
+          <div className="pprice">{ask ? <b>Call for price</b> : <><b>{tk(p.price)}</b>{p.old && <s>{tk(p.old)}</s>}</>}</div>
         </div>
         <button
           className={`addc ${added ? "done" : ""}`}
-          aria-label={out ? "Out of stock" : "Add to cart"}
-          title={out ? "Out of stock" : "Add to cart"}
+          aria-label={ask ? "Call for price" : out ? "Out of stock" : "Add to cart"}
+          title={ask ? "Call for price" : out ? "Out of stock" : "Add to cart"}
           disabled={out}
           onClick={() => { add(p.id); setAdded(true); }}
         >

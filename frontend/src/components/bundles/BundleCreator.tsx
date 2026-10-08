@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { CUSTOM_PLANS, GIFTS, customBundle, customCode, fitGifts, giftById, giftsFor, planFor, type Gift } from "@/lib/bundles";
 import { ic, tk } from "@/lib/data";
-import { CATEGORIES, PRODUCTS, catBySlug, productById, productHref, stockClass, type Product } from "@/lib/products";
+import { CATEGORIES, PRODUCTS, catBySlug, numId, productById, productHref, stockClass, type Product } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
 import ProductArt from "../shop/ProductArt";
 import RailNav from "../RailNav";
@@ -62,7 +62,7 @@ export default function BundleCreator({ initialIds, initialSize, initialGifts, i
   const choosePlan = (n: number) => { setSize(n); setIds((cur) => cur.slice(0, n)); setGifts((g) => fitGifts(g, planFor(n)!)); setShare(false); };
   // picking past the limit swaps out the oldest choice
   const toggleGift = (id: string) => setGifts((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id].slice(-plan.picks)));
-  const toggle = (p: Product) => setIds((cur) => (cur.includes(p.id) ? cur.filter((x) => x !== p.id) : cur.length < size ? [...cur, p.id] : cur));
+  const toggle = (p: Product) => setIds((cur) => (cur.includes(numId(p)) ? cur.filter((x) => x !== numId(p)) : cur.length < size ? [...cur, numId(p)] : cur));
   const remove = (id: number) => setIds((cur) => cur.filter((x) => x !== id));
 
   const copy = async () => {
@@ -149,7 +149,7 @@ export default function BundleCreator({ initialIds, initialSize, initialGifts, i
                   {i > 0 && <span className="plus" aria-hidden>+</span>}
                   {p ? (
                     <>
-                      <button className="cb-x" onClick={() => remove(p.id)} aria-label={`Remove ${p.name}`}><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+                      <button className="cb-x" onClick={() => remove(numId(p))} aria-label={`Remove ${p.name}`}><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
                       <Link href={productHref(p)} className="cb-img"><ProductArt p={p} /></Link>
                       <span className="cb-cat">{catBySlug(p.cat)?.name}</span>
                       <b title={p.name}>{p.name}</b>
@@ -196,7 +196,7 @@ export default function BundleCreator({ initialIds, initialSize, initialGifts, i
             {results.length ? (
               <ul className="cb-list">
                 {results.slice(0, limit).map((p) => {
-                  const on = ids.includes(p.id);
+                  const on = ids.includes(numId(p));
                   const out = p.stock === "Out of stock";
                   return (
                     <li key={p.id} className={on ? "on" : ""}>

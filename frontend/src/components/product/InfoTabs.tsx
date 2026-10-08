@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import type { Question, Review } from "@/lib/productInfo";
-import type { Product } from "@/lib/products";
+import type { Product, SpecGroup } from "@/lib/products";
 import { useAuth } from "../auth/AuthProvider";
 import RailNav from "../RailNav";
 import ProductCard from "../shop/ProductCard";
@@ -29,8 +29,10 @@ function LoginNote({ what }: { what: string }) {
 }
 
 /** All product sections stacked open; the sticky bar jumps to one and follows the one being read. */
-export default function InfoTabs({ name, overview, specs, questions, reviews, avg, count, related }: {
-  name: string; overview: string; specs: [string, string][]; questions: Question[]; reviews: Review[]; avg: number; count: number; related: Product[];
+/** `specGroups` (real catalogue) shows the specification table in titled blocks; `overviewHtml` is the store's own description */
+export default function InfoTabs({ name, overview, overviewHtml, specs, specGroups, questions, reviews, avg, count, related }: {
+  name: string; overview: string; overviewHtml?: string; specs: [string, string][]; specGroups?: SpecGroup[];
+  questions: Question[]; reviews: Review[]; avg: number; count: number; related: Product[];
 }) {
   const tabs = related.length ? TABS : TABS.filter(([k]) => k !== "related");
   const [tab, setTab] = useState<Tab>("specs");
@@ -87,17 +89,32 @@ export default function InfoTabs({ name, overview, specs, questions, reviews, av
       <div className="wrap pd-tabbody">
         <section id="pd-specs" className="pd-sec">
           <h2 className="pd-sec-h">Specifications</h2>
-          <div className="pd-specs">
-            {[specs.slice(0, half), specs.slice(half)].map((col, c) => (
-              <table key={c}><tbody>{col.map(([k, v], i) => <tr key={k + i}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
-            ))}
-          </div>
+          {specGroups?.length ? specGroups.map((g) => {
+            const mid = Math.ceil(g.rows.length / 2);
+            return (
+              <div key={g.name} className="pd-specgrp">
+                <h3 className="eyebrow">{g.name}</h3>
+                <div className="pd-specs">
+                  {[g.rows.slice(0, mid), g.rows.slice(mid)].map((col, c) => (
+                    <table key={c}><tbody>{col.map(([k, v], i) => <tr key={k + i}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+                  ))}
+                </div>
+              </div>
+            );
+          }) : (
+            <div className="pd-specs">
+              {[specs.slice(0, half), specs.slice(half)].map((col, c) => (
+                <table key={c}><tbody>{col.map(([k, v], i) => <tr key={k + i}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+              ))}
+            </div>
+          )}
           {/* low-key fine print: kept small and muted, but still readable */}
           <p className="pd-fine"><b>Disclaimer:</b> Product photos are for illustration only — the actual product may differ in colour, packaging or appearance. Specifications and features can change without notice from the manufacturer, so please confirm anything important with our team before you order. Prices, offers and stock are subject to change.</p>
         </section>
         <section id="pd-overview" className="pd-sec">
           <h2 className="pd-sec-h">Overview</h2>
-          <div className="pd-ov"><p>{overview}</p></div>
+          {/* the store's own description is HTML written in its admin */}
+          {overviewHtml ? <div className="pd-ov" dangerouslySetInnerHTML={{ __html: overviewHtml }} /> : <div className="pd-ov"><p>{overview}</p></div>}
         </section>
         <section id="pd-reviews" className="pd-sec">
           <h2 className="pd-sec-h">Reviews <span>{count + mine.length}</span></h2>

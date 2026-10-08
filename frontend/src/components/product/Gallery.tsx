@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ic } from "@/lib/data";
-import { catBySlug, type Product } from "@/lib/products";
+import { catOf, type Product } from "@/lib/products";
 import { OfferSeal } from "../shop/Offer";
 
 const SHOTS = ["Front", "Angle", "Detail", "In the box", "Specs"];
@@ -14,8 +14,8 @@ function Shot({ p, view }: { p: Product; view: number }) {
   // eslint-disable-next-line @next/next/no-img-element
   if (p.image && view === 0) return <img className="art photo" src={p.image} alt={p.name} />;
   if (p.image) view = 4;
-  const c = catBySlug(p.cat)!;
-  const id = `g${p.id}v${view}`;
+  const c = catOf(p);
+  const id = `g${String(p.id).replace(/\W/g, "")}v${view}`;
   const icon = { __html: ic[c.icon] };
   const parts = p.spec.split(" · ");
   return (
@@ -56,6 +56,8 @@ function Shot({ p, view }: { p: Product; view: number }) {
 export default function Gallery({ p, offer }: { p: Product; offer?: string | null }) {
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState(false);
+  // real catalogue: every photo the store has, one per slide
+  if (p.images && p.images.length > 0) return <Photos p={p} images={p.images} offer={offer} />;
   const VIEWS = p.image ? PHOTO : SHOTS;
   const go = (d: number) => setI((v) => (v + d + VIEWS.length) % VIEWS.length);
 
@@ -75,4 +77,35 @@ export default function Gallery({ p, offer }: { p: Product; offer?: string | nul
       </div>
     </div>
   );
+}
+
+/** the real product photos: main stage + thumbnail strip */
+function Photos({ p, images, offer }: { p: Product; images: string[]; offer?: string | null }) {
+  const [i, setI] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const go = (d: number) => setI((v) => (v + d + images.length) % images.length);
+  /* eslint-disable @next/next/no-img-element */
+  return (
+    <div className="pd-gallery">
+      <div className={`pd-stage ${zoom ? "zoom" : ""}`} onClick={() => setZoom((z) => !z)} role="img" aria-label={`${p.name} — photo ${i + 1}`}>
+        <img className="art photo" src={images[i]} alt={p.name} />
+        {offer && <span className="pd-seal"><OfferSeal label={offer} /></span>}
+        {images.length > 1 && <>
+          <button className="harrow l" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Previous image"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg></button>
+          <button className="harrow r" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Next image"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg></button>
+        </>}
+        <span className="pd-count">{i + 1} / {images.length}</span>
+      </div>
+      {images.length > 1 && (
+        <div className="pd-thumbs" role="tablist" aria-label="Product images">
+          {images.map((src, k) => (
+            <button key={src} role="tab" aria-selected={k === i} className={k === i ? "on" : ""} onClick={() => setI(k)} title={`Photo ${k + 1}`}>
+              <img className="art photo" src={src} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+  /* eslint-enable @next/next/no-img-element */
 }

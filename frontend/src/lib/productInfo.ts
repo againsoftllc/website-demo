@@ -1,5 +1,5 @@
 import { specRows } from "./compare";
-import { CATEGORIES, PRODUCTS, catBySlug, type Product } from "./products";
+import { CATEGORIES, PRODUCTS, catBySlug, numId, type Product } from "./products";
 
 /* what people usually buy alongside each category */
 export const GOES_WITH: Record<string, string[]> = {
@@ -24,8 +24,10 @@ export const GOES_WITH: Record<string, string[]> = {
 const rnd = (n: number) => { const x = Math.sin(n * 7919 + 104729) * 10000; return x - Math.floor(x); };
 
 export function rating(p: Product) {
-  const count = Math.floor(rnd(p.id) * 42);
-  return { count, avg: count ? Math.round((3.8 + rnd(p.id + 1) * 1.2) * 10) / 10 : 0 };
+  // real products: only real reviews count
+  if (p.real) return { count: p.rating?.count ?? 0, avg: p.rating?.count ? Math.round((p.rating.avg ?? 0) * 10) / 10 : 0 };
+  const count = Math.floor(rnd(numId(p)) * 42);
+  return { count, avg: count ? Math.round((3.8 + rnd(numId(p) + 1) * 1.2) * 10) / 10 : 0 };
 }
 
 const NAMES = ["Rakib H.", "Nusrat J.", "Tanvir A.", "Sajid K.", "Mim R.", "Fahim R.", "Anika T.", "Arif M.", "Sabbir H.", "Tasnim F."];
@@ -34,20 +36,27 @@ const OK = ["Good product, but delivery took a day longer than expected.", "Does
 
 export type Review = { name: string; stars: number; text: string; date: string; verified: boolean };
 export function reviews(p: Product): Review[] {
+  if (p.real) return p.reviewList ?? [];
   const { count, avg } = rating(p);
+  const id = numId(p);
   return Array.from({ length: Math.min(count, 4) }, (_, i) => {
-    const r = rnd(p.id * 13 + i);
+    const r = rnd(id * 13 + i);
     const stars = Math.max(3, Math.min(5, Math.round(avg + (r - 0.5) * 1.4)));
     const pool = stars >= 4 ? GOOD : OK;
-    const d = new Date(Date.UTC(2026, 8 - Math.floor(r * 8), 1 + Math.floor(rnd(p.id + i) * 27)));
-    return { name: NAMES[Math.floor(rnd(p.id + i * 3) * NAMES.length)], stars, text: pool[Math.floor(r * pool.length)], date: d.toISOString().slice(0, 10), verified: r > 0.25 };
+    const d = new Date(Date.UTC(2026, 8 - Math.floor(r * 8), 1 + Math.floor(rnd(id + i) * 27)));
+    return { name: NAMES[Math.floor(rnd(id + i * 3) * NAMES.length)], stars, text: pool[Math.floor(r * pool.length)], date: d.toISOString().slice(0, 10), verified: r > 0.25 };
   });
 }
 
 /** Short model code, e.g. "UT-00088" (demo SKU). */
-export const sku = (p: Product) => `UT-${String(p.id).padStart(5, "0")}`;
+export const sku = (p: Product) => p.sku ?? `UT-${String(p.id).padStart(5, "0")}`;
+
+/** a real product's "Warranty" spec row */
+const specWarranty = (p: Product) =>
+  p.specGroups?.flatMap((g) => g.rows).find(([k]) => /warrant/i.test(k))?.[1];
 
 export const warranty = (p: Product) =>
+  p.real ? specWarranty(p) ?? "Official brand warranty" :
   p.condition !== "New" ? "6 months store warranty" :
   ["processor", "motherboard", "graphics-card", "ssd", "hdd", "ram"].includes(p.cat) ? "3 years official brand warranty" :
   ["software"].includes(p.cat) ? "Lifetime license (non-refundable once activated)" : "1 year official brand warranty";
@@ -67,17 +76,19 @@ export function features(p: Product) {
 }
 
 export function overview(p: Product) {
+  if (p.real) return summary(p);
   const cat = catBySlug(p.cat)?.name.toLowerCase() ?? "product";
   return `The ${p.name} is a ${p.condition === "New" ? "brand-new" : p.condition.toLowerCase()} ${cat} from ${p.brand}. ${specRows(p).map(([k, v]) => `${k}: ${v}`).join(", ")}. Every unit sold by Ultra Technology is 100% genuine, comes with ${warranty(p).toLowerCase()}, and is supported by our RMA & service center at Multiplan Center.`;
 }
 
 /** Other variants in the same group (capacity / configuration / colour). */
-export const variantsOf = (p: Product) => PRODUCTS.filter((x) => x.group === p.group);
+export const variantsOf = (p: Product) => (p.real ? [p] : PRODUCTS.filter((x) => x.group === p.group));
 
 /** a variant's options — products without structured ones fall back to their variant label */
 export const optionsOf = (p: Product): Record<string, string> => p.options ?? (p.variant ? { Variant: p.variant } : {});
 
 export function alsoBought(p: Product, n = 10) {
+  if (p.real) return (p.related ?? []).slice(0, n);
   const cats = GOES_WITH[p.cat] ?? ["keyboard-mouse", "headset", "ssd"];
   return cats.flatMap((c) => PRODUCTS.filter((x) => x.cat === c && x.stock !== "Out of stock").sort((a, b) => rating(b).count - rating(a).count).slice(0, 3)).slice(0, n);
 }
@@ -85,7 +96,7 @@ export function alsoBought(p: Product, n = 10) {
 /* ---------- card & product-page extras (real values from the catalogue win; demo values otherwise) ---------- */
 
 /** units on hand — for the admin only; the storefront just shows "In stock" */
-export const stockQty = (p: Product) => p.qty ?? (p.stock === "In stock" ? 3 + ((p.id * 7) % 23) : 0);
+export const stockQty = (p: Product) => p.qty ?? (p.stock === "In stock" ? 3 + ((numId(p) * 7) % 23) : 0);
 
 const CPU = /(Core (?:Ultra \d|i\d)[- ]\w+|Ryzen (?:AI )?\d \w+|N\d{3})/;
 const GPU = /(RTX \d{4}(?: Ti)?|RX \d{4}(?: XT)?)/;
@@ -94,6 +105,7 @@ const OS: Record<string, string> = { Win11: "Windows 11", "Win11 Pro": "Windows 
 /** up to 4 key points for the product card — for PCs and laptops, the parts inside */
 export function highlights(p: Product): string[] {
   if (p.highlights?.length) return p.highlights.slice(0, 4);
+  if (p.real) return (p.specGroups?.flatMap((g) => g.rows) ?? []).slice(0, 4).map(([k, v]) => `${k}: ${v}`);
   const parts = p.spec.split(" · ");
   if (p.cat === "desktop" || p.cat === "laptop") {
     const cpu = p.name.match(CPU)?.[1];
@@ -139,7 +151,7 @@ const BLURB: Record<string, string> = {
 
 /** one-sentence description */
 export const summary = (p: Product) =>
-  p.summary ?? `${BLURB[p.cat] ?? "Everyday reliability"} — genuine ${p.brand} with ${warranty(p).toLowerCase()}.`;
+  p.summary ?? (p.real ? `Genuine ${p.brand} ${p.catName ?? "product"} with ${warranty(p).toLowerCase()}, sold by Ultra Technology.` : undefined) ?? `${BLURB[p.cat] ?? "Everyday reliability"} — genuine ${p.brand} with ${warranty(p).toLowerCase()}.`;
 
 const OFFER_LABELS = ["Flash Sale", "Hot Deal", "Mega Offer", "Weekend Deal"];
 const DAY = 86_400_000;
@@ -147,20 +159,22 @@ const DAY = 86_400_000;
 /** label of the promotion running on this product, or null */
 export function offerOf(p: Product) {
   if (p.offer) return p.offer.label;
-  return p.old && rnd(p.id + 11) < 0.6 ? OFFER_LABELS[Math.floor(rnd(p.id + 12) * OFFER_LABELS.length)] : null;
+  if (p.real) return null;
+  return p.old && rnd(numId(p) + 11) < 0.6 ? OFFER_LABELS[Math.floor(rnd(numId(p) + 12) * OFFER_LABELS.length)] : null;
 }
 
 /** when the offer ends (ms) — the real date, or for demo offers a window that rolls over every 1–4 days */
 export function offerEnd(p: Product, now: number) {
   if (p.offer) return new Date(p.offer.endsAt).getTime();
-  const period = (1 + Math.floor(rnd(p.id + 13) * 4)) * DAY;
-  const phase = Math.floor(rnd(p.id + 14) * period);
+  const period = (1 + Math.floor(rnd(numId(p) + 13) * 4)) * DAY;
+  const phase = Math.floor(rnd(numId(p) + 14) * period);
   return now + period - ((((now - phase) % period) + period) % period);
 }
 
 export type Question = { q: string; a: string };
 
-/** customer questions already answered for this product (demo: 2–6 from a common pool) */
+/** customer questions already answered for this product — a real product's own Q&A first, then the store's
+    standard answers (warranty, EMI, stock, delivery); demo products get 2–6 of those */
 export function questions(p: Product): Question[] {
   const w = warranty(p).toLowerCase();
   const pool: Question[] = [
@@ -178,7 +192,8 @@ export function questions(p: Product): Question[] {
       : { q: "Has it been tested?", a: `Yes — it's ${p.condition.toLowerCase()}, fully tested by our technicians and covered by ${w}.` },
     { q: "Do you give a better price on bulk orders?", a: "Yes — for corporate or bulk orders call 01898-883492 for a quote." },
   ];
-  return pool.slice(0, 2 + Math.floor(rnd(p.id + 21) * 5));
+  if (p.real) return [...(p.questionList ?? []), ...pool];
+  return pool.slice(0, 2 + Math.floor(rnd(numId(p) + 21) * 5));
 }
 
 /* plural noun per category for the intro line */

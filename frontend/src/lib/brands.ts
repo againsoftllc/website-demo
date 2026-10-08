@@ -76,3 +76,11 @@ export const brandHref = (b: Brand) => `/brand/${b.slug}`;
 /** brands that have a real logo, biggest first — the homepage carousel */
 export const LOGO_BRANDS = BRAND_LIST.filter((b) => b.logo).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 export const catName = (slug: string) => CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
+
+/** a brand from the real catalogue (AgainERP API): our own SVG logo when we have one, else the API's logo,
+    else the coloured wordmark tile. Colours match by name, case-insensitively ("GIGABYTE" = "Gigabyte"). */
+export function brandTile(name: string, slug = brandSlug(name), logo?: string, count = 0): Brand {
+  const colors = COLORS[name] ?? Object.entries(COLORS).find(([k]) => k.toLowerCase() === name.toLowerCase())?.[1];
+  const [bg, fg] = colors ?? ["#27272A", "#fff"];
+  return { slug, name, count, cats: [], bg, fg, mark: markOf(name), logo: LOGOS.has(slug) ? `/brands/${slug}.svg` : logo };
+}

@@ -2,34 +2,32 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { tk } from "@/lib/data";
-import { PRODUCTS, catBySlug, productHref, type Product } from "@/lib/products";
+import { callForPrice, catOf, productHref, type Product } from "@/lib/products";
+import { listProducts } from "@/lib/shop/api";
+import { remember } from "@/lib/shop/registry";
 import ProductArt from "./shop/ProductArt";
 
 const LIMIT = 8;
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const startsWord = (s: string, w: string) => s.startsWith(w) || s.includes(" " + w) || s.includes("-" + w);
 
-/** Same matching as the results page (every word in name/brand/spec), ranked so the closest names come first. */
-function suggest(q: string) {
+/** Live suggestions from the catalogue API (name / SKU match), asked once typing pauses. */
+function useSuggest(q: string) {
+  const [res, setRes] = useState<{ hits: Product[]; total: number }>({ hits: [], total: 0 });
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return { words, hits: [] as Product[], total: 0 };
-  const phrase = words.join(" ");
-  const rank = (p: Product) => {
-    const n = p.name.toLowerCase();
-    return n.startsWith(phrase) ? 0 : words.every((w) => startsWord(n, w)) ? 1 : words.every((w) => n.includes(w)) ? 2 : 3;
-  };
-  const all = PRODUCTS.filter((p) => {
-    const s = `${p.name} ${p.brand} ${p.spec}`.toLowerCase();
-    return words.every((w) => s.includes(w));
-  });
-  const hits = all
-    .map((p) => [rank(p), p] as const)
-    .sort(([ra, a], [rb, b]) => ra - rb || +(a.stock === "Out of stock") - +(b.stock === "Out of stock") || a.name.localeCompare(b.name))
-    .slice(0, LIMIT)
-    .map(([, p]) => p);
-  return { words, hits, total: all.length };
+  const term = words.join(" ");
+  useEffect(() => {
+    if (!term) return;
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      listProducts({ search: term, perPage: LIMIT }, ctl)
+        .then(({ items, total }) => { remember(...items); setRes({ hits: items, total }); })
+        .catch(() => {});
+    }, 220);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [term]);
+  return { words, hits: term ? res.hits : [], total: term ? res.total : 0 };
 }
 
 /** wraps every typed word found in `text` in <mark> */
@@ -45,7 +43,7 @@ export default function SearchBox() {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [act, setAct] = useState(-1);
-  const { words, hits, total } = useMemo(() => suggest(q), [q]);
+  const { words, hits, total } = useSuggest(q);
   const show = open && words.length > 0;
   const allHref = `/all?q=${encodeURIComponent(q.trim())}`;
 
@@ -103,8 +101,8 @@ export default function SearchBox() {
                   <li key={p.id} id={`${id}-${i}`} role="option" aria-selected={i === act}>
                     <Link href={productHref(p)} tabIndex={-1} className={i === act ? "on" : ""} onClick={() => setOpen(false)} onMouseEnter={() => setAct(i)}>
                       <span className="sg-img"><ProductArt p={p} /></span>
-                      <span className="sg-txt"><b>{mark(p.name, words)}</b><small>{catBySlug(p.cat)?.name} · {p.spec}</small></span>
-                      <span className="sg-price"><b>{tk(p.price)}</b>{p.old && <s>{tk(p.old)}</s>}</span>
+                      <span className="sg-txt"><b>{mark(p.name, words)}</b><small>{catOf(p).name}{p.spec && ` · ${p.spec}`}</small></span>
+                      <span className="sg-price">{callForPrice(p) ? <b>Call for price</b> : <><b>{tk(p.price)}</b>{p.old && <s>{tk(p.old)}</s>}</>}</span>
                     </Link>
                   </li>
                 ))}

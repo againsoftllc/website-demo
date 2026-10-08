@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SLOTS, allPicked, checks, decodeBuild, encodeBuild, power, slotByKey, type Build, type SlotKey, type Tab } from "@/lib/builder";
 import { tk } from "@/lib/data";
-import type { Product } from "@/lib/products";
+import type { Product, ProductId } from "@/lib/products";
 import { useCart } from "../cart/CartProvider";
 import ConfirmDialog from "../ConfirmDialog";
 import ProductArt from "../shop/ProductArt";
@@ -23,8 +23,8 @@ const TABS: [Tab, string][] = [["overview", "Overview"], ["components", "Compone
 export type BuilderApi = {
   build: Build;
   choose: (k: SlotKey, p: Product) => void;
-  setQty: (k: SlotKey, id: number, qty: number) => void;
-  drop: (k: SlotKey, id: number) => void;
+  setQty: (k: SlotKey, id: ProductId, qty: number) => void;
+  drop: (k: SlotKey, id: ProductId) => void;
   open: (k: SlotKey) => void;
 };
 
@@ -130,9 +130,9 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
     setBuild(next);
   }, [build]);
 
-  const setQty = useCallback((k: SlotKey, id: number, qty: number) =>
+  const setQty = useCallback((k: SlotKey, id: ProductId, qty: number) =>
     setBuild((b) => ({ ...b, [k]: (b[k] ?? []).map((x) => (x.id === id ? { ...x, qty } : x)) })), []);
-  const drop = useCallback((k: SlotKey, id: number) =>
+  const drop = useCallback((k: SlotKey, id: ProductId) =>
     setBuild((b) => ({ ...b, [k]: (b[k] ?? []).filter((x) => x.id !== id) })), []);
 
   const picked = useMemo(() => allPicked(build), [build]);

@@ -1,25 +1,26 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { productById, type Product } from "@/lib/products";
+import type { Product, ProductId } from "@/lib/products";
+import { findProduct } from "@/lib/shop/registry";
 
 const KEY = "ultratech-wishlist";
 
 type Wishlist = {
-  ids: number[];
+  ids: ProductId[];
   /** saved products, newest first */
   products: Product[];
-  has: (id: number) => boolean;
-  toggle: (id: number) => void;
-  remove: (id: number) => void;
+  has: (id: ProductId) => boolean;
+  toggle: (id: ProductId) => void;
+  remove: (id: ProductId) => void;
   ready: boolean;
 };
 
 const Ctx = createContext<Wishlist | null>(null);
 
-const read = (): number[] => {
+const read = (): ProductId[] => {
   try {
-    return (JSON.parse(localStorage.getItem(KEY) ?? "[]") as number[]).filter((id) => productById.has(id));
+    return (JSON.parse(localStorage.getItem(KEY) ?? "[]") as ProductId[]).filter((id) => findProduct(id));
   } catch {
     return [];
   }
@@ -28,7 +29,7 @@ const read = (): number[] => {
 /** Products saved with the ♡ on cards and product pages, listed under Account → Wishlist.
     Kept in this browser and followed across its open tabs. */
 export function WishlistProvider({ children }: { children: ReactNode }) {
-  const [ids, setIds] = useState<number[]>([]);
+  const [ids, setIds] = useState<ProductId[]>([]);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -45,11 +46,11 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     if (ready) try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch {}
   }, [ids, ready]);
 
-  const toggle = useCallback((id: number) => setIds((c) => (c.includes(id) ? c.filter((x) => x !== id) : [id, ...c])), []);
-  const remove = useCallback((id: number) => setIds((c) => c.filter((x) => x !== id)), []);
+  const toggle = useCallback((id: ProductId) => setIds((c) => (c.includes(id) ? c.filter((x) => x !== id) : [id, ...c])), []);
+  const remove = useCallback((id: ProductId) => setIds((c) => c.filter((x) => x !== id)), []);
 
   const value = useMemo<Wishlist>(() => ({
-    ids, products: ids.map((id) => productById.get(id)!), has: (id) => ids.includes(id), toggle, remove, ready,
+    ids, products: ids.map((id) => findProduct(id)).filter((p): p is Product => !!p), has: (id) => ids.includes(id), toggle, remove, ready,
   }), [ids, toggle, remove, ready]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

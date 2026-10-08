@@ -3,83 +3,57 @@
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ic, tk } from "@/lib/data";
-import { categoryIntro } from "@/lib/productInfo";
-import { PRODUCTS, catBySlug, type Product, type Stock } from "@/lib/products";
 import type { Brand } from "@/lib/brands";
+import { getFacets, listProducts, type Facets, type ListQuery } from "@/lib/shop/api";
+import { API_SORT, PER_PAGE, SORTS, listQuery, num, specParam, type Listing, type Query, type ShopCategory, type Sort } from "@/lib/shop/listing";
+import { remember } from "@/lib/shop/registry";
 import BrandLogo from "../brands/BrandLogo";
 import CategoryBanner from "./CategoryBanner";
 import Pagination from "./Pagination";
 import PriceRange from "./PriceRange";
 import ProductCard from "./ProductCard";
 
-const STOCKS: Stock[] = ["In stock", "Pre-order", "Out of stock"];
-const SORTS = [
-  ["newest", "Newest"],
-  ["price-asc", "Price: Low to High"],
-  ["price-desc", "Price: High to Low"],
-  ["discount", "Biggest Discount"],
-  ["name", "Name: A–Z"],
-] as const;
-type Sort = (typeof SORTS)[number][0];
-const PER_PAGE = [12, 24, 48];
-
-export type Query = Partial<Record<"q" | "brand" | "cat" | "stock" | "min" | "max" | "sort" | "per" | "page", string>>;
-
-const list = (v?: string) => (v ? v.split(",").filter(Boolean) : []);
-const num = (v?: string) => (v && !isNaN(+v) ? v : "");
-
-function sortBy(a: Product[], s: Sort) {
-  const r = [...a];
-  if (s === "price-asc") r.sort((x, y) => x.price - y.price);
-  else if (s === "price-desc") r.sort((x, y) => y.price - x.price);
-  else if (s === "name") r.sort((x, y) => x.name.localeCompare(y.name));
-  else if (s === "discount") r.sort((x, y) => (y.old ? 1 - y.price / y.old : 0) - (x.old ? 1 - x.price / x.old : 0));
-  else r.sort((x, y) => y.id - x.id);
-  return r;
-}
-
-/** price slider bounds for a product set, rounded out to a step that suits its spread */
-function priceBounds(items: Product[]) {
-  if (!items.length) return null;
-  const ps = items.map((p) => p.price);
-  const lo0 = Math.min(...ps), hi0 = Math.max(...ps);
+/** price slider bounds, rounded out to a step that suits the spread */
+function priceBounds(f: Facets | null) {
+  const lo0 = Number(f?.price_min ?? 0), hi0 = Number(f?.price_max ?? 0);
+  if (!(hi0 > 0)) return null;
   const step = [50, 100, 500, 1000, 5000].find((s) => s >= (hi0 - lo0) / 400) ?? 10000;
   const lo = Math.floor(lo0 / step) * step;
   return { lo, hi: Math.max(lo + step, Math.ceil(hi0 / step) * step), step };
 }
 
-function countBy<T extends string>(items: Product[], key: (p: Product) => T) {
-  const m = new Map<T, number>();
-  items.forEach((p) => m.set(key(p), (m.get(key(p)) ?? 0) + 1));
-  return m;
-}
-
-function Check({ label, count, on, toggle }: { label: string; count: number; on: boolean; toggle: () => void }) {
+function Check({ label, count, on, toggle }: { label: string; count?: number; on: boolean; toggle: () => void }) {
   return (
-    <label className={`chk ${count ? "" : "zero"}`}>
+    <label className={`chk ${count === 0 ? "zero" : ""}`}>
       <input type="checkbox" checked={on} onChange={toggle} />
-      <span className="box" /><span className="lbl">{label}</span><span className="n">{count.toLocaleString("en-US")}</span>
+      <span className="box" /><span className="lbl">{label}</span>{count != null && <span className="n">{count.toLocaleString("en-US")}</span>}
     </label>
   );
 }
 
-/** slug: category page. brand: brand page — products locked to that brand, categories become a filter. */
-/** `children` go under the products and pagination, e.g. the server-rendered price list. */
-export default function CategoryView({ slug, query, brand, children }: { slug: string; query: Query; brand?: Brand; children?: ReactNode }) {
-  const [catSel, setCatSel] = useState(brand && brand.cats.includes(query.cat ?? "") ? query.cat! : "");
-  const cat = catBySlug(brand ? catSel : slug);
+/** Category, search (slug "all" + q) or brand page — products, filters and counts come from the AgainERP API.
+    `initial` is the server-rendered first result for the same query; `children` go under the products. */
+export default function CategoryView({ slug, query, category, brand, initial, children }: {
+  slug: string; query: Query; category?: ShopCategory; brand?: Brand; initial: Listing; children?: ReactNode;
+}) {
   const q = (query.q ?? "").trim();
+  const start = useMemo(() => listQuery(slug, query, brand?.slug), [slug, query, brand]);
 
-  const [stock, setStock] = useState<string[]>(list(query.stock));
-  const [brands, setBrands] = useState<string[]>(list(query.brand));
+  const [inStock, setInStock] = useState(!!start.inStock);
+  const [brands, setBrands] = useState<string[]>(start.brands ?? []);
+  const [attrs, setAttrs] = useState<Record<string, string[]>>(start.attrs ?? {});
   const [min, setMin] = useState(num(query.min));
   const [max, setMax] = useState(num(query.max));
-  const [sort, setSort] = useState<Sort>(SORTS.some((s) => s[0] === query.sort) ? (query.sort as Sort) : "newest");
-  const [per, setPer] = useState(PER_PAGE.includes(+(query.per ?? 0)) ? +query.per! : 12);
-  const [page, setPage] = useState(Math.max(1, +(query.page ?? 1) || 1));
+  const [sort, setSort] = useState<Sort>(SORTS.find((s) => API_SORT[s[0]] === start.sort)?.[0] ?? "newest");
+  const [per, setPer] = useState(start.perPage ?? 12);
+  const [page, setPage] = useState(start.page ?? 1);
   const [panel, setPanel] = useState(false);
+  const [data, setData] = useState<Listing>(initial);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLElement>(null);
+  const first = useRef(true);
 
   // Sticky filters without an inner scrollbar: a panel that fits sticks under the header; a taller one
   // scrolls with the page and sticks once its bottom is in view (negative `top`), so every filter stays reachable.
@@ -93,57 +67,75 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
     return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
   }, []);
 
-  // products in this category / search, before sidebar filters (drives the counts)
-  const base = useMemo(() => {
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return PRODUCTS.filter((p) => (cat ? p.cat === cat.slug : true) && (!brand || p.brand === brand.name))
-      .filter((p) => words.every((w) => `${p.name} ${p.brand} ${p.spec}`.toLowerCase().includes(w)));
-  }, [cat, q, brand]);
-
-  const counts = useMemo(() => ({
-    stock: countBy(base, (p) => p.stock),
-    brand: countBy(base, (p) => p.brand),
-  }), [base]);
-  const brandList = [...counts.brand.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const bounds = useMemo(() => priceBounds(base), [base]);
-
-  // the slider updates min/max on every move; let the grid catch up without blocking the drag
+  // the slider updates min/max on every move; ask the API once it settles
   const dMin = useDeferredValue(min), dMax = useDeferredValue(max);
-  const filtered = useMemo(() => sortBy(base.filter((p) =>
-    (!stock.length || stock.includes(p.stock)) &&
-    (!brands.length || brands.includes(p.brand)) &&
-    (!dMin || p.price >= +dMin) &&
-    (!dMax || p.price <= +dMax)
-  ), sort), [base, stock, brands, dMin, dMax, sort]);
+  const filters = useMemo<ListQuery>(() => ({
+    category: start.category, brand: start.brand, search: start.search,
+    brands, attrs, inStock: inStock || undefined,
+    priceMin: +dMin || undefined, priceMax: +dMax || undefined,
+    sort: API_SORT[sort], page, perPage: per,
+  }), [start, brands, attrs, inStock, dMin, dMax, sort, page, per]);
 
-  const pagesTotal = Math.max(1, Math.ceil(filtered.length / per));
-  const cur = Math.min(page, pagesTotal);
-  const shown = filtered.slice((cur - 1) * per, cur * per);
+  useEffect(() => {
+    // the server already rendered the first query
+    if (first.current) { first.current = false; return; }
+    const ctl = new AbortController();
+    const t = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const [res, facets] = await Promise.all([listProducts(filters, ctl), getFacets(filters, ctl)]);
+        setData({ ...res, facets });
+        setFailed(false);
+      } catch (e) {
+        if (!ctl.signal.aborted) setFailed(true);
+        void e;
+      } finally {
+        if (!ctl.signal.aborted) setLoading(false);
+      }
+    }, 200);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [filters]);
 
-  // keep the URL shareable: /x?brand=ASUS&sort=price-asc&page=2
-  // debounced so dragging the price slider doesn't hit the browser's replaceState rate limit
+  useEffect(() => { remember(...data.items); }, [data.items]);
+
+  // keep the URL shareable: /x?brand=asus&spec=socket:AM5&sort=price-asc&page=2
   useEffect(() => {
     const t = setTimeout(() => {
       const sp = new URLSearchParams();
       if (q) sp.set("q", q);
-      if (brand && catSel) sp.set("cat", catSel);
       if (brands.length) sp.set("brand", brands.join(","));
-      if (stock.length) sp.set("stock", stock.join(","));
+      const spec = specParam(attrs);
+      if (spec) sp.set("spec", spec);
+      if (inStock) sp.set("stock", "in");
       if (min) sp.set("min", min);
       if (max) sp.set("max", max);
       if (sort !== "newest") sp.set("sort", sort);
       if (per !== 12) sp.set("per", String(per));
-      if (cur > 1) sp.set("page", String(cur));
+      if (page > 1) sp.set("page", String(page));
       const s = sp.toString();
       window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
     }, 250);
     return () => clearTimeout(t);
-  }, [q, brand, catSel, brands, stock, min, max, sort, per, cur]);
+  }, [q, brands, attrs, inStock, min, max, sort, per, page]);
 
-  const reset = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setPage(1); };
-  const toggle = (arr: string[], set: (v: string[]) => void, v: string) =>
-    reset(set)(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
-  const clearAll = () => { setStock([]); setBrands([]); setMin(""); setMax(""); setPage(1); };
+  const facets = data.facets;
+  const bounds = useMemo(() => priceBounds(facets), [facets]);
+  const pagesTotal = Math.max(1, Math.ceil(data.total / per));
+  const cur = Math.min(page, pagesTotal);
+  const shown = data.items;
+
+  const toggle = (arr: string[], set: (v: string[]) => void, v: string) => { set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]); setPage(1); };
+  const toggleAttr = (code: string, v: string) => {
+    setAttrs((a) => {
+      const vs = a[code] ?? [];
+      const next = vs.includes(v) ? vs.filter((x) => x !== v) : [...vs, v];
+      const rest = { ...a };
+      delete rest[code];
+      return next.length ? { ...rest, [code]: next } : rest;
+    });
+    setPage(1);
+  };
+  const clearAll = () => { setInStock(false); setBrands([]); setAttrs({}); setMin(""); setMax(""); setPage(1); };
   const goPage = (p: number) => { setPage(p); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   // a thumb resting on the end of the slider means "no limit" on that side
   const setPrice = ([a, b]: [number, number]) => {
@@ -154,16 +146,19 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
   const priceVal = bounds && ([min ? +min : bounds.lo, max ? +max : bounds.hi]
     .map((v) => Math.min(bounds.hi, Math.max(bounds.lo, v))).sort((x, y) => x - y) as [number, number]);
 
+  const brandName = (s: string) => facets?.brands.find((b) => b.slug === s)?.name ?? s;
+  const attrName = (code: string) => facets?.attributes.find((a) => a.code === code)?.name ?? code;
   const chips: [string, () => void][] = [
-    ...brands.map((b) => [b, () => toggle(brands, setBrands, b)] as [string, () => void]),
-    ...stock.map((s) => [s, () => toggle(stock, setStock, s)] as [string, () => void]),
+    ...brands.map((b) => [brandName(b), () => toggle(brands, setBrands, b)] as [string, () => void]),
+    ...Object.entries(attrs).flatMap(([code, vs]) => vs.map((v) => [`${attrName(code)}: ${v}`, () => toggleAttr(code, v)] as [string, () => void])),
+    ...(inStock ? [["In stock", () => { setInStock(false); setPage(1); }] as [string, () => void]] : []),
     ...(min || max ? [[min && max ? `${tk(+min)} – ${tk(+max)}` : min ? `From ${tk(+min)}` : `Up to ${tk(+max)}`, () => { setMin(""); setMax(""); setPage(1); }] as [string, () => void]] : []),
   ];
 
-  const title = brand ? `${brand.name}${cat ? " " + cat.name : ""}` : q ? (cat ? `${cat.name}: “${q}”` : `Results for “${q}”`) : cat ? cat.name : "All Products";
-  const accent = brand ? (brand.bg === "#0b0b0b" || brand.bg === "#111" ? brand.fg : brand.bg) : cat?.color ?? "#E3121B";
-  const brandCount = (c: string) => PRODUCTS.filter((p) => p.brand === brand?.name && p.cat === c).length;
-  const from = filtered.length ? (cur - 1) * per + 1 : 0;
+  const name = category?.name;
+  const title = brand ? brand.name : q ? (name ? `${name}: “${q}”` : `Results for “${q}”`) : name ?? "All Products";
+  const accent = brand ? (brand.bg === "#0b0b0b" || brand.bg === "#111" ? brand.fg : brand.bg) : "#E3121B";
+  const from = data.total ? (cur - 1) * per + 1 : 0;
 
   return (
     <div className="wrap shop-page">
@@ -173,31 +168,20 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
           <><Link href="/brand">Brands</Link><span>/</span><b>{brand.name}</b></>
         ) : (
           <>
-            {cat || q ? <Link href="/all">All Products</Link> : <b>All Products</b>}
-            {(cat || q) && <><span>/</span><b>{q ? "Search" : cat!.name}</b></>}
+            {name || q ? <Link href="/all">All Products</Link> : <b>All Products</b>}
+            {(name || q) && <><span>/</span><b>{q ? "Search" : name}</b></>}
           </>
         )}
       </nav>
       <div className="shop-head">
-        <div className={brand ? "brand-title" : ""}>{brand && <BrandLogo b={brand} size="lg" />}<div><span className="eyebrow">{brand ? "Official brand store" : q ? "Search" : "Category"}</span><h1>{title}</h1>{!brand && !q && <p className="shop-lead">{categoryIntro(cat?.slug)}</p>}</div></div>
-        <span className="total">{base.length.toLocaleString("en-US")} <em>products</em></span>
+        <div className={brand ? "brand-title" : ""}>{brand && <BrandLogo b={brand} size="lg" />}<div><span className="eyebrow">{brand ? "Official brand store" : q ? "Search" : "Category"}</span><h1>{title}</h1>{!brand && !q && <p className="shop-lead">{category?.intro || (name
+            ? `Buy genuine ${name.toLowerCase()} at the best price in Bangladesh — official warranty, EMI and fast delivery.`
+            : `Shop ${data.total.toLocaleString("en-US")} genuine computer products — laptops, PC parts, monitors and gaming gear — with official warranty, EMI and fast delivery across Bangladesh.`)}</p>}</div></div>
+        <span className="total">{data.total.toLocaleString("en-US")} <em>products</em></span>
       </div>
 
       <div className="shop">
         <aside ref={side} className={`side ${panel ? "open" : ""}`}>
-          {brand && (
-            <div className="side-card">
-              <h6 className="side-h">Categories</h6>
-              <ul className="cat-list">
-                <li><button className={!catSel ? "on" : ""} onClick={() => { setCatSel(""); setPage(1); }}>All {brand.name}<span>{brand.count}</span></button></li>
-                {brand.cats.map((c) => (
-                  <li key={c}><button className={catSel === c ? "on" : ""} onClick={() => { setCatSel(c); setPage(1); }}>{catBySlug(c)!.name}<span>{brandCount(c)}</span></button></li>
-                ))}
-                <li className="all-brands"><Link href="/brand">← All brands</Link></li>
-              </ul>
-            </div>
-          )}
-
           <div className="side-card">
             <div className="side-top"><h6 className="side-h">Filters</h6><button className="clear" onClick={clearAll} disabled={!chips.length}>Clear all</button></div>
 
@@ -206,18 +190,28 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
             </fieldset>}
 
             <fieldset className="grp"><legend>Availability</legend>
-              {STOCKS.map((s) => <Check key={s} label={s} count={counts.stock.get(s) ?? 0} on={stock.includes(s)} toggle={() => toggle(stock, setStock, s)} />)}
+              <Check label="In stock" on={inStock} toggle={() => { setInStock((v) => !v); setPage(1); }} />
             </fieldset>
 
-            {!brand && <fieldset className="grp"><legend>Brand</legend>
+            {!brand && !!facets?.brands.length && <fieldset className="grp"><legend>Brand</legend>
               <div className="brand-scroll">
-                {brandList.map(([b, n]) => (
-                  <Check key={b} label={b} count={n} on={brands.includes(b)} toggle={() => toggle(brands, setBrands, b)} />
+                {[...facets.brands].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).map((b) => (
+                  <Check key={b.slug} label={b.name} count={b.count} on={brands.includes(b.slug)} toggle={() => toggle(brands, setBrands, b.slug)} />
                 ))}
               </div>
             </fieldset>}
+
+            {facets?.attributes.map((a) => (
+              <fieldset key={a.code} className="grp"><legend>{a.name}</legend>
+                <div className={a.options.length > 8 ? "brand-scroll" : undefined}>
+                  {a.options.map((o) => (
+                    <Check key={o.value} label={o.label} count={o.count} on={!!attrs[a.code]?.includes(o.value)} toggle={() => toggleAttr(a.code, o.value)} />
+                  ))}
+                </div>
+              </fieldset>
+            ))}
           </div>
-          <button className="btn btn-red side-done" onClick={() => setPanel(false)}>Show {filtered.length} products</button>
+          <button className="btn btn-red side-done" onClick={() => setPanel(false)}>Show {data.total} products</button>
         </aside>
 
         <section className="shop-main" ref={top}>
@@ -226,20 +220,20 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
               {/* color-mix, not `${accent}55`: a short hex like #fff would become the invalid #fff55 and drop the whole background */}
               <div>
                 <span className="eyebrow" style={{ color: accent }}>Authorized {brand.name} seller</span>
-                <h2>Genuine {brand.name}{cat ? " " + cat.name.toLowerCase() : ""}, official warranty.</h2>
+                <h2>Genuine {brand.name}, official warranty.</h2>
                 <p>Official warranty · 0% EMI on 29 banks · Fast delivery</p>
               </div>
-              {cat ? <svg viewBox="0 0 24 24" style={{ color: accent }} dangerouslySetInnerHTML={{ __html: ic[cat.icon] }} /> : <BrandLogo b={brand} size="xl" />}
+              <BrandLogo b={brand} size="xl" />
             </div>
           ) : (
-            <CategoryBanner cat={cat?.slug} eager />
+            <CategoryBanner cat={slug} eager />
           )}
 
           <div className="toolbar">
             <button className="btn btn-line filt-btn" onClick={() => setPanel(true)}>
               <svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4" /></svg>Filters{chips.length ? ` (${chips.length})` : ""}
             </button>
-            <span className="showing">Showing <b>{from}–{from ? from + shown.length - 1 : 0}</b> of <b>{filtered.length.toLocaleString("en-US")}</b></span>
+            <span className="showing">Showing <b>{from}–{from ? from + shown.length - 1 : 0}</b> of <b>{data.total.toLocaleString("en-US")}</b></span>
             <div className="tb-right">
               <label>Show<select value={per} onChange={(e) => { setPer(+e.target.value); setPage(1); }}>{PER_PAGE.map((n) => <option key={n}>{n}</option>)}</select></label>
               <label>Sort<select value={sort} onChange={(e) => { setSort(e.target.value as Sort); setPage(1); }}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
@@ -253,8 +247,16 @@ export default function CategoryView({ slug, query, brand, children }: { slug: s
             </div>
           )}
 
-          {shown.length ? (
-            <div className="grid">{shown.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+          {failed ? (
+            <div className="empty">
+              <svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ic.tool }} />
+              <b>Couldn’t load products</b>
+              <p>The catalogue didn’t answer. Check your connection and try again.</p>
+            </div>
+          ) : shown.length ? (
+            <div className="grid" style={loading ? { opacity: 0.55, transition: "opacity .2s" } : undefined} aria-busy={loading}>
+              {shown.map((p) => <ProductCard key={p.id} p={p} />)}
+            </div>
           ) : (
             <div className="empty">
               <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>

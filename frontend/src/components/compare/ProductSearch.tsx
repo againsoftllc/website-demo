@@ -2,12 +2,12 @@
 
 import { useId, useMemo, useRef, useState } from "react";
 import { tk } from "@/lib/data";
-import { PRODUCTS, catBySlug, type Product } from "@/lib/products";
+import { PRODUCTS, catBySlug, type Product, type ProductId } from "@/lib/products";
 import ProductArt from "../shop/ProductArt";
 
 /** "Search and Select Product" combobox. */
 export default function ProductSearch({ onPick, exclude = [], placeholder = "Search and select product", autoFocus }: {
-  onPick: (p: Product) => void; exclude?: number[]; placeholder?: string; autoFocus?: boolean;
+  onPick: (p: Product) => void; exclude?: ProductId[]; placeholder?: string; autoFocus?: boolean;
 }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);

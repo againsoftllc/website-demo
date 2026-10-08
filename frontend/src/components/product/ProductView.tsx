@@ -6,38 +6,54 @@ import BuyBox from "@/components/product/BuyBox";
 import Gallery from "@/components/product/Gallery";
 import InfoTabs from "@/components/product/InfoTabs";
 import CategoryBanner from "@/components/shop/CategoryBanner";
-import { brandBySlug, brandSlug } from "@/lib/brands";
+import { brandBySlug, brandSlug, brandTile, type Brand } from "@/lib/brands";
 import { BUNDLES } from "@/lib/bundles";
 import { specRows } from "@/lib/compare";
 import { tk } from "@/lib/data";
 import { alsoBought, offerOf, overview, questions, rating, reviews, sku, summary, variantsOf, warranty } from "@/lib/productInfo";
 import { productLd } from "@/lib/schema";
-import { catBySlug, productHref, stockClass, type Product } from "@/lib/products";
+import { getBrands, listProducts, media } from "@/lib/shop/api";
+import { callForPrice, catOf, productHref, stockClass, type Product } from "@/lib/products";
 
 /* product page body; routed from src/app/[slug] */
 export function productMetadata(p: Product): Metadata {
+  const price = callForPrice(p) ? "Call for price" : `at ${tk(p.price)}`;
   return {
     title: `${p.name} Price in Bangladesh`,
-    description: `Buy ${p.name} at ${tk(p.price)} in Bangladesh. ${p.spec}. ${warranty(p)}, 0% EMI and fast delivery.`,
+    description: p.real && p.summary ? p.summary : `Buy ${p.name} ${price} in Bangladesh. ${p.spec}. ${warranty(p)}, 0% EMI and fast delivery.`,
     alternates: { canonical: productHref(p) },
   };
 }
 
-export default function ProductView({ p }: { p: Product }) {
-  const cat = catBySlug(p.cat)!;
+/** a real product's brand tile and product count (AgainERP API), or the demo catalogue's brand */
+async function brandOf(p: Product): Promise<Brand | undefined> {
+  if (!p.real) return brandBySlug.get(brandSlug(p.brand));
+  const api = (await getBrands().catch(() => [])).find((b) => b.name.toLowerCase() === p.brand.toLowerCase());
+  if (!api) return p.brand ? brandTile(p.brand) : undefined;
+  const count = (await listProducts({ brand: api.slug, perPage: 1 }).catch(() => ({ total: 0 }))).total;
+  return brandTile(api.name, api.slug, media(api.logo_url), count);
+}
+
+export default async function ProductView({ p }: { p: Product }) {
+  const cat = catOf(p);
   const { avg, count } = rating(p);
-  const brand = brandBySlug.get(brandSlug(p.brand));
-  const bundle = BUNDLES.find((b) => b.items.some((x) => x.id === p.id));
-  const specs: [string, string][] = [["Brand", p.brand], ["Model", p.name.replace(p.brand + " ", "")], ...specRows(p), ...(p.options?.Color ? [["Color", p.options.Color] as [string, string]] : []), ["Condition", p.condition], ["Warranty", warranty(p)]];
+  const brand = await brandOf(p);
+  const bundle = p.real ? undefined : BUNDLES.find((b) => b.items.some((x) => x.id === p.id));
+  const specs: [string, string][] = p.real
+    ? (p.specGroups ?? []).flatMap((g) => g.rows)
+    : [["Brand", p.brand], ["Model", p.name.replace(p.brand + " ", "")], ...specRows(p), ...(p.options?.Color ? [["Color", p.options.Color] as [string, string]] : []), ["Condition", p.condition], ["Warranty", warranty(p)]];
   const qa = questions(p);
   const offer = offerOf(p);
+  // real products: the category trail from the store (root → primary category); demo: Hardware → category
+  const crumbs: [string, string][] = p.real ? (p.catPath ?? (p.cat ? [[cat.name, p.cat]] : [])) : [["Hardware", "all"], [cat.name, p.cat]];
 
   return (
     <>
       <JsonLd data={productLd(p)} />
       <div className="wrap pd-page">
         <nav className="crumb" aria-label="Breadcrumb">
-          <Link href="/">Home</Link><span>/</span><Link href="/all">Hardware</Link><span>/</span><Link href={`/${p.cat}`}>{cat.name}</Link>
+          <Link href="/">Home</Link>
+          {crumbs.map(([name, slug]) => <span key={slug} style={{ display: "contents" }}><span>/</span><Link href={`/${slug}`}>{name}</Link></span>)}
         </nav>
         <h1 className="pd-title">{p.name}</h1>
         <p className="pd-lead">{summary(p)}</p>
@@ -51,14 +67,24 @@ export default function ProductView({ p }: { p: Product }) {
               <div><dt>Questions</dt><dd><a href="#pd-questions" className="pd-qlink">{qa.length} answered</a></dd></div>
             </dl>
             <Gallery p={p} offer={offer} />
-            <CategoryBanner cat={p.cat} href={`/${p.cat}`} />
+            <CategoryBanner cat={p.cat} href={p.cat ? `/${p.cat}` : undefined} />
           </div>
           <BuyBox p={p} offer={offer} variants={variantsOf(p)} brand={brand} bundle={bundle} brandCount={brand?.count ?? 0} />
         </div>
       </div>
 
-      <InfoTabs name={p.name} overview={overview(p)} specs={specs} questions={qa} reviews={reviews(p)} avg={avg} count={count} related={alsoBought(p)} />
-
+      <InfoTabs
+        name={p.name}
+        overview={overview(p)}
+        overviewHtml={p.overviewHtml}
+        specs={specs}
+        specGroups={p.specGroups}
+        questions={qa}
+        reviews={reviews(p)}
+        avg={avg}
+        count={count}
+        related={alsoBought(p)}
+      />
     </>
   );
 }
