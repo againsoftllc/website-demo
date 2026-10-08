@@ -1,8 +1,8 @@
 /* AgainERP storefront API (againerp-ultratech) — the real catalogue behind the shop pages.
 
-   Base URL: NEXT_PUBLIC_AGAINERP_API_URL (frontend/.env.local), e.g. http://127.0.0.1:8060 locally.
-   Works from server components (cached for a minute) and from the browser (filters, search box);
-   the API must list this site's origin in CORS_ORIGINS for the browser calls.
+   The browser calls this site's own /api/v1/* and /uploads/*, which app/api/v1 and app/uploads forward
+   to the API (lib/shop/proxy.ts) — no CORS, photos served from the shop's domain. Server components call
+   the API directly: API_PROXY_TARGET (frontend/.env.local; local http://127.0.0.1:8060), cached a minute.
 
    Endpoints used (all under /api/v1/storefront):
      GET /products?category_slug&brands&search&attrs=code:value&price_min&price_max&in_stock&sort&page&per_page
@@ -15,8 +15,9 @@
 
 import type { Product, ProductVariant, SpecGroup, Stock } from "../products";
 
-export const API_URL = (process.env.NEXT_PUBLIC_AGAINERP_API_URL ?? "http://127.0.0.1:8060").replace(/\/$/, "");
-const BASE = `${API_URL}/api/v1/storefront`;
+/** where server code reaches the API; the browser always goes through this site's /api/v1 proxy */
+const SERVER_API = (process.env.API_PROXY_TARGET || process.env.NEXT_PUBLIC_AGAINERP_API_URL || "http://127.0.0.1:8060").replace(/\/$/, "");
+const base = () => `${typeof window === "undefined" ? SERVER_API : ""}/api/v1/storefront`;
 /** server-side cache window for catalogue reads (seconds) */
 const REVALIDATE = 60;
 
@@ -107,7 +108,7 @@ export type ListQuery = {
 /* ---------- fetch ---------- */
 
 async function get<T>(path: string, params?: URLSearchParams, init?: { signal?: AbortSignal }): Promise<T> {
-  const url = `${BASE}${path}${params && [...params].length ? `?${params}` : ""}`;
+  const url = `${base()}${path}${params && [...params].length ? `?${params}` : ""}`;
   const res = await fetch(url, { next: { revalidate: REVALIDATE }, signal: init?.signal });
   if (!res.ok) throw new Error(`AgainERP API ${res.status} for ${path}`);
   const body = await res.json();
@@ -196,8 +197,8 @@ export async function categoryIndex() {
 
 /* ---------- mapping onto the shop's Product ---------- */
 
-/** API media paths are relative to the API ("/uploads/media/…") */
-export const media = (url?: string | null) => (!url ? undefined : /^https?:\/\//.test(url) ? url : `${API_URL}${url}`);
+/** API media paths ("/uploads/media/…") stay relative — this site serves them through its /uploads proxy */
+export const media = (url?: string | null) => url || undefined;
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " };
 const text = (html: string) =>

@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
 
+/* the AgainERP admin shows this shop in an iframe (Website → Live Edit / preview) */
+const ADMIN_ORIGINS = [
+  "http://localhost:3260",
+  "http://127.0.0.1:3260",
+  ...(process.env.NEXT_PUBLIC_ADMIN_ORIGIN ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+];
+
 const nextConfig: NextConfig = {
+  headers() {
+    return [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: `frame-ancestors 'self' ${[...new Set(ADMIN_ORIGINS)].join(" ")}` }] }];
+  },
   /* categories and products moved from /category/{slug} and /product/{slug} to /{slug}, brands from /brands to /brand;
      keep old links and saved banner/menu hrefs working */
   redirects() {
