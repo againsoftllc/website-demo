@@ -12,6 +12,8 @@ export default function PostCover({ post, big }: { post: Post; big?: boolean }) 
       fill
       sizes={big ? "(max-width: 1320px) 100vw, 1320px" : "(max-width: 680px) 100vw, (max-width: 1200px) 50vw, 420px"}
       preload={big}
+      // a cover the admin set to another site's address: shown as is (next/image only optimizes this site's /uploads)
+      unoptimized={/^https?:\/\//i.test(post.cover)}
     />
   );
   const id = `pc-${post.slug}${big ? "-b" : ""}`;
