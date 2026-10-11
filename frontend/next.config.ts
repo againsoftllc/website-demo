@@ -8,6 +8,10 @@ const ADMIN_ORIGINS = [
 ];
 
 const nextConfig: NextConfig = {
+  /* Next streams metadata after the page shell to clients it thinks run JavaScript (Googlebot included), so on slow
+     pages <title>, description and canonical landed in <body>. Every client gets them in <head>, as Bing and SEO
+     tools expect. */
+  htmlLimitedBots: /.*/,
   headers() {
     // X-Robots-Tag: when several rules match, the last one wins — so: every page, then private pages, then any vercel.app host
     const robots = (value: string) => [{ key: "X-Robots-Tag", value }];

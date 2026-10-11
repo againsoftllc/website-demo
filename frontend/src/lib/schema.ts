@@ -1,6 +1,7 @@
 import type { Post } from "./blog";
 import type { Brand } from "./brands";
 import type { Bundle } from "./bundles";
+import { SHIPPING } from "./checkout";
 import { catBySlug, productHref, type Product } from "./products";
 import { sku, summary } from "./productInfo";
 import { FACEBOOK_URL, YOUTUBE_URL } from "./socials";
@@ -94,6 +95,28 @@ export function pageLd(path: string, name: string, description?: string, type = 
 const availability = (p: Product) => `https://schema.org/${p.stock === "In stock" ? "InStock" : p.stock === "Pre-order" ? "PreOrder" : "OutOfStock"}`;
 const condition = (p: Product) => `https://schema.org/${p.condition === "New" ? "NewCondition" : p.condition === "Refurbished" ? "RefurbishedCondition" : "UsedCondition"}`;
 
+/* Merchant listing fields Google asks for on every offer: delivery (the checkout's rates, lib/checkout) and the
+   return policy on /refund — report within 3 days, at the showroom or by courier, return delivery paid by the buyer. */
+const days = (min: number, max: number) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" });
+const SHIPPING_LD = [
+  { region: "Dhaka", rate: SHIPPING.dhaka.fee, handling: days(0, 1), transit: days(0, 1) },
+  { region: undefined, rate: SHIPPING.outside.fee, handling: days(0, 1), transit: days(2, 3) },
+].map((s) => ({
+  "@type": "OfferShippingDetails",
+  shippingRate: { "@type": "MonetaryAmount", value: s.rate, currency: "BDT" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: "BD", ...(s.region ? { addressRegion: s.region } : {}) },
+  deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: s.handling, transitTime: s.transit },
+}));
+const RETURN_POLICY_LD = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "BD",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: 3,
+  returnMethod: ["https://schema.org/ReturnInStore", "https://schema.org/ReturnByMail"],
+  returnFees: "https://schema.org/ReturnShippingFees",
+  merchantReturnLink: abs("/refund"),
+};
+
 export function productLd(p: Product): Node[] {
   const cat = catBySlug(p.cat);
   const url = abs(productHref(p));
@@ -110,7 +133,8 @@ export function productLd(p: Product): Node[] {
       name: p.name,
       url,
       sku: sku(p),
-      ...(p.image ? { image: abs(p.image) } : {}),
+      // the gallery (catalogue products), else the single demo image
+      ...(p.images?.length ? { image: p.images.slice(0, 5).map(abs) } : p.image ? { image: abs(p.image) } : {}),
       description: summary(p),
       brand: { "@type": "Brand", name: p.brand },
       ...(cat ? { category: cat.name } : {}),
@@ -125,6 +149,8 @@ export function productLd(p: Product): Node[] {
           availability: availability(p),
           itemCondition: condition(p),
           seller: { "@id": ORG_ID },
+          shippingDetails: SHIPPING_LD,
+          hasMerchantReturnPolicy: RETURN_POLICY_LD,
         },
       } : {}),
       // approved customer reviews (as the old shop marked them up): the star rating in search results

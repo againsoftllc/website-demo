@@ -40,14 +40,16 @@ export default function Stories() {
       <div className="head"><div><span className="eyebrow">They love it</span><h2>Happy Customers</h2><p>আমাদের শোরুম থেকে কাস্টমারদের মুহূর্তগুলো</p></div><RailNav id="stories" /></div>
       <div className="rail stories" id="stories">
         {STORIES.map((s, i) => (
-          <a key={i} className="story" onClick={() => op(i)}>
+          // opens the viewer, not a page: a button for crawlers and keyboards (an <a> without href is a dead link)
+          <div key={i} className="story" role="button" tabIndex={0} aria-label={`${s[0]} — ${s[1]}`} onClick={() => op(i)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); op(i); } }}>
             <div className="in">
               <Pic s={s} id={String(i)} />
               <span className="av" style={{ background: s[3] }}>{s[4]}</span>
               <span className="seen">Ultra Tech</span>
               <div className="who"><b>{s[0]}</b><span>{s[1]}</span></div>
             </div>
-          </a>
+          </div>
         ))}
       </div>
 

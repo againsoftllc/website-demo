@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
-import { postLd } from "@/lib/schema";
+import { breadcrumbLd, postLd } from "@/lib/schema";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BlogList, { PostCard } from "@/components/blog/BlogList";
@@ -65,7 +65,12 @@ export default async function BlogSlugPage({ params }: PageProps<"/blog/[slug]">
 
   if (hit.kind === "category") {
     const posts = (await blogPosts().catch(() => [])).filter((p) => p.categorySlug === slug);
-    return <BlogList posts={posts} category={hit.category} />;
+    return (
+      <>
+        <JsonLd data={breadcrumbLd([["Blog", "/blog"], [hit.category.name, `/blog/${hit.category.slug}`]])} />
+        <BlogList posts={posts} category={hit.category} />
+      </>
+    );
   }
 
   const post = hit.post;

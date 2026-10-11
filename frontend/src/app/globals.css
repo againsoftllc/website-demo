@@ -225,7 +225,7 @@ nav.cat{position:relative;z-index:2;border-bottom:1px solid var(--line);backgrou
 
 /* ===== STORIES ===== */
 .stories .story{flex:0 0 calc((100% - 96px)/5)}
-.story{position:relative;aspect-ratio:1/1;border-radius:var(--r-lg);padding:3px;background:linear-gradient(135deg,var(--red),var(--amber))}
+.story{position:relative;cursor:pointer;aspect-ratio:1/1;border-radius:var(--r-lg);padding:3px;background:linear-gradient(135deg,var(--red),var(--amber))}
 .story .in{width:100%;height:100%;border-radius:calc(var(--r-lg) - 3px);overflow:hidden;position:relative}
 .story .in>svg{width:100%;height:100%;display:block;transition:.4s}
 .story:hover .in>svg{transform:scale(1.06)}
