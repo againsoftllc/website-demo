@@ -22,12 +22,16 @@ const link = (n: ApiMenuItem): MenuLink => ({
   ...(n.children?.length ? { children: n.children.map(link) } : {}),
 });
 
+/* like the previous shop: Accessories opens a full-width mega menu, every other item a multi-level dropdown */
+const MEGA = new Set(["/accessories"]);
+
 export function menuFromApi(items: ApiMenuItem[]): MenuItem[] {
   return items.map((top) => ({
     label: top.label,
     href: top.href || "#",
     enabled: true,
     columns: top.children?.length ? [{ title: top.label, href: top.href, links: top.children.map(link) }] : [],
+    style: MEGA.has(top.href) ? "mega" : "dropdown",
   }));
 }
 

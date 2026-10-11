@@ -12,8 +12,9 @@ import { megaHref, subHref, topHref } from "./nav";
 export type MenuLink = { label: string; href: string; children?: MenuLink[] };
 /** one titled group of a top item's dropdown (mega menu); `href` makes the title a link */
 export type MenuColumn = { title: string; href?: string; links: MenuLink[] };
-/** top-level item; no columns = plain link, no dropdown */
-export type MenuItem = { label: string; href: string; enabled: boolean; columns: MenuColumn[] };
+/** top-level item; no columns = plain link, no dropdown. `style` "dropdown" opens its links as a multi-level
+    list under the item instead of the full-width mega menu (the default). */
+export type MenuItem = { label: string; href: string; enabled: boolean; columns: MenuColumn[]; style?: "mega" | "dropdown" };
 
 /** The menu the store ships with — also what the admin's "Reset to default" restores. */
 export const DEFAULT_MENU: MenuItem[] = MENU.map(([label, cols]) => ({

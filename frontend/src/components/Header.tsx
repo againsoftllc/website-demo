@@ -74,6 +74,27 @@ function Mega({ groups }: { groups: MenuColumn[] }) {
   );
 }
 
+/** a long list wraps into columns of this many rows, so a level never needs its own scrollbar (which would clip the flyouts) */
+const DROP_ROWS = 20;
+
+function DropList({ links }: { links: MenuLink[] }) {
+  return (
+    <ul className={links.length > DROP_ROWS ? "dd-list multi" : "dd-list"} style={{ gridTemplateRows: `repeat(${Math.min(links.length, DROP_ROWS)}, auto)` }}>
+      {links.map((l, i) => (
+        <li key={i} className={l.children?.length ? "dd-sub" : undefined}>
+          <Link href={l.href}>{l.label}{l.children?.length ? <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg> : null}</Link>
+          {l.children?.length ? <div className="dd-fly"><DropList links={l.children} /></div> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** the previous shop's multi-level dropdown; items near the right edge open their flyouts leftwards */
+function Dropdown({ links, flip }: { links: MenuLink[]; flip: boolean }) {
+  return <div className={flip ? "dd flip" : "dd"}><DropList links={links} /></div>;
+}
+
 /** `menu`: the header menu from the AgainERP admin (root layout); without it the built-in menu shows */
 export default function Header({ menu: adminMenu }: { menu?: MenuItem[] | null }) {
   const [t, setT] = useState(DEAL_START);
@@ -174,7 +195,9 @@ export default function Header({ menu: adminMenu }: { menu?: MenuItem[] | null }
         {menuItems.map((m, i) => (
           <li key={i} className={shut === `m${i}` ? "shut" : undefined} {...hoverMenu(`m${i}`)}>
             <Link href={m.href}>{m.label}{m.columns.length > 0 && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
-            {m.columns.length > 0 && <Mega groups={m.columns} />}
+            {m.columns.length > 0 && (m.style === "dropdown"
+              ? <Dropdown links={m.columns.flatMap((c) => c.links)} flip={i >= menuItems.length - 3} />
+              : <Mega groups={m.columns} />)}
           </li>
         ))}
       </ul></div></nav>
