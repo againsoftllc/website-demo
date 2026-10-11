@@ -12,6 +12,7 @@ import { headerMenu } from "@/lib/shop/menu";
 import JsonLd from "@/components/JsonLd";
 import { siteLd } from "@/lib/schema";
 import SiteChrome from "@/components/SiteChrome";
+import ThemeScript from "@/components/ThemeScript";
 import { WishlistProvider } from "@/components/wishlist/WishlistProvider";
 import "./globals.css";
 import "./shop.css";
@@ -47,7 +48,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="bn" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* dark by default; re-apply a saved light/dark choice before first paint */}
-        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("ut-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}` }} />
+        <ThemeScript />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
