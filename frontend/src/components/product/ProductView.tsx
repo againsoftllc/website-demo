@@ -11,6 +11,7 @@ import { brandBySlug, brandSlug, brandTile, type Brand } from "@/lib/brands";
 import { BUNDLES } from "@/lib/bundles";
 import { specRows } from "@/lib/compare";
 import { tk } from "@/lib/data";
+import TrackProductView from "./TrackProductView";
 import { alsoBought, offerOf, overview, questions, rating, reviews, sku, summary, variantsOf, warranty } from "@/lib/productInfo";
 import { productLd } from "@/lib/schema";
 import { getBrands, listProducts, media } from "@/lib/shop/api";
@@ -59,6 +60,7 @@ export default async function ProductView({ p }: { p: Product }) {
   return (
     <>
       <JsonLd data={productLd(p)} />
+      <TrackProductView id={sku(p)} name={p.name} price={p.price} brand={p.brand} cat={p.cat} />
       <div className="wrap pd-page">
         <nav className="crumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link>

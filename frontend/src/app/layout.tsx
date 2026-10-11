@@ -14,6 +14,7 @@ import JsonLd from "@/components/JsonLd";
 import { siteLd } from "@/lib/schema";
 import SiteChrome from "@/components/SiteChrome";
 import ThemeScript from "@/components/ThemeScript";
+import Tracking from "@/components/Tracking";
 import { WishlistProvider } from "@/components/wishlist/WishlistProvider";
 import "./globals.css";
 import "./shop.css";
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <JsonLd data={siteLd()} />
         <AuthProvider>
+        <Tracking />
         <CartProvider>
         <CompareProvider>
         <WishlistProvider>

@@ -8,6 +8,7 @@ import { callForPrice, catOf, productHref, type Product } from "@/lib/products";
 import { listProducts } from "@/lib/shop/api";
 import { remember } from "@/lib/shop/registry";
 import ProductArt from "./shop/ProductArt";
+import { track } from "@/lib/tracking";
 
 const LIMIT = 8;
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -58,6 +59,7 @@ export default function SearchBox() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setOpen(false);
+    if (q.trim()) track("Search", { search: q.trim() });
     router.push(show && hits[act] ? productHref(hits[act]) : q.trim() ? allHref : "/all");
   };
 

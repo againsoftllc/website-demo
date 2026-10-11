@@ -6,10 +6,23 @@ import { customHref, findBundle, type Bundle } from "@/lib/bundles";
 import { catOf, numId, productHref, type Product, type ProductId, type ProductVariant, type Stock } from "@/lib/products";
 import { findProduct } from "@/lib/shop/registry";
 import { lockScroll } from "@/lib/scrollLock";
+import { sku } from "@/lib/productInfo";
+import { track, type TrackItem } from "@/lib/tracking";
 
 /** Stored line. key is "p:<productId>" (real products with a chosen variant: "p:<productId>~<variantId>"),
     "b:<bundleSlug>" or "s:<service>". A variant line keeps the variant's name and price. */
 type Line = { key: string; qty: number; variant?: { id: string; name: string; price: number } };
+
+/** cart lines as tracked items (Meta content ids = the product SKU, as in the Product structured data) */
+export const lineItems = (lines: CartLine[]): TrackItem[] =>
+  lines.map((l) => ({
+    id: l.product ? sku(l.product) : l.key,
+    name: l.name,
+    price: l.price,
+    qty: l.qty,
+    brand: l.product?.brand || undefined,
+    category: l.product?.cat || undefined,
+  }));
 
 export type CartLine = {
   key: string;
@@ -103,6 +116,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addKey = useCallback((key: string, qty: number, variant?: Line["variant"]) => {
     const line = resolve({ key, qty, variant });
+    if (line) track("AddToCart", { items: lineItems([{ ...line, qty }]) });
     if (line) setNotice((cur) => ({ id: Date.now(), line, n: cur && Date.now() - cur.id < 1500 ? cur.n + qty : qty }));
     setItems((cur) => {
       const hit = cur.find((l) => l.key === key);

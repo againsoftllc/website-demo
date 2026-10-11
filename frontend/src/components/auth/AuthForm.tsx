@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useAuth, type Mode } from "./AuthProvider";
+import { track } from "@/lib/tracking";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const BD_PHONE = /^(?:\+?88)?01[3-9]\d{8}$/;
@@ -82,6 +83,7 @@ export default function AuthForm({ mode, onSwitch, onDone }: { mode: Mode; onSwi
       const email = reg ? f.email.trim() : f.id.trim();
       const name = reg ? f.name.trim() : email.split("@")[0];
       signIn({ name, email });
+      if (reg) track("CompleteRegistration");
       setBusy(false);
       onDone();
     }, 700);

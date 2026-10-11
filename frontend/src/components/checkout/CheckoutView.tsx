@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { COUPONS, DISTRICTS, GIFTS, ORDERS_KEY, PAYMENTS, SHIPPING, discountFor, shipFor, type Order, type PayKey, type ShipKey } from "@/lib/checkout";
 import { tk } from "@/lib/data";
 import { useAuth } from "../auth/AuthProvider";
-import { useCart } from "../cart/CartProvider";
+import { lineItems, useCart } from "../cart/CartProvider";
+import { setTrackingUser, track } from "@/lib/tracking";
 import LineArt from "../cart/LineArt";
 import Qty from "../cart/Qty";
 import Together from "./Together";
@@ -50,6 +51,14 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [placed, setPlaced] = useState<Order | null>(null);
+
+  // Meta InitiateCheckout / GA4 begin_checkout once the saved cart is known
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!ready || checkoutTracked.current || !lines.length) return;
+    checkoutTracked.current = true;
+    track("InitiateCheckout", { items: lineItems(lines) });
+  }, [ready, lines]);
 
   // prefill from the signed-in account once it's known
   useEffect(() => {
@@ -124,6 +133,9 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
         pay: payEff,
       };
       try { localStorage.setItem(ORDERS_KEY, JSON.stringify([order, ...JSON.parse(localStorage.getItem(ORDERS_KEY) ?? "[]")].slice(0, 20))); } catch {}
+      // the buyer's contact makes the Conversions API match better (sent hashed)
+      setTrackingUser({ email: order.email, phone: order.phone, name: order.name });
+      track("Purchase", { orderId: order.id, items: lineItems(lines), value: total });
       clear();
       setPlaced(order);
       setBusy(false);
