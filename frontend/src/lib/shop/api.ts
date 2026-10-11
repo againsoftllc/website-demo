@@ -13,6 +13,7 @@
      GET /categories?channel=catalog          category tree
      GET /brands?channel=catalog */
 
+import type { Post } from "../blog";
 import type { Product, ProductVariant, SpecGroup, Stock } from "../products";
 
 /** where server code reaches the API; the browser always goes through this site's /api/v1 proxy */
@@ -268,16 +269,17 @@ const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"'
 const text = (html: string) =>
   html.replace(/<[^>]+>/g, " ").replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e) => ENTITIES[e]).replace(/\s+/g, " ").trim();
 
-/** the short description's bullets ("<li>Layout: TKL</li>") as plain lines */
+/** the short description's bullets ("<li>Layout: TKL</li>") as plain lines; a line pasted twice is shown once */
 export function bullets(html?: string | null) {
   if (!html) return [];
+  const once = (lines: string[]) => lines.filter((l, i) => lines.findIndex((x) => x.toLowerCase() === l.toLowerCase()) === i);
   const items = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => text(m[1])).filter(Boolean);
-  if (items.length) return items;
+  if (items.length) return once(items);
   // plain text / paragraphs: one feature per line — split before text() collapses the line breaks
-  return html
+  return once(html
     .split(/\r?\n|<br\s*\/?>|<\/p>|<\/div>|•/i)
     .map((line) => text(line).replace(/^[-–*]\s+/, ""))
-    .filter(Boolean);
+    .filter(Boolean));
 }
 
 export function stockOf(status: string | null): Stock {
@@ -358,4 +360,72 @@ export function toProductDetail(d: ApiProductDetail, cats: Awaited<ReturnType<ty
     })),
     questionList: (d.qa ?? []).filter((x) => x.answer).map((x) => ({ q: x.question, a: x.answer! })),
   };
+}
+
+/* ---------- blog (AgainERP: Website → Blog) ---------- */
+
+type ApiBlogPost = {
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  cover_image_url: string | null;
+  category_slug: string | null;
+  category_name: string | null;
+  author_name: string | null;
+  published_at: string | null;
+  content?: string | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  product_ids?: string[];
+  updated_at?: string | null;
+};
+
+function toPost(a: ApiBlogPost): Post {
+  const words = a.content ? text(a.content).split(" ").length : 0;
+  return {
+    slug: a.slug,
+    title: a.title,
+    excerpt: a.excerpt ?? "",
+    tag: a.category_name ?? "Blog",
+    categorySlug: a.category_slug ?? undefined,
+    date: (a.published_at ?? "").slice(0, 10),
+    updated: a.updated_at?.slice(0, 10),
+    ...(words ? { mins: Math.max(1, Math.round(words / 220)) } : {}),
+    author: a.author_name ?? "Ultra Technology",
+    icon: "cpu",
+    color: "#E3121B",
+    cover: media(a.cover_image_url),
+    shop: [],
+    body: [],
+    html: a.content ?? undefined,
+    productIds: a.product_ids,
+    seoTitle: a.seo_title ?? undefined,
+    seoDescription: a.seo_description ?? undefined,
+  };
+}
+
+/** every published post, newest first */
+export async function blogPosts(): Promise<Post[]> {
+  const out: Post[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const res = await get<{ data: ApiBlogPost[]; meta: { count: number } }>("/blog/posts", new URLSearchParams({ per_page: "50", page: String(page) }));
+    out.push(...res.data.map(toPost));
+    if (out.length >= res.meta.count || !res.data.length) break;
+  }
+  return out;
+}
+
+/** one post with its HTML, or null */
+export async function blogPost(slug: string): Promise<Post | null> {
+  try {
+    return toPost((await get<{ data: ApiBlogPost }>(`/blog/posts/${encodeURIComponent(slug)}`)).data);
+  } catch {
+    return null;
+  }
+}
+
+/** active blog categories (only those with posts) */
+export async function blogCategories(): Promise<{ slug: string; name: string; description: string | null; count: number }[]> {
+  const res = await get<{ data: { slug: string; name: string; description?: string | null; post_count?: number }[] }>("/blog/categories");
+  return res.data.filter((c) => (c.post_count ?? 0) > 0).map((c) => ({ slug: c.slug, name: c.name, description: c.description ?? null, count: c.post_count ?? 0 }));
 }

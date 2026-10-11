@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BLOG_TAGS, POSTS, fmtDate, type Post } from "@/lib/blog";
+import { fmtDate, type Post } from "@/lib/blog";
 import PostCover from "./PostCover";
 
 export function PostCard({ post }: { post: Post }) {
   return (
     <Link href={`/blog/${post.slug}`} className="post-card">
       <span className="post-img"><PostCover post={post} /></span>
-      <span className="post-meta"><em>{post.tag}</em>{fmtDate(post.date)} · {post.mins} min read</span>
+      <span className="post-meta"><em>{post.tag}</em>{post.date && fmtDate(post.date)}{post.mins ? ` · ${post.mins} min read` : ""}</span>
       <b>{post.title}</b>
       <p>{post.excerpt}</p>
       <span className="post-more">Read article →</span>
@@ -17,32 +17,35 @@ export function PostCard({ post }: { post: Post }) {
   );
 }
 
-export default function BlogList() {
+/** the blog (all posts) or one blog category (`category` set) */
+export default function BlogList({ posts, category }: { posts: Post[]; category?: { name: string; description?: string | null } }) {
   const [tag, setTag] = useState<string>("All");
   const [q, setQ] = useState("");
+  const POSTS = posts;
+  const tags = useMemo(() => [...new Set(posts.map((p) => p.tag))].sort(), [posts]);
   const [featured, ...rest] = POSTS;
 
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const filtering = tag !== "All" || words.length > 0;
-    return (filtering ? POSTS : rest).filter((p) =>
+    return (filtering || category ? POSTS : rest).filter((p) =>
       (tag === "All" || p.tag === tag) && words.every((w) => `${p.title} ${p.excerpt}`.toLowerCase().includes(w)));
-  }, [tag, q, rest]);
+  }, [tag, q, rest, POSTS, category]);
   const filtering = tag !== "All" || q.trim().length > 0;
 
   return (
     <div className="wrap blog-page">
-      <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Blog</b></nav>
+      <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span>{category ? <><Link href="/blog">Blog</Link><span>/</span><b>{category.name}</b></> : <b>Blog</b>}</nav>
       <div className="shop-head">
-        <div><span className="eyebrow">Ultra Tech Blog</span><h1>Guides, tips &amp; news</h1></div>
+        <div><span className="eyebrow">Ultra Tech Blog</span><h1>{category ? category.name : <>Guides, tips &amp; news</>}</h1></div>
         <span className="total">{POSTS.length} <em>articles</em></span>
       </div>
 
-      {!filtering && (
+      {!filtering && !category && featured && (
         <Link href={`/blog/${featured.slug}`} className="post-feature">
           <span className="post-img"><PostCover post={featured} big /></span>
           <span className="post-fbody">
-            <span className="post-meta"><em>Featured · {featured.tag}</em>{fmtDate(featured.date)} · {featured.mins} min read</span>
+            <span className="post-meta"><em>Featured · {featured.tag}</em>{featured.date && fmtDate(featured.date)}{featured.mins ? ` · ${featured.mins} min read` : ""}</span>
             <b>{featured.title}</b>
             <p>{featured.excerpt}</p>
             <span className="btn btn-red">Read the guide →</span>
@@ -52,7 +55,7 @@ export default function BlogList() {
 
       <div className="blog-tools">
         <div className="seg" role="tablist" aria-label="Filter by topic">
-          {["All", ...BLOG_TAGS].map((t) => (
+          {(tags.length > 1 && !category ? ["All", ...tags] : []).map((t) => (
             <button key={t} role="tab" aria-selected={tag === t} className={tag === t ? "on" : ""} onClick={() => setTag(t)}>
               {t}<span>{t === "All" ? POSTS.length : POSTS.filter((p) => p.tag === t).length}</span>
             </button>

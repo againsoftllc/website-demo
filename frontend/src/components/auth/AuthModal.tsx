@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { lockScroll } from "@/lib/scrollLock";
 import AuthForm from "./AuthForm";
 import { useAuth } from "./AuthProvider";
 
@@ -11,7 +12,9 @@ export default function AuthModal() {
     if (!modal) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && openModal(null);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // the page behind stays put while the popup is open
+    const unlock = lockScroll();
+    return () => { window.removeEventListener("keydown", onKey); unlock(); };
   }, [modal, openModal]);
 
   if (!modal) return null;

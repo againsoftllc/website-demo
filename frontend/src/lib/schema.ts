@@ -97,6 +97,11 @@ const condition = (p: Product) => `https://schema.org/${p.condition === "New" ? 
 export function productLd(p: Product): Node[] {
   const cat = catBySlug(p.cat);
   const url = abs(productHref(p));
+  const rated = !!(p.real && p.rating && p.rating.count > 0);
+  const crumbs = breadcrumbLd([...(cat ? [[cat.name, `/${cat.slug}`] as Crumb] : []), [p.name, productHref(p)]]);
+  // Google needs offers, review or aggregateRating on a Product: a "call for price" product without
+  // reviews has none of them, so it only gets its breadcrumb (no ৳0 offer as the old shop showed)
+  if (p.price <= 0 && !rated) return [crumbs];
   return [
     {
       "@context": "https://schema.org",
@@ -122,8 +127,21 @@ export function productLd(p: Product): Node[] {
           seller: { "@id": ORG_ID },
         },
       } : {}),
+      // approved customer reviews (as the old shop marked them up): the star rating in search results
+      ...(rated && p.rating ? {
+        aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating.avg, reviewCount: p.rating.count, bestRating: 5, worstRating: 1 },
+        ...(p.reviewList?.length ? {
+          review: p.reviewList.slice(0, 5).map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: r.name },
+            datePublished: r.date,
+            reviewBody: r.text,
+            reviewRating: { "@type": "Rating", ratingValue: r.stars, bestRating: 5, worstRating: 1 },
+          })),
+        } : {}),
+      } : {}),
     },
-    breadcrumbLd([...(cat ? [[cat.name, `/${cat.slug}`] as Crumb] : []), [p.name, productHref(p)]]),
+    crumbs,
   ];
 }
 
@@ -193,9 +211,9 @@ export function postLd(post: Post): Node[] {
       description: post.excerpt,
       ...(post.cover ? { image: abs(post.cover) } : {}),
       datePublished: post.date,
-      dateModified: post.date,
+      dateModified: post.updated ?? post.date,
       articleSection: post.tag,
-      timeRequired: `PT${post.mins}M`,
+      ...(post.mins ? { timeRequired: `PT${post.mins}M` } : {}),
       inLanguage: "en-BD",
       author: { "@type": "Organization", name: post.author, url: SITE },
       publisher: { "@id": ORG_ID },

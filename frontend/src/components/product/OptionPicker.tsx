@@ -37,14 +37,14 @@ export default function OptionPicker({ variants, value, onChange }: { variants: 
           <div key={axis}>
             <span className="eyebrow">{axis}{own[axis] && <em>: {own[axis]}</em>}</span>
             <div className={`pd-chips${color ? " pd-colors" : ""}`}>
-              {values.map((v) => {
+              {values.map((v, vi) => {
                 const target = closest(variants, own, axis, v);
                 const on = own[axis] === v;
                 const out = !target?.inStock;
                 const sw = color ? swatch(v) : undefined;
                 return (
                   <button
-                    key={v}
+                    key={`${vi}-${v}`}
                     type="button"
                     className={[on && "on", out && "out"].filter(Boolean).join(" ") || undefined}
                     aria-pressed={on}

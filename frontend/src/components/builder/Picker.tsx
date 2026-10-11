@@ -6,7 +6,7 @@ import { SLOTS, clash, pickedIn, slotByKey, type Slot, type SlotKey, type Tab } 
 import { ic, tk } from "@/lib/data";
 import { numId, productHref, stockClass, type Product } from "@/lib/products";
 import { lockScroll } from "@/lib/scrollLock";
-import { productsInCategory } from "@/lib/shop/api";
+import { getFacets, productsInCategory, type Facets } from "@/lib/shop/api";
 import CompareButton from "../compare/CompareButton";
 import ProductArt from "../shop/ProductArt";
 import SlotArt from "./SlotArt";
@@ -29,6 +29,24 @@ function loadSlot(s: Slot) {
   return req.then((items) => (s.only ? items.filter(s.only) : items));
 }
 
+/* a slot's spec filters (the category page's filters: socket, form factor, side panel…), loaded once per visit */
+type SpecFilter = Facets["attributes"][number];
+const facetCache = new Map<string, Promise<SpecFilter[]>>();
+function loadSpecFilters(cat: string) {
+  let req = facetCache.get(cat);
+  if (!req) {
+    req = getFacets({ category: cat }).then((f) => f.attributes.filter((a) => a.display_type !== "range" && a.options.length > 1));
+    req.catch(() => facetCache.delete(cat));
+    facetCache.set(cat, req);
+  }
+  return req;
+}
+
+// "Value Top" and "Value-Top" are one brand
+const brandKey = (b: string) => b.toLowerCase().replace(/[^a-z0-9]/g, "");
+// a product's values for a filter (multi-select specs are comma-separated)
+const valuesOf = (p: Product, code: string) => (p.attrs?.[code] ?? "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean);
+
 // stable pseudo-popularity so "Most popular" isn't just catalogue order
 const pop = (p: Product) => (Math.sin(numId(p) * 12.9898) * 43758.5453) % 1;
 
@@ -43,6 +61,21 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
   const [brand, setBrand] = useState("");
   const [inStock, setInStock] = useState(false);
   const [compatOnly, setCompatOnly] = useState(true);
+  const [specs, setSpecs] = useState<Record<string, string[]>>({});
+  const [specFilters, setSpecFilters] = useState<SpecFilter[]>([]);
+  useEffect(() => {
+    let live = true;
+    loadSpecFilters(s.cat).then((f) => live && setSpecFilters(f), () => live && setSpecFilters([]));
+    return () => { live = false; };
+  }, [s.cat]);
+  const toggleSpec = (code: string, value: string) =>
+    setSpecs((cur) => {
+      const on = cur[code] ?? [];
+      const next = on.includes(value) ? on.filter((v) => v !== value) : [...on, value];
+      const rest = { ...cur };
+      delete rest[code];
+      return next.length ? { ...rest, [code]: next } : rest;
+    });
 
   const [loaded, setLoaded] = useState<{ cat: string; items: Product[] } | null>(null);
   useEffect(() => {
@@ -52,12 +85,27 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
   }, [s]);
   const loading = loaded?.cat !== s.cat;
   const all = useMemo(() => (loading ? [] : loaded!.items), [loading, loaded]);
-  const brands = [...new Set(all.map((p) => p.brand))].sort();
+  const brands = useMemo(() => {
+    const byKey = new Map<string, string>();
+    for (const p of all) if (p.brand && !byKey.has(brandKey(p.brand))) byKey.set(brandKey(p.brand), p.brand);
+    return [...byKey].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [all]);
+  // spec filter options with how many of this slot's parts have them (options no part has are left out)
+  const specOptions = useMemo(() => specFilters.map((f) => {
+    const counts = new Map<string, number>();
+    for (const p of all) for (const v of new Set(valuesOf(p, f.code))) counts.set(v, (counts.get(v) ?? 0) + 1);
+    return { ...f, options: f.options.map((o) => ({ ...o, count: counts.get(o.value.toLowerCase()) ?? 0 })).filter((o) => o.count > 0) };
+  }).filter((f) => f.options.length > 0), [specFilters, all]);
   const rows = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const r = all
       .filter((p) => words.every((w) => `${p.name} ${p.spec}`.toLowerCase().includes(w)))
-      .filter((p) => (!brand || p.brand === brand) && (!inStock || p.stock === "In stock"))
+      .filter((p) => (!brand || brandKey(p.brand) === brand) && (!inStock || p.stock === "In stock"))
+      // within a filter any picked value matches; across filters all must match
+      .filter((p) => Object.entries(specs).every(([code, picked]) => {
+        const have = valuesOf(p, code);
+        return picked.some((v) => have.includes(v.toLowerCase()));
+      }))
       .map((p) => ({ p, why: clash(build, slot, p) }));
     const by: Record<Sort, (a: Product, b: Product) => number> = {
       popular: (a, b) => +(b.stock === "In stock") - +(a.stock === "In stock") || pop(b) - pop(a),
@@ -66,12 +114,12 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
       discount: (a, b) => (b.old ? 1 - b.price / b.old : 0) - (a.old ? 1 - a.price / a.old : 0),
     };
     return r.sort((a, b) => +!!a.why - +!!b.why || by[sort](a.p, b.p));
-  }, [all, q, brand, inStock, sort, build, slot]);
+  }, [all, q, brand, inStock, specs, sort, build, slot]);
   const hidden = rows.filter((r) => r.why).length;
   const shown = compatOnly ? rows.filter((r) => !r.why) : rows;
   const chosen = new Set((build[slot] ?? []).map((x) => x.id));
-  const active = (brand ? 1 : 0) + (inStock ? 1 : 0) + (compatOnly ? 0 : 1);
-  const clearFilters = () => { setBrand(""); setInStock(false); setCompatOnly(true); };
+  const active = (brand ? 1 : 0) + (inStock ? 1 : 0) + (compatOnly ? 0 : 1) + Object.values(specs).reduce((n, v) => n + v.length, 0);
+  const clearFilters = () => { setBrand(""); setInStock(false); setCompatOnly(true); setSpecs({}); };
 
   // the filter drawer: Escape closes it, the page behind doesn't scroll
   useEffect(() => {
@@ -166,7 +214,7 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
                 <span className="pk-img"><ProductArt p={p} /></span>
                 <div className="pk-info">
                   <h3><a href={productHref(p)} target="_blank" rel="noreferrer">{p.name}</a></h3>
-                  <div className="pk-tags"><span>{p.brand}</span>{p.spec.split(" · ").map((t) => <span key={t}>{t}</span>)}</div>
+                  <div className="pk-tags"><span>{p.brand}</span>{p.spec.split(" · ").map((t, i) => <span key={`${i}-${t}`}>{t}</span>)}</div>
                   {why && <p className="pk-why"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>{why}</p>}
                   <p className="pk-ship"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.stock === "Pre-order" && <em>ETA 7–10 days</em>}<CompareButton id={p.id} variant="text" /></p>
                 </div>
@@ -200,9 +248,24 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
                 <legend>Brand</legend>
                 <div className="chips">
                   <button className={!brand ? "on" : ""} onClick={() => setBrand("")}>All brands</button>
-                  {brands.map((b) => <button key={b} className={brand === b ? "on" : ""} onClick={() => setBrand(brand === b ? "" : b)}>{b}</button>)}
+                  {brands.map(([k, label]) => <button key={k} className={brand === k ? "on" : ""} onClick={() => setBrand(brand === k ? "" : k)}>{label}</button>)}
                 </div>
               </fieldset>
+              {specOptions.map((f) => (
+                <fieldset key={f.code}>
+                  <legend>{f.name}</legend>
+                  <div className="chips">
+                    {f.options.map((o, i) => {
+                      const on = specs[f.code]?.includes(o.value) ?? false;
+                      return (
+                        <button key={`${i}-${o.value}`} className={on ? "on" : ""} aria-pressed={on} onClick={() => toggleSpec(f.code, o.value)}>
+                          {o.label} <small>{o.count}</small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ))}
               <fieldset>
                 <legend>Availability</legend>
                 <label className="agree"><input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} /><span className="box" /><span>In stock only</span></label>

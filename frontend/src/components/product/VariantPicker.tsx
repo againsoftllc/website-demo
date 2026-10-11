@@ -38,12 +38,12 @@ export default function VariantPicker({ p, variants }: { p: Product; variants: P
           <div key={axis}>
             <span className="eyebrow">{axis}{color && own[axis] && <em>: {own[axis]}</em>}</span>
             <div className={`pd-chips${color ? " pd-colors" : ""}`}>
-              {values.map((value) => {
+              {values.map((value, vi) => {
                 const v = closest(variants, own, axis, value);
                 const on = own[axis] === value;
                 const out = v.stock === "Out of stock";
                 return (
-                  <Link key={value} href={productHref(v)} scroll={false} className={[on && "on", out && "out"].filter(Boolean).join(" ") || undefined} aria-current={on || undefined} title={out ? `${value} — out of stock` : value}>
+                  <Link key={`${vi}-${value}`} href={productHref(v)} scroll={false} className={[on && "on", out && "out"].filter(Boolean).join(" ") || undefined} aria-current={on || undefined} title={out ? `${value} — out of stock` : value}>
                     {color && <i style={{ background: swatch(value) }} />}
                     {value}
                     {!color && <em>{tk(v.price)}</em>}

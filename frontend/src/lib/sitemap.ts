@@ -1,6 +1,5 @@
-import { POSTS } from "./blog";
 import { BUNDLES } from "./bundles";
-import { getBrands, getCategories, listProducts, type ApiCategory } from "./shop/api";
+import { blogCategories, blogPosts, getBrands, getCategories, listProducts, type ApiCategory } from "./shop/api";
 
 /* XML sitemaps: /sitemap.xml is an index pointing at one file per kind under /sitemaps/.
    Products, categories and brands are the real catalogue (AgainERP API), at their flat /{slug} URLs.
@@ -78,10 +77,12 @@ export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
       ["/refund", 0.3], ["/privacy-policy", 0.2], ["/terms-conditions", 0.2],
     ].map(([path, priority, freq]) => ({ path: path as string, priority: priority as number, freq: (freq ?? "monthly") as Entry["freq"] })),
   blog: async () => {
-    const latest = POSTS.reduce((m, p) => (p.date > m ? p.date : m), "");
+    const [POSTS, cats] = await Promise.all([blogPosts().catch(() => []), blogCategories().catch(() => [])]);
+    const latest = POSTS.reduce((m, p) => ((p.updated ?? p.date) > m ? (p.updated ?? p.date) : m), "");
     return [
       { path: "/blog", lastmod: latest && day(latest), freq: "weekly", priority: 0.6 },
-      ...POSTS.map((p) => ({ path: `/blog/${p.slug}`, lastmod: day(p.date), freq: "monthly" as const, priority: 0.6 })),
+      ...cats.map((c) => ({ path: `/blog/${c.slug}`, freq: "weekly" as const, priority: 0.5 })),
+      ...POSTS.map((p) => ({ path: `/blog/${p.slug}`, lastmod: day(p.updated ?? p.date), freq: "monthly" as const, priority: 0.6 })),
     ];
   },
 };

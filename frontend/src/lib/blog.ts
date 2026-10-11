@@ -5,9 +5,13 @@ export type Post = {
   slug: string;
   title: string;
   excerpt: string;
-  tag: "Guides" | "Buying Advice" | "News";
+  /** the post's category (AgainERP blog category name) */
+  tag: string;
+  categorySlug?: string;
   date: string;
-  mins: number;
+  updated?: string;
+  /** reading time; unknown on list items (they come without the text) */
+  mins?: number;
   author: string;
   icon: IconKey;
   color: string;
@@ -16,6 +20,12 @@ export type Post = {
   /** shop categories to suggest under the article */
   shop: string[];
   body: Block[];
+  /** the article as HTML (posts from AgainERP; `body` is empty then) */
+  html?: string;
+  /** catalogue products the post features */
+  productIds?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 /* Sample articles — replace with real posts. */

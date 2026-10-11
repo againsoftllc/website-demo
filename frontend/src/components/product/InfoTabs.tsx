@@ -89,10 +89,10 @@ export default function InfoTabs({ name, overview, overviewHtml, specs, specGrou
       <div className="wrap pd-tabbody">
         <section id="pd-specs" className="pd-sec">
           <h2 className="pd-sec-h">Specifications</h2>
-          {specGroups?.length ? specGroups.map((g) => {
+          {specGroups?.length ? specGroups.map((g, gi) => {
             const mid = Math.ceil(g.rows.length / 2);
             return (
-              <div key={g.name} className="pd-specgrp">
+              <div key={`${gi}-${g.name}`} className="pd-specgrp">
                 <h3 className="eyebrow">{g.name}</h3>
                 <div className="pd-specs">
                   {[g.rows.slice(0, mid), g.rows.slice(mid)].map((col, c) => (
@@ -152,7 +152,7 @@ export default function InfoTabs({ name, overview, overviewHtml, specs, specGrou
             </form>
             <ul>
               {qs.map((x, i) => <li key={i}><b>Q: {x}</b><p>Awaiting answer from our team (usually within 24 hours).</p></li>)}
-              {questions.map((x) => <li key={x.q}><b>Q: {x.q}</b><p>A: {x.a}</p></li>)}
+              {questions.map((x, i) => <li key={`${i}-${x.q}`}><b>Q: {x.q}</b><p>A: {x.a}</p></li>)}
             </ul>
           </div>
         </section>

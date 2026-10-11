@@ -40,7 +40,7 @@ function Shot({ p, view }: { p: Product; view: number }) {
         <g fontFamily="Plus Jakarta Sans,sans-serif">
           <text x="40" y="80" fontWeight="800" fontSize="22" fill={c.color}>{p.brand.toUpperCase()}</text>
           {parts.map((t, i) => (
-            <g key={t} transform={`translate(40 ${120 + i * 56})`}>
+            <g key={`${i}-${t}`} transform={`translate(40 ${120 + i * 56})`}>
               <rect width="320" height="42" rx="10" fill="currentColor" fillOpacity=".06" />
               <text x="16" y="27" fontWeight="700" fontSize="17" fill="currentColor">{t}</text>
             </g>
@@ -99,7 +99,7 @@ function Photos({ p, images, offer }: { p: Product; images: string[]; offer?: st
       {images.length > 1 && (
         <div className="pd-thumbs fit" role="tablist" aria-label="Product images">
           {images.map((src, k) => (
-            <button key={src} role="tab" aria-selected={k === i} className={k === i ? "on" : ""} onClick={() => setI(k)} title={`Photo ${k + 1}`}>
+            <button key={`${k}-${src}`} role="tab" aria-selected={k === i} className={k === i ? "on" : ""} onClick={() => setI(k)} title={`Photo ${k + 1}`}>
               <img className="art photo" src={src} alt="" loading="lazy" />
             </button>
           ))}

@@ -145,7 +145,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
           <h1>Thank you, {placed.name.split(" ")[0]}!</h1>
           <p>Your order <b>{placed.id}</b> has been placed. Our team will call <b>{placed.phone}</b> within 12 working hours to confirm.</p>
           <ul>
-            {placed.items.map((i) => <li key={i.name}><span>{i.qty} × {i.name}</span><b>{tk(i.price * i.qty)}</b></li>)}
+            {placed.items.map((i, n) => <li key={`${n}-${i.name}`}><span>{i.qty} × {i.name}</span><b>{tk(i.price * i.qty)}</b></li>)}
             <li className="tot"><span>Total · {PAYMENTS[placed.pay].label} · {SHIPPING[placed.ship].label}</span><b>{tk(placed.total)}</b></li>
           </ul>
           <p className="co-demo">This is a demo store — no payment was taken.</p>

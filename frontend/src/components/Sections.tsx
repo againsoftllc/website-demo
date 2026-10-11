@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { BUILDS, tk, type IconKey } from "@/lib/data";
 import { BRAND_LIST, LOGO_BRANDS, brandHref } from "@/lib/brands";
-import { POSTS } from "@/lib/blog";
 import { BUNDLES } from "@/lib/bundles";
 import { CATEGORIES } from "@/lib/products";
-import { listProducts, newestProducts } from "@/lib/shop/api";
+import { blogPosts, listProducts, newestProducts } from "@/lib/shop/api";
 import { PostCard } from "./blog/BlogList";
 import BundleCard from "./bundles/BundleCard";
 import { Arrow, Cart, Icon } from "./Icon";
@@ -77,7 +76,7 @@ export function Builds() {
           <article key={p[0]} className="pc">
             <div className="img">{p[6] && <span className="badge">{p[6]}</span>}<Tower a={p[4]} b={p[5]} i={i} /></div>
             <h3>{p[0]}</h3>
-            <ul className="spec">{p[1].map((x, j) => <li key={x}><Icon k={SPEC_ICONS[j]} />{x}</li>)}</ul>
+            <ul className="spec">{p[1].map((x, j) => <li key={`${j}-${x}`}><Icon k={SPEC_ICONS[j]} />{x}</li>)}</ul>
             <div className="row"><div className="price"><b>{tk(p[2])}</b><s>{tk(p[3])}</s></div><span className="save">Save {tk(p[3] - p[2])}</span></div>
             <div className="emi">0% EMI from <b>{tk(Math.round(p[2] / 12))}/mo</b></div>
             <div className="btns"><Link href="/pc-builder" className="btn btn-red">Customize</Link><a className="icon-btn" aria-label="Add to cart"><Cart /></a></div>
@@ -116,11 +115,13 @@ export function Brands() {
   );
 }
 
-export function LatestPosts() {
+export async function LatestPosts() {
+  const posts = (await blogPosts().catch(() => [])).slice(0, 3);
+  if (!posts.length) return null;
   return (
     <section className="wrap sec">
       <div className="head"><div><span className="eyebrow">From our blog</span><h2>Guides &amp; Buying Advice</h2></div><Link href="/blog" className="more-link">All articles <Arrow /></Link></div>
-      <div className="post-grid home-posts">{POSTS.slice(0, 3).map((p) => <PostCard key={p.slug} post={p} />)}</div>
+      <div className="post-grid home-posts">{posts.map((p) => <PostCard key={p.slug} post={p} />)}</div>
     </section>
   );
 }

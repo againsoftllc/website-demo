@@ -36,9 +36,9 @@
 
 /* ===== AUTH MODAL ===== */
 .modal-bg{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);display:grid;place-items:center;padding:var(--s4);animation:fade .2s ease}
-.modal{position:relative;width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--s-1);border:1px solid var(--line);border-radius:12px;padding:var(--s6);box-shadow:0 40px 80px rgba(0,0,0,.5);animation:pop .32s cubic-bezier(.2,.9,.25,1.2);scrollbar-width:thin}
+.modal{position:relative;width:min(480px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:var(--s-1);border:1px solid var(--line);border-radius:12px;padding:var(--s6);box-shadow:0 40px 80px rgba(0,0,0,.5);animation:pop .32s cubic-bezier(.2,.9,.25,1.2);scrollbar-width:thin}
 .modal::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--amber),var(--red));background-size:200% 100%;animation:slide 3s linear infinite}
-.modal-glow{position:absolute;top:-120px;right:-80px;width:280px;height:240px;background:radial-gradient(closest-side,rgba(227,18,27,.28),transparent);pointer-events:none}
+.modal-glow{position:absolute;top:-120px;right:0;width:280px;height:240px;background:radial-gradient(closest-side,rgba(227,18,27,.28),transparent);pointer-events:none}
 .modal-x{position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
 .modal-x:hover{background:var(--s-2);color:var(--text)}
 @keyframes fade{from{opacity:0}}
@@ -139,3 +139,21 @@
 .cf-btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-top:var(--s6)}
 .cf-btns .btn{justify-content:center}
 @media(max-width:480px){.cf-btns{grid-template-columns:1fr}.cf-btns .btn-red{order:-1}}
+
+/* the popup fits the screen: tighter on short screens, a bottom sheet on phones */
+@media(max-height:860px){
+ .modal{padding:var(--s5)}
+ .modal .auth-form{gap:var(--s3)}
+ .modal .auth-title h2{font-size:21px}.modal .auth-title p{font-size:13px;margin-top:2px}
+ .modal .fld input{height:42px}.modal .pw button{width:34px;height:34px}
+ .modal .auth-submit{height:44px}.modal .social .btn{height:40px}
+}
+@media(max-width:520px){
+ .modal-bg{place-items:end center;padding:0}
+ .modal{width:100%;max-height:92vh;max-height:92dvh;border-radius:16px 16px 0 0;border-bottom:0;padding:var(--s5) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));animation:sheet .3s cubic-bezier(.2,.9,.25,1)}
+ .modal .auth-tabs{margin-right:40px}
+ .modal .fld input{font-size:16px}
+ .social{grid-template-columns:1fr 1fr}
+}
+@keyframes sheet{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.modal{animation:none}}

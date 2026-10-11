@@ -47,7 +47,7 @@ export default function ProductCard({ p }: { p: Product }) {
         {offer && <p className="poffer"><span><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg>{offer}</span><span>Ends in <OfferTimer p={p} /></span></p>}
       </div>
       <h3 title={p.name}><Link href={productHref(p)}>{p.name}</Link></h3>
-      <ul className="pbul">{highlights(p).map((h) => <li key={h} title={h}>{h}</li>)}</ul>
+      <ul className="pbul">{highlights(p).map((h, i) => <li key={`${i}-${h}`} title={h}>{h}</li>)}</ul>
       <div className="pfoot">
         <div>
           <span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>

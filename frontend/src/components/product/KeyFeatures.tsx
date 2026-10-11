@@ -22,8 +22,8 @@ export default function KeyFeatures({ p }: { p: Product }) {
         <a href="#pd-specs">Full specs <Arrow /></a>
       </div>
       <ul>
-        {items.map((x) => (
-          <li key={x.value}>
+        {items.map((x, i) => (
+          <li key={`${i}-${x.value}`}>
             <span className="pd-keys-ic"><svg viewBox="0 0 24 24" aria-hidden dangerouslySetInnerHTML={{ __html: x.icon }} /></span>
             <span><small>{x.label}</small><b title={x.value}>{x.value}</b></span>
           </li>
