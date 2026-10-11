@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { NOINDEX, seo } from "@/lib/seo";
 import AccountView, { type Tab } from "@/components/account/AccountView";
 
-export const metadata: Metadata = { alternates: { canonical: "/account" }, title: "My Account", robots: { index: false } };
+export const metadata: Metadata = seo({ robots: NOINDEX, alternates: { canonical: "/account" }, title: "My Account" });
 
 const TABS: Tab[] = ["dashboard", "orders", "wishlist", "payments", "profile"];
 

@@ -100,7 +100,7 @@ function Photos({ p, images, offer }: { p: Product; images: string[]; offer?: st
         <div className="pd-thumbs fit" role="tablist" aria-label="Product images">
           {images.map((src, k) => (
             <button key={`${k}-${src}`} role="tab" aria-selected={k === i} className={k === i ? "on" : ""} onClick={() => setI(k)} title={`Photo ${k + 1}`}>
-              <img className="art photo" src={src} alt="" loading="lazy" />
+              <img className="art photo" src={src} alt={`${p.name} — photo ${k + 1}`} loading="lazy" />
             </button>
           ))}
         </div>

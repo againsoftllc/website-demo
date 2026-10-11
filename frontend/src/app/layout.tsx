@@ -9,6 +9,7 @@ import CartToast from "@/components/cart/CartToast";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { headerMenu } from "@/lib/shop/menu";
+import { OG_DEFAULTS } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { siteLd } from "@/lib/schema";
 import SiteChrome from "@/components/SiteChrome";
@@ -36,7 +37,9 @@ export const metadata: Metadata = {
   },
   applicationName: "Ultra Technology",
   // pages without their own picture share the logo (as the previous shop did)
-  openGraph: { siteName: "Ultra Technology", type: "website", locale: "en_BD", images: [{ url: "/logo.png.png", alt: "Ultra Technology" }] },
+  openGraph: OG_DEFAULTS,
+  // every page indexable unless it says otherwise (cart, checkout, account …); next.config sends the same as X-Robots-Tag
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   description:
     "Buy genuine laptops, gaming PCs, processors, graphics cards, SSD, RAM and monitors at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.",
 };
@@ -45,7 +48,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // header menu from the AgainERP admin (Website → Menus → Header); null → the built-in menu
   const menu = await headerMenu();
   return (
-    <html lang="bn" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* dark by default; re-apply a saved light/dark choice before first paint */}
         <ThemeScript />

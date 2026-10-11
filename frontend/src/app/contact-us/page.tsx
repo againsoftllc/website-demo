@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { contactLd } from "@/lib/schema";
 import Link from "next/link";
@@ -6,11 +7,11 @@ import ContactForm from "@/components/contact/ContactForm";
 import { WhatsApp } from "@/components/Icon";
 import { BRANCHES, PHONES, directionsUrl, embedUrl, tel, waLink } from "@/lib/stores";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/contact-us" },
   title: "Contact Us",
   description: "Contact Ultra Technology: sales, online support, warranty and service center hotlines, WhatsApp, and directions to our showroom and RMA center at Multiplan Center, Dhaka.",
-};
+});
 
 export default function ContactPage() {
   return (

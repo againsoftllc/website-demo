@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/refund" },
   title: "Return & Refund Policy",
   description: "Ultra Technology return and refund policy: dead-on-arrival replacements, eligible returns, refund timelines and how to make a claim.",
-};
+});
 
 const SECTIONS: [string, string, ReactNode, string[]][] = [
   ["returns", "Eligible returns", <svg key="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>, [

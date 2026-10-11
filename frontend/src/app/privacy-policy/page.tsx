@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/privacy-policy" },
   // the previous shop's title and description, word for word (no ranking change at launch)
   title: { absolute: "Ultratech Privacy Policy | Your Data, Our Responsibility" },
   description: "Read Ultratech’s Privacy Policy to learn how we protect your personal data. Safe, secure, and transparent shopping—your trust matters!",
-};
+});
 
 const SECTIONS: [string, string, ReactNode][] = [
   ["who", "Who we are", <>

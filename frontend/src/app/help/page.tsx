@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import HelpCenter from "@/components/contact/HelpCenter";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/help" },
   title: "Help Center",
   description: "Answers to common questions about ordering, delivery, payment, EMI and warranty at Ultra Technology.",
-};
+});
 
 export default function HelpPage() {
   return (

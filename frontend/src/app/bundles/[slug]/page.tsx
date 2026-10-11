@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { bundleLd } from "@/lib/schema";
 import Link from "next/link";
@@ -19,7 +20,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/bundles/[slug]">): Promise<Metadata> {
   const b = bundleBySlug.get((await params).slug);
   if (!b) return {};
-  return { title: `${b.name} — Save ${tk(b.save)}`, alternates: { canonical: `/bundles/${b.slug}` }, description: `${b.tagline} Includes ${b.items.map((p) => p.name).join(", ")}.` };
+  return seo({ title: `${b.name} — Save ${tk(b.save)}`, alternates: { canonical: `/bundles/${b.slug}` }, description: `${b.tagline} Includes ${b.items.map((p) => p.name).join(", ")}.` });
 }
 
 export default async function BundlePage({ params }: PageProps<"/bundles/[slug]">) {

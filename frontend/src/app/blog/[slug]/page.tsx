@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { postLd } from "@/lib/schema";
 import Link from "next/link";
@@ -45,16 +46,16 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   const hit = await resolve((await params).slug);
   if (!hit) return {};
   if (hit.kind === "category") {
-    return { title: hit.category.name, description: hit.category.description ? plain(hit.category.description).slice(0, 160) : undefined, alternates: { canonical: `/blog/${hit.category.slug}` } };
+    return seo({ title: hit.category.name, description: hit.category.description ? plain(hit.category.description).slice(0, 160) : undefined, alternates: { canonical: `/blog/${hit.category.slug}` } });
   }
   const post = hit.post;
-  return {
+  return seo({
     // the old shop's meta title when the post has one
     title: post.seoTitle ? { absolute: post.seoTitle } : post.title,
     description: post.seoDescription || post.excerpt,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: { type: "article", title: post.seoTitle || post.title, ...(post.cover ? { images: [post.cover] } : {}) },
-  };
+  });
 }
 
 export default async function BlogSlugPage({ params }: PageProps<"/blog/[slug]">) {

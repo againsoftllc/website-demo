@@ -5,7 +5,7 @@ export default function BrandLogo({ b, size = "md" }: { b: Brand; size?: "md" | 
   if (b.logo) return (
     <span className={`blogo ${size} img`} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={b.logo} alt="" loading="lazy" />
+      <img src={b.logo} alt={`${b.name} logo`} loading="lazy" />
     </span>
   );
   return (

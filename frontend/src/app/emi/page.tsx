@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import EmiBanks from "@/components/emi/EmiBanks";
 import { BANKS, TERMS } from "@/lib/emi";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/emi" },
   // the previous shop's title and description, word for word (no ranking change at launch)
   title: { absolute: "Ultratech EMI Offer in BD | Easy Monthly Installment on Tech Products" },
   description: "Buy your favorite tech products from Ultratech with easy EMI in Bangladesh. Flexible payment, 0% interest & fast approval. Shop smart today!",
-};
+});
 
 export default function EmiPage() {
   return (

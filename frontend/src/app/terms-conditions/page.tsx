@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/terms-conditions" },
   // the previous shop's title and description, word for word (no ranking change at launch)
   title: { absolute: "Ultratech Terms & Conditions | Know Your Rights & Responsibilities" },
   description: "Read Ultratech’s Terms & Conditions for a clear understanding of your rights, usage policies, and our service commitments. Stay informed!",
-};
+});
 
 const SECTIONS: [string, string, ReactNode][] = [
   ["disclaimer", "Disclaimer", <>

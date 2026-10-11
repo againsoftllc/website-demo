@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { NOINDEX, seo } from "@/lib/seo";
 import CheckoutView from "@/components/checkout/CheckoutView";
 import { COUPONS, SHIPPING, type ShipKey } from "@/lib/checkout";
 
-export const metadata: Metadata = { alternates: { canonical: "/checkout" }, title: "Checkout" };
+export const metadata: Metadata = seo({ robots: NOINDEX, alternates: { canonical: "/checkout" }, title: "Checkout" });
 
 export default async function CheckoutPage({ searchParams }: PageProps<"/checkout">) {
   const sp = await searchParams;

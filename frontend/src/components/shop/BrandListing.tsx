@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import CategoryView from "@/components/shop/CategoryView";
 import { brandTile, type Brand } from "@/lib/brands";
@@ -16,12 +17,12 @@ export async function brandFor(slug: string): Promise<Brand | undefined> {
 
 export function brandMetadata(b: Brand, page = 1): Metadata {
   const description = `Buy genuine ${b.name} products with official warranty, 0% EMI and fast delivery in Bangladesh.`;
-  return {
+  return seo({
     title: `${b.name} Price in Bangladesh`,
     description,
     alternates: { canonical: page > 1 ? `/${b.slug}?page=${page}` : `/${b.slug}` },
     openGraph: { title: `${b.name} Price in Bangladesh`, description, url: `/${b.slug}`, images: [{ url: b.logo ?? "/logo.png.png", alt: b.name }] },
-  };
+  });
 }
 
 /** brand pages take the listing filters except search and brand */

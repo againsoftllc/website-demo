@@ -9,7 +9,16 @@ const ADMIN_ORIGINS = [
 
 const nextConfig: NextConfig = {
   headers() {
-    return [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: `frame-ancestors 'self' ${[...new Set(ADMIN_ORIGINS)].join(" ")}` }] }];
+    // X-Robots-Tag: when several rules match, the last one wins — so: every page, then private pages, then any vercel.app host
+    const robots = (value: string) => [{ key: "X-Robots-Tag", value }];
+    return [
+      { source: "/:path*", headers: [{ key: "Content-Security-Policy", value: `frame-ancestors 'self' ${[...new Set(ADMIN_ORIGINS)].join(" ")}` }] },
+      { source: "/:path*", headers: robots("index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1") },
+      ...["/cart", "/checkout", "/compare", "/login", "/register", "/account/:path*"].map((source) => ({ source, headers: robots("noindex, follow") })),
+      { source: "/admin/:path*", headers: robots("noindex, nofollow") },
+      // the *.vercel.app addresses must not compete in search with the shop's own domain (canonical URLs point there)
+      { source: "/:path*", has: [{ type: "host" as const, value: "(?<sub>.*)\\.vercel\\.app" }], headers: robots("noindex, nofollow") },
+    ];
   },
   /* categories and products moved from /category/{slug} and /product/{slug} to /{slug}, brands from /brands to /brand;
      keep old links and saved banner/menu hrefs working */

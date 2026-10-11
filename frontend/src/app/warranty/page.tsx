@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BRANCHES, directionsUrl, tel } from "@/lib/stores";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/warranty" },
   title: "Warranty & RMA",
   description: "How to claim warranty at Ultra Technology: manufacturer warranty coverage, what voids it, and the RMA process at our service center in Multiplan Center, Dhaka.",
-};
+});
 
 const SERVICE = BRANCHES.find((b) => b.id === "service")!;
 

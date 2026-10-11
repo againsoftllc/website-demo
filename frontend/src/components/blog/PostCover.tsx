@@ -8,7 +8,7 @@ export default function PostCover({ post, big }: { post: Post; big?: boolean }) 
     <Image
       className="post-cover photo"
       src={post.cover}
-      alt=""
+      alt={post.title}
       fill
       sizes={big ? "(max-width: 1320px) 100vw, 1320px" : "(max-width: 680px) 100vw, (max-width: 1200px) 50vw, 420px"}
       preload={big}

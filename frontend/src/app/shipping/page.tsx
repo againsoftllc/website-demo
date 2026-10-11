@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/shipping" },
   title: "Shipping & Delivery",
   description: "Ultra Technology delivery terms: cash on delivery inside Dhaka within 1–4 working days, and nationwide courier delivery across Bangladesh.",
-};
+});
 
 const ZONES: [string, string, ReactNode, string[]][] = [
   ["dhaka", "ঢাকা শহরের মধ্যে", <svg key="i" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>, [

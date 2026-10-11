@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/about-ultra-technology" },
   // the previous shop's title and description, word for word (no ranking change at launch)
   title: { absolute: "About Ultratech | Trusted Tech Retailer in Bangladesh" },
   description: "Ultratech is Bangladesh’s trusted tech store for PCs, gadgets & accessories. Best prices, top brands & fast delivery. Know more about us!",
-};
+});
 
 const FACTS: [string, string][] = [
   ["Company", "Ultra Technology (Ultratech BD)"],

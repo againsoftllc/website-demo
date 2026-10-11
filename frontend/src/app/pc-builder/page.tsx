@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import PcBuilder from "@/components/builder/PcBuilder";
 import { slotByKey, type SlotKey, type Tab } from "@/lib/builder";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/pc-builder" },
   title: "PC Builder — Build Your Custom PC",
   description: "Pick compatible CPU, motherboard, RAM, graphics card, storage and more. Live compatibility checks, power estimate and free assembly option.",
-};
+});
 
 const TABS: Tab[] = ["overview", "components", "extras", "peripherals"];
 

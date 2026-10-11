@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import { Stars } from "@/components/product/InfoTabs";
@@ -23,14 +24,14 @@ export function productMetadata(p: Product): Metadata {
   const title = p.seoTitle ? { absolute: p.seoTitle } : `${p.name} Price in Bangladesh`;
   const description = p.seoDescription || (p.real && p.summary ? p.summary : `Buy ${p.name} ${price} in Bangladesh. ${p.spec}. ${warranty(p)}, 0% EMI and fast delivery.`);
   const image = p.images?.[0] ?? p.image;
-  return {
+  return seo({
     title,
     description,
     alternates: { canonical: productHref(p) },
     // a page's openGraph replaces the site default, so the logo stands in when there is no photo yet
     openGraph: { title: p.seoTitle || p.name, description, url: productHref(p), images: [{ url: image ?? "/logo.png.png", alt: p.name }] },
     twitter: { card: image ? "summary_large_image" : "summary" },
-  };
+  });
 }
 
 /** a real product's brand tile and product count (AgainERP API), or the demo catalogue's brand */

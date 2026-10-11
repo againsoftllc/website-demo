@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { abs, breadcrumbLd, SITE_ID } from "@/lib/schema";
 import BundlesView from "@/components/bundles/BundlesView";
 import { BUNDLES } from "@/lib/bundles";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   alternates: { canonical: "/bundles" },
   title: "Combo Deals & PC Bundles",
   description: "Save more with compatibility-checked CPU, motherboard, RAM and peripheral bundles. Official warranty and 0% EMI.",
-};
+});
 
 const bundlesLd = [
   {

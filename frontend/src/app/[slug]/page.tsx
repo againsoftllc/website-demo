@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { listingLd } from "@/lib/schema";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
@@ -34,19 +35,19 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[sl
   if (r?.type === "category") {
     const c = r.category;
     const description = c.meta_description || `Buy genuine ${c.name.toLowerCase()} at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.`;
-    return {
+    return seo({
       // the category's own meta title (the previous shop's) word for word, without the site suffix
       title: c.meta_title ? { absolute: c.meta_title } : `${c.name} Price in Bangladesh`,
       description,
       alternates: { canonical: listing },
       openGraph: { title: c.meta_title || c.name, description, url: `/${slug}`, images: [{ url: "/logo.png.png", alt: c.name }] },
-    };
+    });
   }
   if (r?.type === "brand") {
     const b = await brandFor(r.brand.slug);
     return b ? brandMetadata(b, page) : {};
   }
-  if (r?.type === "all") return { title: "All Products Price in Bangladesh", alternates: { canonical: listing } };
+  if (r?.type === "all") return seo({ title: "All Products Price in Bangladesh", alternates: { canonical: listing } });
   return {};
 }
 
