@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { tk } from "@/lib/data";
+import AiAssistant from "./AiAssistant";
 
 type Seen = { query: string; note: string; relaxed: boolean; chips: string[] };
 
@@ -32,6 +33,7 @@ export default function AiSearchBanner({ category }: { category?: string }) {
 
   if (!seen) return null;
   return (
+    <>
     <div className="ai-banner" role="status">
       <span className="ai-tag">AI</span>
       <div>
@@ -45,5 +47,7 @@ export default function AiSearchBanner({ category }: { category?: string }) {
         </small>
       </div>
     </div>
+    <AiAssistant question={seen.query} />
+    </>
   );
 }
