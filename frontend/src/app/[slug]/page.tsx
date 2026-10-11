@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { listingLd } from "@/lib/schema";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import BrandListing, { BRAND_QUERY_KEYS, brandFor, brandMetadata } from "@/components/shop/BrandListing";
 import ProductView, { productMetadata } from "@/components/product/ProductView";
 import CategoryView from "@/components/shop/CategoryView";
@@ -72,6 +72,18 @@ async function legacy(slug: string, sp: SP) {
   if (clean !== raw) permanentRedirect(`/${encodeURIComponent(clean)}${queryString(sp)}`);
 }
 
+/** The menu links a brand inside a category as /{brand}-{category} (/hp-monitor), the previous shop's
+    sub-categories. A pair the catalogue has no sub-category for lands on the category filtered by that brand. */
+async function brandInCategory(slug: string) {
+  const parts = slug.split("-");
+  for (let i = 1; i < parts.length; i += 1) {
+    const [b, c] = [parts.slice(0, i).join("-"), parts.slice(i).join("-")];
+    const [rb, rc] = await Promise.all([resolveSlug(b), resolveSlug(c)]);
+    if (rb?.type === "brand" && rc?.type === "category") return `/${c}?brand=${encodeURIComponent(rb.brand.name)}`;
+  }
+  return null;
+}
+
 export default async function SlugPage({ params, searchParams }: PageProps<"/[slug]">) {
   const { slug } = await params;
   const sp = await searchParams;
@@ -80,6 +92,8 @@ export default async function SlugPage({ params, searchParams }: PageProps<"/[sl
   if (!r) {
     const to = await findRedirect(`/${decode(slug)}`);
     if (to) permanentRedirect(`${to}${queryString(sp)}`);
+    const filtered = await brandInCategory(decode(slug));
+    if (filtered) redirect(filtered);
     notFound();
   }
   if (r.type === "brand") {

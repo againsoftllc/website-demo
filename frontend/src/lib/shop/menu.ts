@@ -5,7 +5,16 @@
                  each sub item's children in its flyout, and a 4th level indented inside that flyout. */
 
 import type { MenuItem, MenuLink } from "../menu";
-import { getMenu, type ApiMenuItem } from "./api";
+import { getCategories, getMenu, type ApiCategory, type ApiMenuItem } from "./api";
+
+/* No admin menu yet → the previous shop's top menu, in its order, each with its category tree below.
+   (The catalogue's show_in_top_menu flag also marks stray roots like "offer", so the roots are listed here.) */
+const TOP_MENU = [
+  "laptop", "pc-components", "desktop", "monitor", "accessories", "ups",
+  "network-accessories", "gaming-gears", "gadget", "office-equipment", "camera", "tablet",
+];
+/** root names the catalogue keeps in capitals */
+const TOP_LABEL: Record<string, string> = { "gaming-gears": "Gaming Gears" };
 
 const link = (n: ApiMenuItem): MenuLink => ({
   label: n.label,
@@ -22,8 +31,25 @@ export function menuFromApi(items: ApiMenuItem[]): MenuItem[] {
   }));
 }
 
-/** the admin's header menu, or null (the header then keeps the built-in menu) */
+const fromCategory = (c: ApiCategory): ApiMenuItem => ({
+  id: c.id,
+  label: TOP_LABEL[c.slug] ?? c.name,
+  href: `/${c.slug}`,
+  children: c.children.map(fromCategory),
+});
+
+async function catalogMenu(): Promise<ApiMenuItem[] | null> {
+  try {
+    const roots = new Map((await getCategories()).map((c) => [c.slug, c]));
+    const items = TOP_MENU.flatMap((slug) => { const c = roots.get(slug); return c ? [fromCategory(c)] : []; });
+    return items.length ? items : null;
+  } catch {
+    return null;
+  }
+}
+
+/** the admin's header menu, else one built from the catalogue, or null (the header then keeps the built-in menu) */
 export async function headerMenu(): Promise<MenuItem[] | null> {
-  const items = await getMenu("header.primary");
+  const items = (await getMenu("header.primary")) ?? (await catalogMenu());
   return items ? menuFromApi(items) : null;
 }

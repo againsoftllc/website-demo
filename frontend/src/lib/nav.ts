@@ -1,4 +1,4 @@
-import { brandBySlug, brandSlug } from "./brands";
+import { brandBySlug, brandHref, brandSlug } from "./brands";
 import { CATEGORIES } from "./products";
 
 /* top-level menu item → category page */
@@ -19,18 +19,27 @@ export const topHref = (name: string) => `/${TOP[name] ?? "all"}`;
 /* the brand filter needs the catalogue's spelling ("Gigabyte" → "GIGABYTE") */
 const brandName = (name: string) => brandBySlug.get(brandSlug(name))?.name;
 
+/* a brand inside a category, the previous shop's sub-category: HP under Monitor → /hp-monitor
+   (app/[slug] sends a pair the catalogue has no sub-category for to /monitor?brand=HP) */
+const brandInCat = (brand: string, cat: string) => `/${brandSlug(brand)}-${cat}`;
+
 export function megaHref(top: string, col: string, item: string) {
   if (ITEM[item]) return `/${ITEM[item]}`;
-  // "Brand" lists the top item's brands; "Top Brands" and the like span the whole store
-  if (/\bbrands?\b/i.test(col)) return `${col === "Brand" ? topHref(top) : "/all"}?brand=${encodeURIComponent(brandName(item) ?? item)}`;
+  if (/\bbrands?\b/i.test(col)) {
+    const b = brandBySlug.get(brandSlug(item));
+    if (!b) return `${col === "Brand" ? topHref(top) : "/all"}?brand=${encodeURIComponent(item)}`;
+    // "Brand" lists the top item's brands (/hp-monitor); "Top Brands" and the like link the brand's own page (/hp)
+    return col === "Brand" && TOP[top] ? brandInCat(b.name, TOP[top]) : brandHref(b);
+  }
   return topHref(top);
 }
 
-/** A flyout entry beside a mega-menu link: a known brand filters that link's page, anything else searches it. */
+/** A flyout entry beside a mega-menu link: a known brand is that category's brand page, anything else searches it. */
 export function subHref(parent: string, sub: string) {
   const [path, qs] = parent.split("?");
-  const p = new URLSearchParams(qs);
   const b = brandName(sub);
+  if (b && !qs) return brandInCat(b, path.slice(1));
+  const p = new URLSearchParams(qs);
   if (b) p.set("brand", b); else p.set("q", sub);
   return `${path}?${p}`;
 }
