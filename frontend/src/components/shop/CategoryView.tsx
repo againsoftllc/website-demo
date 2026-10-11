@@ -12,6 +12,7 @@ import CategoryBanner from "./CategoryBanner";
 import Pagination from "./Pagination";
 import PriceRange from "./PriceRange";
 import ProductCard from "./ProductCard";
+import AiSearchBanner from "./AiSearchBanner";
 
 /** price slider bounds, rounded out to a step that suits the spread */
 function priceBounds(f: Facets | null) {
@@ -173,6 +174,7 @@ export default function CategoryView({ slug, query, category, brand, initial, ch
           </>
         )}
       </nav>
+      <AiSearchBanner category={name} />
       <div className="shop-head">
         <div className={brand ? "brand-title" : ""}>{brand && <BrandLogo b={brand} size="lg" />}<div><span className="eyebrow">{brand ? "Official brand store" : q ? "Search" : "Category"}</span><h1>{title}</h1>{!brand && !q && <p className="shop-lead">{category?.intro || (name
             ? `Buy genuine ${name.toLowerCase()} at the best price in Bangladesh — official warranty, EMI and fast delivery.`

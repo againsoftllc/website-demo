@@ -9,6 +9,7 @@ import { listProducts } from "@/lib/shop/api";
 import { remember } from "@/lib/shop/registry";
 import ProductArt from "./shop/ProductArt";
 import { track } from "@/lib/tracking";
+import { aiEnabled, aiHref, aiSearch, looksLikeQuestion } from "@/lib/aiSearch";
 
 const LIMIT = 8;
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -44,6 +45,10 @@ export default function SearchBox() {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [act, setAct] = useState(-1);
+  // AI search (AgainERP + OpenAI): on when the ERP has a key; busy while a question is being read
+  const [ai, setAi] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { void aiEnabled().then(setAi); }, []);
   const { words, hits, total } = useSuggest(q);
   const show = open && words.length > 0;
   const allHref = `/all?q=${encodeURIComponent(q.trim())}`;
@@ -56,11 +61,22 @@ export default function SearchBox() {
     return () => document.removeEventListener("pointerdown", out);
   }, [show]);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     setOpen(false);
-    if (q.trim()) track("Search", { search: q.trim() });
-    router.push(show && hits[act] ? productHref(hits[act]) : q.trim() ? allHref : "/all");
+    const term = q.trim();
+    if (term) track("Search", { search: term });
+    if (show && hits[act]) return router.push(productHref(hits[act]));
+    if (!term) return router.push("/all");
+    // a question (not a product name) goes through AI search; anything that fails falls back to the plain search
+    if (ai && looksLikeQuestion(term)) {
+      setBusy(true);
+      const r = await aiSearch(term);
+      setBusy(false);
+      if (r) return router.push(aiHref(r));
+    }
+    router.push(allHref);
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -85,13 +101,14 @@ export default function SearchBox() {
         aria-controls={show ? `${id}-list` : undefined}
         aria-activedescendant={show && act >= 0 ? `${id}-${act}` : undefined}
         autoComplete="off"
-        placeholder="Search products, brands, models…"
+        placeholder={ai ? "Search or ask — e.g. gaming laptop under 1 lakh" : "Search products, brands, models…"}
         value={q}
         onChange={(e) => { setQ(e.target.value); setOpen(true); setAct(-1); }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKey}
       />
-      <button aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
+      {ai && <span className="ai-tag" title="AI search: ask in Bangla or English">AI</span>}
+      <button aria-label="Search" aria-busy={busy} disabled={busy}>{busy ? <span className="spin" /> : <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>}</button>
 
       {show && (
         <div className="sugg">

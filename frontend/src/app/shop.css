@@ -271,3 +271,15 @@ html.scroll-locked .cart-toast{right:calc(20px + var(--sbw))}
 .pl-table tbody tr:hover{background:var(--s-2)}
 .pl-table td a{color:var(--text)}.pl-table td a:hover{color:var(--red);text-decoration:underline}
 @media(max-width:600px){.price-list{padding:var(--s4)}.price-list h2{font-size:17px}.pl-table th,.pl-table td{padding:9px 10px}}
+/* AI search: the tag in the search box, its spinner, and the note above a listing it opened */
+.search .ai-tag{align-self:center;margin-right:2px}
+.ai-tag{display:inline-grid;place-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.06em;color:#fff;background:linear-gradient(135deg,var(--red),var(--amber));flex:none}
+.search>button .spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite}
+.ai-banner{display:flex;gap:12px;align-items:flex-start;margin:0 0 var(--s5);padding:14px 16px;border:1px solid rgba(227,18,27,.25);border-radius:var(--r-lg);background:linear-gradient(135deg,rgba(227,18,27,.07),rgba(245,158,11,.05))}
+.ai-banner .ai-tag{margin-top:2px}
+.ai-banner p{margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ai-banner p b{font-weight:700}
+.ai-chips{display:inline-flex;flex-wrap:wrap;gap:6px}
+.ai-chips em{font-style:normal;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--s-2);border:1px solid var(--line)}
+.ai-banner small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.ai-banner small a{color:var(--red)}
