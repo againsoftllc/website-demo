@@ -270,8 +270,8 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
  span.pk-dr-m{display:inline}
  .pk-drawer .pk-q input{width:100%;height:42px;padding:0 34px 0 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;outline:none}
  .pk-drawer .pk-q svg{position:absolute;right:10px;top:13px;width:16px;height:16px;color:var(--dim)}
- /* the slot list becomes a bottom sheet: "Select a Category", the slot cards, a grip to close */
- .pk-slots{position:fixed;left:0;right:0;bottom:0;z-index:160;display:flex;flex-direction:column;gap:var(--s2);max-height:85vh;overflow:auto;padding:0 var(--s4);background:var(--s-1);border-radius:18px 18px 0 0;border-top:1px solid var(--line);box-shadow:0 -24px 48px rgba(0,0,0,.45);transform:translateY(105%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
+ /* the slot list becomes a full-screen sheet sliding up from the bottom: "Select a Category", the slot cards, a grip to close */
+ .pk-slots{position:fixed;inset:0;z-index:160;display:flex;flex-direction:column;gap:var(--s2);max-height:none;height:100dvh;overflow:auto;overscroll-behavior:contain;padding:0 var(--s4);background:var(--s-1);border-radius:0;box-shadow:none;transform:translateY(105%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
  .pk-slots.open{transform:none;visibility:visible;transition:transform .28s ease}
  .pk-slots .pk-card{flex:none}
  .pk-sheet-h{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;flex:none;padding:var(--s4) 0;background:var(--s-1);border-bottom:1px solid var(--line)}
