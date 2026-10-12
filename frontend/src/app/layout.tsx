@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 import AuthModal from "@/components/auth/AuthModal";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
@@ -45,21 +46,19 @@ export const metadata: Metadata = {
     "Buy genuine laptops, gaming PCs, processors, graphics cards, SSD, RAM and monitors at the best price in Bangladesh. Official warranty, 0% EMI on 29 banks, fast delivery.",
 };
 
+/* self-hosted with the site (next/font): no request to Google before the first paint, no render-blocking CSS */
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], display: "swap", variable: "--font-jakarta" });
+// Bangla text only: not preloaded on every page
+const hind = Hind_Siliguri({ subsets: ["bengali", "latin"], weight: ["400", "600"], display: "swap", variable: "--font-hind", preload: false });
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // header menu from the AgainERP admin (Website → Menus → Header); null → the built-in menu
   const menu = await headerMenu();
   return (
-    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={`${jakarta.variable} ${hind.variable}`} data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* dark by default; re-apply a saved light/dark choice before first paint */}
         <ThemeScript />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;600&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body>
         <JsonLd data={siteLd()} />

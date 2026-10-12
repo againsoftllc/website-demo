@@ -14,17 +14,45 @@ export default function Tracking() {
   const path = usePathname();
   const { user } = useAuth();
 
+  // The tags (GTM, GA4, Meta Pixel) cost the page ~0.6 s of main-thread time, so they load once the page has
+  // loaded and the browser is idle — or at the shopper's first scroll / tap / key, at most 4 s in. Events
+  // tracked before that wait in lib/tracking's queue and are sent then.
   useEffect(() => {
     let live = true;
-    fetch("/api/v1/storefront/tracking")
-      .then((r) => (r.ok ? r.json() : { data: { enabled: false } }))
-      .then((j: { data: TrackingConfig }) => j.data)
-      .catch((): TrackingConfig => ({ enabled: false }))
-      .then((c) => {
-        setTrackingConfig(c);
-        if (live) setConfig(c);
-      });
-    return () => { live = false; };
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      stop();
+      fetch("/api/v1/storefront/tracking")
+        .then((r) => (r.ok ? r.json() : { data: { enabled: false } }))
+        .then((j: { data: TrackingConfig }) => j.data)
+        .catch((): TrackingConfig => ({ enabled: false }))
+        .then((c) => {
+          setTrackingConfig(c);
+          if (live) setConfig(c);
+        });
+    };
+    const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+    const stop = () => events.forEach((e) => window.removeEventListener(e, start));
+    events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }));
+    const cap = window.setTimeout(start, 4000);
+    // Safari has no requestIdleCallback: a short timeout after load stands in
+    const canIdle = typeof window.requestIdleCallback === "function";
+    let idle = 0;
+    const whenIdle = () => {
+      idle = canIdle ? window.requestIdleCallback(start, { timeout: 2500 }) : window.setTimeout(start, 1500);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+    return () => {
+      live = false;
+      stop();
+      window.clearTimeout(cap);
+      window.removeEventListener("load", whenIdle);
+      if (canIdle) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
   }, []);
 
   useEffect(() => {

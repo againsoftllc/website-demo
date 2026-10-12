@@ -33,11 +33,11 @@ function Shot({ p, view }: { p: Product; view: number }) {
           <path d="M90 150 200 100 310 150 310 290 200 340 90 290Z" fill="none" stroke="currentColor" strokeOpacity=".35" strokeWidth="2" />
           <path d="M90 150 200 200 310 150M200 200v140" fill="none" stroke="currentColor" strokeOpacity=".35" strokeWidth="2" />
           <g transform="translate(110 190) rotate(22) scale(3.4)" stroke={c.color} fill="none" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={icon} />
-          <text x="255" y="250" textAnchor="middle" fontFamily="Plus Jakarta Sans,sans-serif" fontWeight="800" fontSize="20" fill={c.color} transform="rotate(-24 255 250)">{p.brand.toUpperCase()}</text>
+          <text x="255" y="250" textAnchor="middle" fontWeight="800" fontSize="20" fill={c.color} transform="rotate(-24 255 250)">{p.brand.toUpperCase()}</text>
         </g>
       )}
       {view === 4 && (
-        <g fontFamily="Plus Jakarta Sans,sans-serif">
+        <g>
           <text x="40" y="80" fontWeight="800" fontSize="22" fill={c.color}>{p.brand.toUpperCase()}</text>
           {parts.map((t, i) => (
             <g key={`${i}-${t}`} transform={`translate(40 ${120 + i * 56})`}>
@@ -47,7 +47,7 @@ function Shot({ p, view }: { p: Product; view: number }) {
           ))}
         </g>
       )}
-      {view !== 4 && <text x="200" y="378" textAnchor="middle" fontFamily="Plus Jakarta Sans,sans-serif" fontWeight="800" fontSize="16" letterSpacing="3" fill={view === 2 ? "#fff" : "currentColor"} opacity=".4">{p.brand.toUpperCase()}</text>}
+      {view !== 4 && <text x="200" y="378" textAnchor="middle" fontWeight="800" fontSize="16" letterSpacing="3" fill={view === 2 ? "#fff" : "currentColor"} opacity=".4">{p.brand.toUpperCase()}</text>}
     </svg>
   );
 }

@@ -12,7 +12,7 @@ import { useWishlist } from "../wishlist/WishlistProvider";
 import { OfferSeal, OfferTimer } from "./Offer";
 import ProductArt from "./ProductArt";
 
-export default function ProductCard({ p }: { p: Product }) {
+export default function ProductCard({ p, eager }: { p: Product; eager?: boolean }) {
   const { add } = useCart();
   const wish = useWishlist();
   const fav = wish.has(p.id);
@@ -41,7 +41,7 @@ export default function ProductCard({ p }: { p: Product }) {
       {/* the offer strip sits on the photo, so cards with and without an offer keep the same layout */}
       <div className="pmedia">
         <Link href={productHref(p)} className="pimg" tabIndex={-1} aria-hidden>
-          <ProductArt p={p} />
+          <ProductArt p={p} eager={eager} />
           {offer && <OfferSeal label={offer} />}
         </Link>
         {offer && <p className="poffer"><span><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg>{offer}</span><span>Ends in <OfferTimer p={p} /></span></p>}

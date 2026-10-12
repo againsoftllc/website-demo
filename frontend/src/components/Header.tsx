@@ -109,6 +109,11 @@ export default function Header({ menu: adminMenu }: { menu?: MenuItem[] | null }
   /* The mega menus and the ⋮ menu open on CSS hover / focus, so after a link inside is clicked they'd stay open under
      the pointer. A link click shuts that menu until the pointer leaves it (or the keyboard moves back in). */
   const [shut, setShut] = useState<string | null>(null);
+  /* A dropdown is built the first time its item is hovered, focused or touched, then kept: every page
+     used to carry all ~1,100 category links of every dropdown (thousands of DOM nodes to parse, style
+     and hydrate before the page was usable). */
+  const [built, setBuilt] = useState<ReadonlySet<number>>(() => new Set());
+  const build = (i: number) => setBuilt((b) => (b.has(i) ? b : new Set(b).add(i)));
   const hoverMenu = (key: string) => ({
     onClick: (e: MouseEvent) => {
       if (!(e.target as Element).closest("a")) return;
@@ -193,9 +198,16 @@ export default function Header({ menu: adminMenu }: { menu?: MenuItem[] | null }
       </div></div>
       <nav className="cat" aria-label="Categories"><div className="wrap"><ul className="menu" id="menu">
         {menuItems.map((m, i) => (
-          <li key={i} className={shut === `m${i}` ? "shut" : undefined} {...hoverMenu(`m${i}`)}>
+          <li
+            key={i}
+            className={shut === `m${i}` ? "shut" : undefined}
+            {...hoverMenu(`m${i}`)}
+            onMouseEnter={() => build(i)}
+            onTouchStart={() => build(i)}
+            onFocus={() => { build(i); setShut((s) => (s === `m${i}` ? null : s)); }}
+          >
             <Link href={m.href}>{m.label}{m.columns.length > 0 && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
-            {m.columns.length > 0 && (m.style === "dropdown"
+            {m.columns.length > 0 && built.has(i) && (m.style === "dropdown"
               ? <Dropdown links={m.columns.flatMap((c) => c.links)} flip={i >= menuItems.length - 3} />
               : <Mega groups={m.columns} />)}
           </li>

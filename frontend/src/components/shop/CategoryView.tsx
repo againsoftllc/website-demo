@@ -257,7 +257,7 @@ export default function CategoryView({ slug, query, category, brand, initial, ch
             </div>
           ) : shown.length ? (
             <div className="grid" style={loading ? { opacity: 0.55, transition: "opacity .2s" } : undefined} aria-busy={loading}>
-              {shown.map((p) => <ProductCard key={p.id} p={p} />)}
+              {shown.map((p, i) => <ProductCard key={p.id} p={p} eager={i < 4} />)}
             </div>
           ) : (
             <div className="empty">

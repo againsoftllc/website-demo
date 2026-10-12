@@ -27,7 +27,7 @@ export default function PostCover({ post, big }: { post: Post; big?: boolean }) 
       <rect width="640" height="360" fill={`url(#${id}-g)`} />
       <circle cx="500" cy="180" r="170" fill={post.color} opacity=".25" />
       <g transform="translate(400 80) scale(8.4)" stroke="#fff" strokeOpacity=".9" fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ic[post.icon] }} />
-      <text x="40" y="320" fontFamily="Plus Jakarta Sans,sans-serif" fontWeight="800" fontSize="18" letterSpacing="4" fill="#fff" opacity=".7">{post.tag.toUpperCase()}</text>
+      <text x="40" y="320" fontWeight="800" fontSize="18" letterSpacing="4" fill="#fff" opacity=".7">{post.tag.toUpperCase()}</text>
     </svg>
   );
 }

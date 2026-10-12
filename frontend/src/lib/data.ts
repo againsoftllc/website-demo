@@ -29,7 +29,8 @@ export const ic = {
 
 export type IconKey = keyof typeof ic;
 
-export const FONT = "Plus Jakarta Sans,sans-serif";
+/** SVG text takes the page font (next/font, see app/layout.tsx) */
+export const FONT = "inherit";
 
 /** '৳' + Indian digit grouping (same output as toLocaleString('en-IN')) */
 export const tk = (n: number) => {
