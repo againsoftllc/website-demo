@@ -110,6 +110,8 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
 .pk-chosen em i{font-style:normal;font-size:12px;font-weight:500;color:var(--dim)}
 .pk-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;vertical-align:3px}
 .pk-main{min-width:0}
+/* phone-only pieces: the slot / Filter & sort bar, the category sheet's header and grip, search + sort in the drawer */
+.pk-mbar,.pk-sheet-h,.pk-sheet-grip,.pk-dr-m{display:none}
 .pk-top{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:var(--s3);position:sticky;top:calc((var(--hdr-h,126px) + var(--bar-h,54px)) / var(--z) + 12px);z-index:4}
 .pk-title{display:flex;align-items:center;gap:10px;margin-right:auto}
 .pk-title svg{width:26px;height:26px;color:var(--red)}
@@ -252,6 +254,39 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
  .pk-row{grid-template-columns:84px 1fr;gap:var(--s3);padding:var(--s3)}
  .pk-buy{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}.pk-buy s{margin:0}
  .pcb-total{bottom:72px}
+ /* the toolbar folds into one bar: the slot (opens the category sheet) and Filter & sort; it sticks under the tabs */
+ .pk-top{display:none}
+ .pk-mbar{display:flex;gap:8px;padding:8px;margin-bottom:var(--s3);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);position:sticky;top:calc(var(--hdr-h,126px) + var(--bar-h,54px) + 8px);z-index:20;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+ .pk-mslot,.pk-mfilter{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);min-width:0}
+ .pk-mslot>svg:first-child{width:26px;height:26px;flex:none;color:var(--muted);stroke-width:1.4}
+ .pk-mslot b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pk-mslot .n{font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--s-2);color:var(--muted)}
+ .pk-mslot .chev{width:16px;height:16px;flex:none;color:var(--muted)}
+ .pk-mfilter{margin-left:auto;flex:none;font-size:14px;font-weight:600;white-space:nowrap}
+ .pk-mfilter svg{width:18px;height:18px}
+ .pk-mfilter.on{border-color:var(--red);color:var(--red)}
+ .pk-mfilter span{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+ .pk-dr-m{display:grid}
+ span.pk-dr-m{display:inline}
+ .pk-drawer .pk-q input{width:100%;height:42px;padding:0 34px 0 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;outline:none}
+ .pk-drawer .pk-q svg{position:absolute;right:10px;top:13px;width:16px;height:16px;color:var(--dim)}
+ /* the slot list becomes a bottom sheet: "Select a Category", the slot cards, a grip to close */
+ .pk-slots{position:fixed;left:0;right:0;bottom:0;z-index:160;display:flex;flex-direction:column;gap:var(--s2);max-height:85vh;overflow:auto;padding:0 var(--s4);background:var(--s-1);border-radius:18px 18px 0 0;border-top:1px solid var(--line);box-shadow:0 -24px 48px rgba(0,0,0,.45);transform:translateY(105%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
+ .pk-slots.open{transform:none;visibility:visible;transition:transform .28s ease}
+ .pk-slots .pk-card{flex:none}
+ .pk-sheet-h{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;flex:none;padding:var(--s4) 0;background:var(--s-1);border-bottom:1px solid var(--line)}
+ .pk-sheet-h b{font-size:20px;font-weight:600}
+ .pk-sheet-h .ib{background:var(--s-3);border-radius:8px}
+ .pk-sheet-grip{display:grid;place-items:center;flex:none;position:sticky;bottom:0;height:28px;margin-top:auto;background:var(--s-1)}
+ .pk-sheet-grip::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--dim)}
+ /* list rows: photo on a white tile with the name beside it; specs, stock and price underneath */
+ .pk-list.list .pk-row{grid-template-columns:112px 1fr;gap:10px 14px;padding:12px}
+ .pk-list.list .pk-info{display:contents}
+ .pk-list.list .pk-img{background:#fff;color:#18181b}
+ .pk-list.list .pk-img .art.photo{padding:6%;filter:none}
+ .pk-list.list .pk-info h3{align-self:center;font-size:17px;font-weight:700;line-height:1.3}
+ .pk-list.list .pk-tags,.pk-list.list .pk-why,.pk-list.list .pk-ship{grid-column:1/-1}
+ .pk-list.list .pk-ship{margin-top:0}
  /* phones: the stack starts above the full-width cart card (72px up, 58px tall, 12px gap) */
  body:has(.pcb-bg){--float-b:calc(72px + 58px + 12px)}
  /* phones stay flexible: the support button takes the lowest spot unless the compare button is showing */

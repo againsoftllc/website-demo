@@ -121,6 +121,17 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
   const active = (brand ? 1 : 0) + (inStock ? 1 : 0) + (compatOnly ? 0 : 1) + Object.values(specs).reduce((n, v) => n + v.length, 0);
   const clearFilters = () => { setBrand(""); setInStock(false); setCompatOnly(true); setSpecs({}); };
 
+  // phones: the slot list is a bottom sheet ("Select a Category") opened from the bar above the parts
+  const [slotsOpen, setSlotsOpen] = useState(false);
+  const pickSlot = (k: SlotKey) => { setSlot(k); setSlotsOpen(false); };
+  useEffect(() => {
+    if (!slotsOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSlotsOpen(false);
+    window.addEventListener("keydown", onKey);
+    const unlock = lockScroll();
+    return () => { window.removeEventListener("keydown", onKey); unlock(); };
+  }, [slotsOpen]);
+
   // the filter drawer: Escape closes it, the page behind doesn't scroll
   useEffect(() => {
     if (!filters) return;
@@ -132,7 +143,12 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
 
   return (
     <div className="pkr">
-      <aside className="pk-slots">
+      <div className={`scrim pk-scrim ${slotsOpen ? "on" : ""}`} onClick={() => setSlotsOpen(false)} />
+      <aside className={`pk-slots ${slotsOpen ? "open" : ""}`} aria-label="Parts">
+        <div className="pk-sheet-h">
+          <b>Select a Category</b>
+          <button className="ib" onClick={() => setSlotsOpen(false)} aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+        </div>
         {SLOTS.filter((x) => x.tab === tab).map((x) => {
           const picks = pickedIn(build, x.key);
           const bg = picks[0]?.product.image;
@@ -143,7 +159,7 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
                 // the card becomes the chosen part(s): photo, name, price, (quantity), remove — the first row carries the slot title
                 picks.map(({ product: p, qty }, i) => (
                   <div key={p.id} className={`pk-chosen ${i ? "more" : ""}`}>
-                    <button className="pk-head" onClick={() => setSlot(x.key)} aria-label={`${x.label}: ${p.name}, ${tk(p.price)}`}>
+                    <button className="pk-head" onClick={() => pickSlot(x.key)} aria-label={`${x.label}: ${p.name}, ${tk(p.price)}`}>
                       <span className="pk-thumb"><ProductArt p={p} /></span>
                       <span>
                         {i === 0 && <b>{x.label}{picks.length > 1 && <span className="pk-n" title={`${picks.length} selected`}>{picks.length}</span>}</b>}
@@ -160,7 +176,7 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
                   </div>
                 ))
               ) : (
-                <button className="pk-head" onClick={() => setSlot(x.key)}>
+                <button className="pk-head" onClick={() => pickSlot(x.key)}>
                   <SlotArt slot={x} size={56} />
                   <span><b>{x.label}</b><small>Please select</small></span>
                 </button>
@@ -168,9 +184,21 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
             </div>
           );
         })}
+        <button className="pk-sheet-grip" onClick={() => setSlotsOpen(false)} aria-label="Close" />
       </aside>
 
       <section className="pk-main">
+        {/* phones: the slot (opens the category sheet) and one Filter & sort button instead of the toolbar */}
+        <div className="pk-mbar">
+          <button className="pk-mslot" onClick={() => setSlotsOpen(true)} aria-haspopup="dialog" aria-expanded={slotsOpen}>
+            <svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ic[s.icon] }} />
+            <b>{s.label}</b><span className="n">{all.length}</span>
+            <svg className="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <button className={`pk-mfilter ${active ? "on" : ""}`} onClick={() => setFilters(true)} aria-haspopup="dialog" aria-expanded={filters}>
+            <svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4" /></svg>Filter &amp; sort{active > 0 && <span>{active}</span>}
+          </button>
+        </div>
         <div className="pk-top">
           <div className="pk-title">
             <svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ic[s.icon] }} />
@@ -240,10 +268,24 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
           <div className={`scrim ${filters ? "on" : ""}`} onClick={() => setFilters(false)} />
           <aside className={`drawer pk-drawer ${filters ? "on" : ""}`} role="dialog" aria-modal="true" aria-labelledby="pk-dr-h" aria-hidden={!filters} inert={!filters}>
             <div className="dr-head">
-              <b id="pk-dr-h">Filter {s.label}</b>
+              <b id="pk-dr-h">Filter {s.label}<span className="pk-dr-m"> &amp; sort</span></b>
               <button className="ib" onClick={() => setFilters(false)} aria-label="Close filters"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
             </div>
             <div className="pk-dr-body">
+              {/* phones have no toolbar: its quick filter and sort live here */}
+              <fieldset className="pk-dr-m">
+                <legend>Search</legend>
+                <label className="pk-q">
+                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Quick filter" aria-label={`Search ${s.label}`} />
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                </label>
+              </fieldset>
+              <fieldset className="pk-dr-m">
+                <legend>Sort by</legend>
+                <div className="chips">
+                  {SORTS.map(([v, l]) => <button key={v} className={sort === v ? "on" : ""} aria-pressed={sort === v} onClick={() => setSort(v)}>{l}</button>)}
+                </div>
+              </fieldset>
               <fieldset>
                 <legend>Brand</legend>
                 <div className="chips">
