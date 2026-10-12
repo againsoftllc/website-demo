@@ -6,7 +6,7 @@ import { notFound, permanentRedirect, redirect } from "next/navigation";
 import BrandListing, { BRAND_QUERY_KEYS, brandFor, brandMetadata } from "@/components/shop/BrandListing";
 import ProductView, { productMetadata } from "@/components/product/ProductView";
 import CategoryView from "@/components/shop/CategoryView";
-import { listQuery, readQuery, type Query, type ShopCategory } from "@/lib/shop/listing";
+import { isFiltered, listQuery, readQuery, type Query, type ShopCategory } from "@/lib/shop/listing";
 import PriceList from "@/components/shop/PriceList";
 import { findRedirect, getFacets, getProduct, listProducts, resolveSlug, type Resolved } from "@/lib/shop/api";
 import { callForPrice } from "@/lib/products";
@@ -24,9 +24,12 @@ async function what(slug: string) {
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  // filtered and sorted views point at the plain listing; page 2+ keeps its own canonical
-  const page = Number((await searchParams).page) || 1;
+  // filtered and sorted views point at the plain listing; page 2+ keeps its own canonical. A filtered view
+  // (?socket=am5…) is also kept out of the index — its links are still followed to the products.
+  const sp = await searchParams;
+  const page = Number(sp.page) || 1;
   const listing = page > 1 ? `/${slug}?page=${page}` : `/${slug}`;
+  const robots = isFiltered(readQuery(sp, ["q", "brand", "spec", "stock", "min", "max"])) ? { index: false, follow: true } : undefined;
   const r = await what(slug);
   if (r?.type === "product") {
     const p = await getProduct(slug);
@@ -41,13 +44,14 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[sl
       description,
       alternates: { canonical: listing },
       openGraph: { title: c.meta_title || c.name, description, url: `/${slug}`, images: [{ url: "/logo.png.png", alt: c.name }] },
+      ...(robots ? { robots } : {}),
     });
   }
   if (r?.type === "brand") {
     const b = await brandFor(r.brand.slug);
-    return b ? brandMetadata(b, page) : {};
+    return b ? { ...brandMetadata(b, page), ...(robots ? { robots } : {}) } : {};
   }
-  if (r?.type === "all") return seo({ title: "All Products Price in Bangladesh", alternates: { canonical: listing } });
+  if (r?.type === "all") return seo({ title: "All Products Price in Bangladesh", alternates: { canonical: listing }, ...(robots ? { robots } : {}) });
   return {};
 }
 
@@ -119,7 +123,7 @@ export default async function SlugPage({ params, searchParams }: PageProps<"/[sl
 async function Listing({ slug, query, cat }: { slug: string; query: Query; cat?: Cat }) {
   const lq = listQuery(slug, query);
   const [res, facets] = await Promise.all([listProducts(lq), getFacets(lq).catch(() => null)]);
-  const unfiltered = !query.q && !query.brand && !query.spec && !query.stock && !query.min && !query.max;
+  const unfiltered = !isFiltered(query);
   // the price list: the category's 10 newest products on offer (compare-at price), only on the plain listing
   const priceItems = cat && unfiltered
     ? (await listProducts({ category: slug, onSale: true, perPage: 20 }).catch(() => ({ items: [] }))).items.filter((p) => !callForPrice(p)).slice(0, 10)

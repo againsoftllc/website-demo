@@ -5,7 +5,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode 
 import { ic, tk } from "@/lib/data";
 import type { Brand } from "@/lib/brands";
 import { getFacets, listProducts, type Facets, type ListQuery } from "@/lib/shop/api";
-import { API_SORT, PER_PAGE, SORTS, listQuery, num, specParam, type Listing, type Query, type ShopCategory, type Sort } from "@/lib/shop/listing";
+import { API_SORT, PER_PAGE, SORTS, filterParams, listQuery, num, valueSlug, type Listing, type Query, type ShopCategory, type Sort } from "@/lib/shop/listing";
 import { remember } from "@/lib/shop/registry";
 import BrandLogo from "../brands/BrandLogo";
 import CategoryBanner from "./CategoryBanner";
@@ -99,21 +99,21 @@ export default function CategoryView({ slug, query, category, brand, initial, ch
 
   useEffect(() => { remember(...data.items); }, [data.items]);
 
-  // keep the URL shareable: /x?brand=asus&spec=socket:AM5&sort=price-asc&page=2
+  // keep the URL shareable and readable: /x?brand=asus&socket=am5&chipset=amd-b650&sort=price-asc&page=2
   useEffect(() => {
     const t = setTimeout(() => {
       const sp = new URLSearchParams();
       if (q) sp.set("q", q);
       if (brands.length) sp.set("brand", brands.join(","));
-      const spec = specParam(attrs);
-      if (spec) sp.set("spec", spec);
+      for (const [param, values] of filterParams(attrs)) sp.set(param, values);
       if (inStock) sp.set("stock", "in");
       if (min) sp.set("min", min);
       if (max) sp.set("max", max);
       if (sort !== "default") sp.set("sort", sort);
       if (per !== 12) sp.set("per", String(per));
       if (page > 1) sp.set("page", String(page));
-      const s = sp.toString();
+      // a list of values keeps its plain commas (wi-fi,m-2): valid in a query and easier to read than %2C
+      const s = sp.toString().replace(/%2C/gi, ",");
       window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname);
     }, 250);
     return () => clearTimeout(t);
@@ -149,9 +149,12 @@ export default function CategoryView({ slug, query, category, brand, initial, ch
 
   const brandName = (s: string) => facets?.brands.find((b) => b.slug === s)?.name ?? s;
   const attrName = (code: string) => facets?.attributes.find((a) => a.code === code)?.name ?? code;
+  // a selected value is its URL slug; its label comes from the filter's options
+  const optionLabel = (code: string, v: string) =>
+    facets?.attributes.find((a) => a.code === code)?.options.find((o) => valueSlug(o.value) === v)?.label ?? v;
   const chips: [string, () => void][] = [
     ...brands.map((b) => [brandName(b), () => toggle(brands, setBrands, b)] as [string, () => void]),
-    ...Object.entries(attrs).flatMap(([code, vs]) => vs.map((v) => [`${attrName(code)}: ${v}`, () => toggleAttr(code, v)] as [string, () => void])),
+    ...Object.entries(attrs).flatMap(([code, vs]) => vs.map((v) => [`${attrName(code)}: ${optionLabel(code, v)}`, () => toggleAttr(code, v)] as [string, () => void])),
     ...(inStock ? [["In stock", () => { setInStock(false); setPage(1); }] as [string, () => void]] : []),
     ...(min || max ? [[min && max ? `${tk(+min)} – ${tk(+max)}` : min ? `From ${tk(+min)}` : `Up to ${tk(+max)}`, () => { setMin(""); setMax(""); setPage(1); }] as [string, () => void]] : []),
   ];
@@ -207,7 +210,7 @@ export default function CategoryView({ slug, query, category, brand, initial, ch
               <fieldset key={a.code} className="grp"><legend>{a.name}</legend>
                 <div className={a.options.length > 8 ? "brand-scroll" : undefined}>
                   {a.options.map((o) => (
-                    <Check key={o.value} label={o.label} count={o.count} on={!!attrs[a.code]?.includes(o.value)} toggle={() => toggleAttr(a.code, o.value)} />
+                    <Check key={o.value} label={o.label} count={o.count} on={!!attrs[a.code]?.includes(valueSlug(o.value))} toggle={() => toggleAttr(a.code, valueSlug(o.value))} />
                   ))}
                 </div>
               </fieldset>
