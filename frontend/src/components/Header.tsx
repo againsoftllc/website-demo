@@ -12,7 +12,7 @@ import { useCart } from "./cart/CartProvider";
 import { useCompare } from "./compare/CompareProvider";
 import { Cart } from "./Icon";
 import MobileMenu from "./MobileMenu";
-import SearchBox from "./SearchBox";
+import SearchBox, { openSearch } from "./SearchBox";
 import { BRANCHES, directionsUrl, tel } from "@/lib/stores";
 
 const DEAL_START = 16 * 3600 + 16 * 60 + 27;
@@ -158,6 +158,8 @@ export default function Header({ menu: adminMenu }: { menu?: MenuItem[] | null }
         </Link>
         <SearchBox />
         <div className="icons">
+          {/* phones: the search bar becomes a panel opened from here (desktop keeps the bar) */}
+          <button className="ib m-search" aria-label="Search" onClick={openSearch}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></button>
           <button className="ib" id="theme" aria-label="Dark / Light" onClick={toggleTheme}><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg></button>
           <Link href="/compare" className="ib hide-m" aria-label={`Compare, ${compareIds.length} products`} title="Product comparison"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" /></svg>{compareReady && compareIds.length > 0 && <i>{compareIds.length}</i>}</Link>
           <AccountMenu />

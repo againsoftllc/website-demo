@@ -52,6 +52,13 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 .sg-all{display:block;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;font-weight:700;color:var(--red);text-align:center}
 .sg-all:hover{background:var(--red-soft)}
 .sg-none{padding:20px 16px;text-align:center;color:var(--muted);font-size:14px}
+/* before typing: Recent (this browser) and Popular searches, one tap to their results */
+.sg-terms{list-style:none;padding:2px 6px 8px}
+.sg-terms button{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;border-radius:var(--r);font-size:15px;color:var(--text);text-align:left;transition:background .15s}
+.sg-terms button:hover,.sg-terms button:focus-visible{background:var(--s-2);outline:none}
+.sg-terms svg{width:18px;height:18px;flex:none;color:var(--muted)}
+/* the header's search icon and the panel's close button are phone-only */
+.icons .m-search,.search .search-x{display:none}
 @media(max-width:680px){.sugg li a{grid-template-columns:40px 1fr auto;gap:10px}.sg-img{width:40px;height:40px}.sg-price s{display:none}}
 .icons{display:flex;align-items:center;gap:2px}
 .ib{position:relative;width:42px;height:42px;border-radius:var(--r);display:grid;place-items:center;color:var(--muted)}
@@ -308,8 +315,20 @@ footer{margin-top:var(--s8);background:#08080A;color:#E4E4E7;border-top:3px soli
 @media(max-width:680px){
  :root{--gut:16px}.sec{padding-top:var(--s7)}.mega,.dd{display:none}body{overflow-x:hidden}
  .hdr .wrap{flex-wrap:wrap;height:auto;padding-block:12px;gap:10px}
- .search{order:9;flex-basis:100%}.logo{margin-right:auto}
+ .logo{margin-right:auto}
  .icons .hide-m,.actions{display:none}
+ /* phones: one header row (menu, logo, icons); the search icon opens the search as a panel under it */
+ .hdr .wrap{flex-wrap:nowrap;position:relative}
+ .icons .m-search{display:grid}
+ .search{display:none}
+ .search.m-open{display:flex;position:absolute;top:calc(100% + 6px);left:var(--gut);right:var(--gut);z-index:130;height:54px;flex:none;order:0;border-radius:16px;background:var(--s-1);box-shadow:0 18px 48px rgba(0,0,0,.35)}
+ .search.m-open input{font-size:16px;padding-left:4px}
+ .search.m-open>button[aria-label=Search]{order:-1;width:50px;margin:0;border-radius:16px 0 0 16px}
+ .search .search-x{display:grid;place-items:center;width:46px;flex:none;color:var(--muted)}
+ .search-x svg{width:18px;height:18px}
+ /* field and list read as one card, as on wootware */
+ .search.m-open:has(.sugg){border-radius:16px 16px 0 0}
+ .search.m-open .sugg{top:100%;border-radius:0 0 16px 16px;border-top-color:var(--line);box-shadow:0 24px 48px rgba(0,0,0,.35);max-height:min(70vh,560px)}
  .harrow{display:none}
  /* banner goes edge to edge and a little taller; crops from the right so the headline + CTA on the left stay */
  .hero{padding:0}.hero .slider{border-radius:0;aspect-ratio:23/10}.slide img{object-position:15% 50%}
@@ -352,6 +371,8 @@ footer{margin-top:var(--s8);background:#08080A;color:#E4E4E7;border-top:3px soli
  .search{order:9;flex-basis:100%}
  .logo{margin-right:auto}
 }
+/* phones (after the rule above): one header row; the search is the panel opened from the header icon */
+@media(max-width:680px){.hdr .wrap{flex-wrap:nowrap}.search.m-open{flex-basis:auto}}
 /* the category bar shares the .cat class with category cards; drop the card styling */
 nav.cat{padding:0;border-width:0 0 1px;border-radius:0;text-align:left;transform:none}
 nav.cat:hover{transform:none;border-color:var(--line)}
