@@ -9,6 +9,7 @@ import { lockScroll } from "@/lib/scrollLock";
 import { getFacets, productsInCategory, type Facets } from "@/lib/shop/api";
 import CompareButton from "../compare/CompareButton";
 import ProductArt from "../shop/ProductArt";
+import { PartRowsSkeleton } from "./Skeleton";
 import SlotArt from "./SlotArt";
 import type { BuilderApi } from "./PcBuilder";
 
@@ -235,11 +236,11 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
 
         <ul className={`pk-list ${view}`}>
           {shown.map(({ p, why }) => {
-            const on = chosen.has(numId(p));
+            const on = chosen.has(p.id);
             const out = p.stock === "Out of stock";
             return (
               <li key={p.id} className={`pk-row ${on ? "on" : ""} ${why ? "bad" : ""}`}>
-                <span className="pk-img"><ProductArt p={p} /></span>
+                <span className="pk-img">{on && <span className="pk-sel"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>Selected</span>}<ProductArt p={p} /></span>
                 <div className="pk-info">
                   <h3><a href={productHref(p)} target="_blank" rel="noreferrer">{p.name}</a></h3>
                   <div className="pk-tags"><span>{p.brand}</span>{p.spec.split(" · ").map((t, i) => <span key={`${i}-${t}`}>{t}</span>)}</div>
@@ -251,13 +252,13 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
                   <b>{tk(p.price)}</b>
                   {p.old && <s>Was {tk(p.old)}</s>}
                   <button className={`pick ${s.multi ? "multi" : "single"} ${on ? "on" : ""}`} disabled={out && !on} onClick={() => choose(slot, p)} aria-pressed={on}>
-                    <i />{s.multi ? (on ? "Added" : "Add") : on ? "Chosen" : "Choose"}
+                    <i />{s.multi ? (on ? "Added" : "Add") : on ? "Selected" : "Choose"}
                   </button>
                 </div>
               </li>
             );
           })}
-          {loading && <li className="empty"><b>Loading {s.label.toLowerCase()}…</b><p>Fetching the latest parts and prices.</p></li>}
+          {loading && <PartRowsSkeleton label={s.label} />}
           {!loading && !shown.length && <li className="empty"><b>Nothing matches</b><p>{all.length ? "Clear the quick filter or show incompatible parts." : "No products in this category yet."}</p></li>}
         </ul>
       </section>

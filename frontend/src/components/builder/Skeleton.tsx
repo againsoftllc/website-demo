@@ -5,6 +5,26 @@ const B = ({ w, h, r }: { w?: number | string; h: number; r?: number | string })
   <span className="sk" style={{ width: w ?? "100%", height: h, borderRadius: r }} />
 );
 
+/** part cards while a slot's parts load (also the picker's own loading state) */
+export function PartRowsSkeleton({ label }: { label?: string }) {
+  return (
+    <>
+      {label && <li className="sr-only" role="status">Loading {label.toLowerCase()}…</li>}
+      {Array.from({ length: 4 }, (_, i) => (
+        <li key={i} className="pk-row sk-row" aria-hidden>
+          <span className="sk pk-img" />
+          <div className="pk-info">
+            <span className="sk-lines"><B w="90%" h={18} /><B w="65%" h={18} /></span>
+            <span className="sk-chips"><B w={64} h={22} r={6} /><B w={96} h={22} r={6} /><B w={72} h={22} r={6} /></span>
+            <span style={{ marginTop: "auto" }}><B w="40%" h={12} /></span>
+          </div>
+          <div className="pk-buy"><B w={110} h={26} /><B w={120} h={42} r={8} /></div>
+        </li>
+      ))}
+    </>
+  );
+}
+
 function PickerSkeleton() {
   return (
     <div className="pkr">
@@ -22,18 +42,8 @@ function PickerSkeleton() {
         <div className="pk-top">
           <B w={160} h={22} /><span style={{ flex: 1 }} /><B w={200} h={38} r={6} /><B w={84} h={38} r={6} /><B w={140} h={38} r={6} />
         </div>
-        <ul className="pk-list">
-          {Array.from({ length: 4 }, (_, i) => (
-            <li key={i} className="pk-row">
-              <span className="sk pk-img" />
-              <div className="pk-info">
-                <B w="70%" h={18} />
-                <span className="sk-chips"><B w={64} h={22} r={6} /><B w={48} h={22} r={6} /><B w={72} h={22} r={6} /></span>
-                <span style={{ marginTop: "auto" }}><B w="45%" h={12} /></span>
-              </div>
-              <div className="pk-buy"><B w={110} h={26} /><B w={120} h={42} r={8} /></div>
-            </li>
-          ))}
+        <ul className="pk-list list">
+          <PartRowsSkeleton />
         </ul>
       </section>
     </div>
