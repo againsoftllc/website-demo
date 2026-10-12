@@ -256,7 +256,9 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
  .pcb-total{bottom:72px}
  /* the toolbar folds into one bar: the slot (opens the category sheet) and Filter & sort; it sticks under the tabs */
  .pk-top{display:none}
- .pk-mbar{display:flex;gap:8px;padding:8px;margin-bottom:var(--s3);background:var(--s-1);border:1px solid var(--line);border-radius:var(--r-lg);position:sticky;top:calc(var(--hdr-h,126px) + var(--bar-h,54px) + 8px);z-index:20;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+ /* pinned flush under the tab bar (1px overlap, no gap for the list to show through): tabs + this bar read as one header */
+ .pcb-bar{border-radius:0}
+ .pk-mbar{display:flex;gap:8px;padding:8px;margin-bottom:var(--s3);background:var(--s-1);border:1px solid var(--line);border-radius:0 0 var(--r-lg) var(--r-lg);position:sticky;top:calc(var(--hdr-h,126px) + var(--bar-h,54px) - 1px);z-index:29;box-shadow:0 10px 24px rgba(0,0,0,.35)}
  .pk-mslot,.pk-mfilter{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);min-width:0}
  .pk-mslot>svg:first-child{width:26px;height:26px;flex:none;color:var(--muted);stroke-width:1.4}
  .pk-mslot b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
