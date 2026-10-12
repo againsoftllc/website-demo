@@ -34,7 +34,8 @@ const NAMES = ["Rakib H.", "Nusrat J.", "Tanvir A.", "Sajid K.", "Mim R.", "Fahi
 const GOOD = ["Genuine product with official warranty. Delivery inside Dhaka was next day.", "Works exactly as described. Packaging was excellent and the invoice was included.", "Great value at this price. The showroom staff helped me pick the right one.", "Installed it the same day — no issues at all. Would buy from Ultra again."];
 const OK = ["Good product, but delivery took a day longer than expected.", "Does the job. Price was a bit higher than I hoped but it's genuine.", "Solid build quality. Setup instructions could be clearer."];
 
-export type Review = { name: string; stars: number; text: string; date: string; verified: boolean };
+/** pending: sent from this page, waiting for the store's approval */
+export type Review = { name: string; stars: number; text: string; date: string; verified: boolean; pending?: boolean };
 export function reviews(p: Product): Review[] {
   if (p.real) return p.reviewList ?? [];
   const { count, avg } = rating(p);

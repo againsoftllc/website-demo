@@ -219,6 +219,10 @@
 .pd-rlist li{padding:var(--s4);border-radius:var(--r);border:1px solid var(--line);background:var(--s-1);display:grid;gap:6px}
 .pd-rlist li>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
 .pd-rlist em{font-style:normal;font-size:11px;font-weight:700;color:var(--green)}
+.pd-rlist em.pend{color:var(--amber)}
+/* after sending a review / question: thanks, or what went wrong */
+.pd-rmsg{font-size:13px;color:var(--green)}.pd-rmsg.bad{color:var(--red)}
+.pd-qa .pd-rmsg{margin-top:8px}
 .pd-rlist time{margin-left:auto;font-size:12px;color:var(--dim)}
 .pd-rlist p{font-size:14px;color:var(--muted)}
 .pd-rlist .na{color:var(--dim)}

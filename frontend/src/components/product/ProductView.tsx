@@ -85,6 +85,7 @@ export default async function ProductView({ p }: { p: Product }) {
       </div>
 
       <InfoTabs
+        slug={p.real ? p.slug : undefined}
         name={p.name}
         overview={overview(p)}
         overviewHtml={p.overviewHtml}

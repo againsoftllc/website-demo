@@ -30,8 +30,24 @@ function LoginNote({ what }: { what: string }) {
 
 /** All product sections stacked open; the sticky bar jumps to one and follows the one being read. */
 /** `specGroups` (real catalogue) shows the specification table in titled blocks; `overviewHtml` is the store's own description */
-export default function InfoTabs({ name, overview, overviewHtml, specs, specGroups, questions, reviews, avg, count, related }: {
-  name: string; overview: string; overviewHtml?: string; specs: [string, string][]; specGroups?: SpecGroup[];
+/** a review / question goes to the store's admin (AgainERP), which shows it once the team approves / answers it */
+async function postToStore(slug: string, what: "reviews" | "qa", body: object): Promise<string | null> {
+  try {
+    const res = await fetch(`/api/v1/storefront/products/by-slug/${encodeURIComponent(slug)}/${what}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    if (res.ok) return null;
+    const err = await res.json().catch(() => null);
+    const detail = err?.detail;
+    return typeof detail === "string" ? detail : "Couldn't send it — please try again.";
+  } catch {
+    return "Couldn't send it — check your connection and try again.";
+  }
+}
+
+/** `slug`: a real catalogue product — reviews and questions are sent to the store (demo products keep them on the page) */
+export default function InfoTabs({ slug, name, overview, overviewHtml, specs, specGroups, questions, reviews, avg, count, related }: {
+  slug?: string; name: string; overview: string; overviewHtml?: string; specs: [string, string][]; specGroups?: SpecGroup[];
   questions: Question[]; reviews: Review[]; avg: number; count: number; related: Product[];
 }) {
   const tabs = related.length ? TABS : TABS.filter(([k]) => k !== "related");
@@ -44,6 +60,8 @@ export default function InfoTabs({ name, overview, overviewHtml, specs, specGrou
   const [author, setAuthor] = useState("");
   const [qs, setQs] = useState<string[]>([]);
   const [q, setQ] = useState("");
+  const [sending, setSending] = useState<"review" | "question" | null>(null);
+  const [note, setNote] = useState<{ on: "review" | "question"; text: string; bad: boolean } | null>(null);
   const { user } = useAuth();
   const all = [...mine, ...reviews];
 
@@ -68,11 +86,29 @@ export default function InfoTabs({ name, overview, overviewHtml, specs, specGrou
   };
   const half = Math.ceil(specs.length / 2);
 
-  const submitReview = (e: FormEvent) => {
+  const submitReview = async (e: FormEvent) => {
     e.preventDefault();
-    if (!user || text.trim().length < 10 || !author.trim()) return;
-    setMine([{ name: author.trim(), stars, text: text.trim(), date: new Date().toISOString().slice(0, 10), verified: false }, ...mine]);
+    const by = author.trim() || user?.name || "";
+    if (!user || text.trim().length < 10 || !by || sending) return;
+    setSending("review");
+    const err = slug ? await postToStore(slug, "reviews", { customer_name: by, rating: stars, body: text.trim() }) : null;
+    setSending(null);
+    setNote({ on: "review", text: err ?? "Thanks! Your review was sent — it appears here once our team approves it.", bad: !!err });
+    if (err) return;
+    setMine([{ name: by, stars, text: text.trim(), date: new Date().toISOString().slice(0, 10), verified: false, pending: !!slug }, ...mine]);
     setText(""); setAuthor("");
+  };
+
+  const submitQuestion = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user || q.trim().length < 10 || sending) return;
+    setSending("question");
+    const err = slug ? await postToStore(slug, "qa", { customer_name: user.name || "Customer", question: q.trim() }) : null;
+    setSending(null);
+    setNote({ on: "question", text: err ?? "Thanks! Your question was sent — our team answers within 24 hours.", bad: !!err });
+    if (err) return;
+    setQs([q.trim(), ...qs]);
+    setQ("");
   };
 
   return (
@@ -127,15 +163,18 @@ export default function InfoTabs({ name, overview, overviewHtml, specs, specGrou
                 <div className="pd-pick" role="radiogroup" aria-label="Your rating">
                   {[1, 2, 3, 4, 5].map((n) => <button type="button" key={n} role="radio" aria-checked={stars === n} className={n <= stars ? "on" : ""} onClick={() => setStars(n)} disabled={!user}>★</button>)}
                 </div>
-                <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Your name" disabled={!user} />
+                <input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder={user?.name || "Your name"} disabled={!user} />
                 <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={`What did you think of the ${name.split(" ").slice(0, 3).join(" ")}? (10+ characters)`} disabled={!user} />
-                <button className="btn btn-red" disabled={!user || text.trim().length < 10 || !author.trim()}>Post review</button>
+                <button className="btn btn-red" disabled={!user || text.trim().length < 10 || !(author.trim() || user?.name) || !!sending}>
+                  {sending === "review" ? "Sending…" : "Post review"}
+                </button>
+                {note?.on === "review" && <p className={`pd-rmsg ${note.bad ? "bad" : ""}`} role="status">{note.text}</p>}
               </form>
             </div>
             <ul className="pd-rlist">
               {all.length ? all.map((r, i) => (
                 <li key={i}>
-                  <div><b>{r.name}</b>{r.verified && <em>Verified purchase</em>}<time>{r.date}</time></div>
+                  <div><b>{r.name}</b>{r.verified && <em>Verified purchase</em>}{r.pending && <em className="pend">Pending approval</em>}<time>{r.date}</time></div>
                   <Stars n={r.stars} /><p>{r.text}</p>
                 </li>
               )) : <li className="na">Be the first to review this product.</li>}
@@ -146,10 +185,11 @@ export default function InfoTabs({ name, overview, overviewHtml, specs, specGrou
           <h2 className="pd-sec-h">Questions <span>{questions.length + qs.length}</span></h2>
           <div className="pd-qa">
             {!user && <LoginNote what="ask a question" />}
-            <form onSubmit={(e) => { e.preventDefault(); if (user && q.trim().length > 5) { setQs([q.trim(), ...qs]); setQ(""); } }}>
+            <form onSubmit={submitQuestion}>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Have a question? Ask about compatibility, warranty, delivery…" disabled={!user} />
-              <button className="btn btn-red" disabled={!user || q.trim().length < 6}>Ask</button>
+              <button className="btn btn-red" disabled={!user || q.trim().length < 10 || !!sending}>{sending === "question" ? "Sending…" : "Ask"}</button>
             </form>
+            {note?.on === "question" && <p className={`pd-rmsg ${note.bad ? "bad" : ""}`} role="status">{note.text}</p>}
             <ul>
               {qs.map((x, i) => <li key={i}><b>Q: {x}</b><p>Awaiting answer from our team (usually within 24 hours).</p></li>)}
               {questions.map((x, i) => <li key={`${i}-${x.q}`}><b>Q: {x.q}</b><p>A: {x.a}</p></li>)}
