@@ -243,7 +243,7 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
  .pcb-total{width:auto}
 }
 @media(max-width:680px){
- /* only the tabs stay pinned on phones; the power / share / reset row sits under them and scrolls away */
+ /* phones: the power / share / reset row sits under the tabs; both scroll away (only the parts bar stays pinned) */
  .pcb-bar .pcb-actions{display:none}.pcb-actions-m{display:flex;justify-content:space-between;margin:0 2px var(--s3)}
  .pcb-tabs button{padding:0 12px;font-size:13px}
  .pk-list.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
@@ -256,9 +256,10 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
  .pcb-total{bottom:72px}
  /* the toolbar folds into one bar: the slot (opens the category sheet) and Filter & sort; it sticks under the tabs */
  .pk-top{display:none}
- /* pinned flush under the tab bar (1px overlap, no gap for the list to show through): tabs + this bar read as one header */
- .pcb-bar{border-radius:0}
- .pk-mbar{display:flex;gap:8px;padding:8px;margin-bottom:var(--s3);background:var(--s-1);border:1px solid var(--line);border-radius:0 0 var(--r-lg) var(--r-lg);position:sticky;top:calc(var(--hdr-h,126px) + var(--bar-h,54px) - 1px);z-index:29;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+ /* phones: this bar is the only thing pinned while the parts scroll — the site header and the tabs scroll away */
+ body:has(.pcb-bg) .site-hdr{position:relative}
+ .pcb-bar{position:static}
+ .pk-mbar{display:flex;gap:8px;padding:8px;margin-bottom:var(--s3);background:var(--s-1);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r-lg) var(--r-lg);position:sticky;top:0;z-index:29;box-shadow:0 10px 24px rgba(0,0,0,.35)}
  .pk-mslot,.pk-mfilter{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);min-width:0}
  .pk-mslot>svg:first-child{width:26px;height:26px;flex:none;color:var(--muted);stroke-width:1.4}
  .pk-mslot b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

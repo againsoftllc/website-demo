@@ -210,7 +210,7 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
         </nav>
         <div className="pcb-actions">{actions}</div>
       </div>
-      {/* phones: only the tabs stay pinned; the power / share / reset row scrolls with the page */}
+      {/* phones: the power / share / reset row sits under the tabs and scrolls with the page */}
       <div className="pcb-actions pcb-actions-m">{actions}</div>
 
       {tab === "overview"
