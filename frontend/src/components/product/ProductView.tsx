@@ -12,7 +12,7 @@ import { BUNDLES } from "@/lib/bundles";
 import { specRows } from "@/lib/compare";
 import { tk } from "@/lib/data";
 import TrackProductView from "./TrackProductView";
-import { alsoBought, offerOf, overview, questions, rating, reviews, sku, summary, variantsOf, warranty } from "@/lib/productInfo";
+import { alsoBought, offerOf, overview, questions, rating, reviews, sku, storeAnswers, summary, variantsOf, warranty } from "@/lib/productInfo";
 import { productLd } from "@/lib/schema";
 import { getBrands, listProducts, media } from "@/lib/shop/api";
 import { callForPrice, catOf, productHref, stockClass, type Product } from "@/lib/products";
@@ -53,6 +53,7 @@ export default async function ProductView({ p }: { p: Product }) {
     ? (p.specGroups ?? []).flatMap((g) => g.rows)
     : [["Brand", p.brand], ["Model", p.name.replace(p.brand + " ", "")], ...specRows(p), ...(p.options?.Color ? [["Color", p.options.Color] as [string, string]] : []), ["Condition", p.condition], ["Warranty", warranty(p)]];
   const qa = questions(p);
+  const faq = p.real ? storeAnswers(p) : [];
   const offer = offerOf(p);
   // real products: the category trail from the store (root → primary category); demo: Hardware → category
   const crumbs: [string, string][] = p.real ? (p.catPath ?? (p.cat ? [[cat.name, p.cat]] : [])) : [["Hardware", "all"], [cat.name, p.cat]];
@@ -92,6 +93,7 @@ export default async function ProductView({ p }: { p: Product }) {
         specs={specs}
         specGroups={p.specGroups}
         questions={qa}
+        faq={faq}
         reviews={reviews(p)}
         avg={avg}
         count={count}

@@ -174,9 +174,17 @@ export function offerEnd(p: Product, now: number) {
 
 export type Question = { q: string; a: string };
 
-/** customer questions already answered for this product — a real product's own Q&A first, then the store's
-    standard answers (warranty, EMI, stock, delivery); demo products get 2–6 of those */
+/** customer questions answered for this product: a real product's own Q&A from the store (only those);
+    demo products get 2–6 of the store's standard answers */
 export function questions(p: Product): Question[] {
+  if (p.real) return p.questionList ?? [];
+  const pool = storeAnswers(p);
+  return pool.slice(0, 2 + Math.floor(rnd(numId(p) + 21) * 5));
+}
+
+/** the store's standard answers (warranty, EMI, stock, delivery) — shown as "Common questions", apart from
+    what customers asked */
+export function storeAnswers(p: Product): Question[] {
   const w = warranty(p).toLowerCase();
   const pool: Question[] = [
     { q: "Does this come with an official warranty?", a: `Yes — ${w}. Claims are handled at our RMA & Service Center, Suite 1413, Multiplan Center.` },
@@ -193,8 +201,7 @@ export function questions(p: Product): Question[] {
       : { q: "Has it been tested?", a: `Yes — it's ${p.condition.toLowerCase()}, fully tested by our technicians and covered by ${w}.` },
     { q: "Do you give a better price on bulk orders?", a: "Yes — for corporate or bulk orders call 01898-883492 for a quote." },
   ];
-  if (p.real) return [...(p.questionList ?? []), ...pool];
-  return pool.slice(0, 2 + Math.floor(rnd(numId(p) + 21) * 5));
+  return pool;
 }
 
 /* plural noun per category for the intro line */

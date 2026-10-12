@@ -46,9 +46,9 @@ async function postToStore(slug: string, what: "reviews" | "qa", body: object): 
 }
 
 /** `slug`: a real catalogue product — reviews and questions are sent to the store (demo products keep them on the page) */
-export default function InfoTabs({ slug, name, overview, overviewHtml, specs, specGroups, questions, reviews, avg, count, related }: {
+export default function InfoTabs({ slug, name, overview, overviewHtml, specs, specGroups, questions, faq = [], reviews, avg, count, related }: {
   slug?: string; name: string; overview: string; overviewHtml?: string; specs: [string, string][]; specGroups?: SpecGroup[];
-  questions: Question[]; reviews: Review[]; avg: number; count: number; related: Product[];
+  questions: Question[]; faq?: Question[]; reviews: Review[]; avg: number; count: number; related: Product[];
 }) {
   const tabs = related.length ? TABS : TABS.filter(([k]) => k !== "related");
   const [tab, setTab] = useState<Tab>("specs");
@@ -193,7 +193,16 @@ export default function InfoTabs({ slug, name, overview, overviewHtml, specs, sp
             <ul>
               {qs.map((x, i) => <li key={i}><b>Q: {x}</b><p>Awaiting answer from our team (usually within 24 hours).</p></li>)}
               {questions.map((x, i) => <li key={`${i}-${x.q}`}><b>Q: {x.q}</b><p>A: {x.a}</p></li>)}
+              {!questions.length && !qs.length && <li className="na">No questions yet — ask the first one.</li>}
             </ul>
+            {faq.length > 0 && (
+              <>
+                <h4 className="pd-faq-h">Common questions</h4>
+                <ul className="pd-faq">
+                  {faq.map((x, i) => <li key={`${i}-${x.q}`}><b>Q: {x.q}</b><p>A: {x.a}</p></li>)}
+                </ul>
+              </>
+            )}
           </div>
         </section>
         {related.length > 0 && (

@@ -231,6 +231,9 @@
 .pd-qa ul{list-style:none;display:grid;gap:var(--s3)}
 .pd-qa li{padding:var(--s4);border-radius:var(--r);border:1px solid var(--line);background:var(--s-1)}
 .pd-qa li p{font-size:14px;color:var(--muted);margin-top:4px}
+/* no customer question yet; the store's standard answers below, under their own heading */
+.pd-qa li.na{color:var(--muted);font-size:14px}
+.pd-faq-h{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:var(--s2)}
 .pd-rail{padding-top:var(--s7)}
 .pd-rel-h h2{font:inherit;letter-spacing:inherit}.pd-rel-h .navs{margin-left:auto}
 
