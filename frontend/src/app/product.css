@@ -193,6 +193,8 @@
 .pd-specs table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .pd-specs th,.pd-specs td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
 .pd-specs th{width:40%;background:var(--s-1);font-weight:600;color:var(--muted)}
+/* a spec can hold several lines (e.g. one per port) */
+.pd-specs td{white-space:pre-line}
 .pd-specs tr:last-child th,.pd-specs tr:last-child td{border-bottom:0}
 .pd-reviews{display:grid;grid-template-columns:320px 1fr;gap:var(--s6);align-items:start}
 .pd-rsum{display:grid;gap:8px;justify-items:start;padding:var(--s5);border-radius:var(--r-lg);border:1px solid var(--line);background:var(--s-1)}
