@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { pad2 } from "@/lib/data";
 import { useMenu, type MenuColumn, type MenuItem, type MenuLink } from "@/lib/menu";
 import { OPEN_MENU_EVENT } from "@/lib/nav";
@@ -144,10 +144,23 @@ export default function Header({ menu: adminMenu }: { menu?: MenuItem[] | null }
     try { localStorage.setItem("ut-theme", d.dataset.theme); } catch {}
   };
 
+  // the header's real height (it changes with the screen: one row on phones, search + menu bar on desktop)
+  // as --site-hdr-h, so what sticks under it (the product page's tab bar) sits flush, never with a gap
+  const hdrRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = hdrRef.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--site-hdr-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const dz = [(t / 3600) | 0, ((t % 3600) / 60) | 0, t % 60].map(pad2).join(":");
 
   return (
-    <header className="site-hdr">
+    <header className="site-hdr" ref={hdrRef}>
       <div className="hdr"><div className="wrap">
         <button className="ib burger" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}>
           <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>

@@ -155,7 +155,7 @@
 
 /* tabs */
 .pd-tabs{margin-top:var(--s7)}
-.pd-tabbar{position:sticky;top:124px;z-index:20;background:color-mix(in srgb,var(--s-1) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+.pd-tabbar{position:sticky;top:var(--site-hdr-h,124px);z-index:20;background:color-mix(in srgb,var(--s-1) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
 .pd-tabbar .wrap{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none}
 .pd-tabbar a{height:52px;padding:0 var(--s3);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .pd-tabbar a span{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--s-3);color:var(--text);letter-spacing:0}
@@ -163,7 +163,7 @@
 .pd-tabbar a.on{color:var(--text);border-bottom-color:var(--red)}
 .pd-tabbody{padding-block:var(--s5) var(--s2);display:grid;gap:var(--s7)}
 /* every section stays open; the sticky bar scrolls to it (header + bar + breathing room) */
-.pd-sec{scroll-margin-top:200px;min-width:0}
+.pd-sec{scroll-margin-top:calc(var(--site-hdr-h,124px) + 64px);min-width:0}
 .pd-sec-h{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.01em;margin-bottom:var(--s4);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
 .pd-sec-h span{font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--s-2);color:var(--muted)}
 .pd-ov p{color:var(--muted);line-height:1.8;max-width:900px}
@@ -262,7 +262,6 @@
  .pd-specs,.pd-reviews{grid-template-columns:1fr}
 }
 @media(max-width:680px){
- .pd-tabbar{top:112px}
  .pd-seal{top:10px;left:10px;width:72px;height:72px}
  .otimer.big>span{min-width:42px}.otimer.big b{font-size:17px}
  .pd-price{flex-direction:column-reverse;align-items:flex-start}.pd-price>div{justify-items:start}.pd-badges{justify-content:flex-start}
