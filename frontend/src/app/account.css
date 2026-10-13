@@ -97,7 +97,14 @@
 .ac-links a:hover,.ac-links button:hover{color:var(--red)}
 
 /* profile */
-.ac-form{display:grid;gap:var(--s3);max-width:460px}
+.ac-form{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);max-width:640px}
+.ac-form .ac-wide,.ac-form .ac-form-btns{grid-column:1/-1}
+.ac-form textarea{width:100%;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;padding:10px 12px;outline:none;resize:vertical}
+.ac-form textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+.ac-form-btns .ac-err{margin-top:0}
+.ac-due{color:var(--red);font-weight:700}
+.ac-pin-btns{display:grid;gap:var(--s2)}
+@media(max-width:680px){.ac-form{grid-template-columns:1fr}}
 .ac-form label{display:grid;gap:6px;font-size:13px;font-weight:600}
 .ac-form input:disabled{color:var(--muted);cursor:not-allowed}
 .ac-form-btns{display:flex;align-items:center;gap:var(--s3)}

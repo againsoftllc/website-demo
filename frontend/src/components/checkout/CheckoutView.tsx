@@ -64,7 +64,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
   useEffect(() => {
     if (!user) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setF((o) => ({ ...o, name: o.name || user.name, email: o.email || user.email }));
+    setF((o) => ({ ...o, name: o.name || user.name, email: o.email || user.email, phone: o.phone || user.phone }));
   }, [user]);
 
   const set = (k: keyof typeof f) => (v: string | boolean) => { setF((o) => ({ ...o, [k]: v })); setErrs((e) => ({ ...e, [k]: "" })); };
