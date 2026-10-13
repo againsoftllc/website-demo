@@ -22,8 +22,9 @@ const link = (n: ApiMenuItem): MenuLink => ({
   ...(n.children?.length ? { children: n.children.map(link) } : {}),
 });
 
-/* like the previous shop: Accessories opens a full-width mega menu, every other item a multi-level dropdown */
-const MEGA = new Set(["/accessories"]);
+/* Accessories and PC Components open a full-width mega menu (their many sub-categories over four columns, each
+   sub-category's own list in a flyout); every other item a multi-level dropdown */
+const MEGA = new Set(["/accessories", "/pc-components"]);
 
 export function menuFromApi(items: ApiMenuItem[]): MenuItem[] {
   return items.map((top) => ({

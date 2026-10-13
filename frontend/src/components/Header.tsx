@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type SyntheticEvent } from "react";
 import { pad2 } from "@/lib/data";
 import { useMenu, type MenuColumn, type MenuItem, type MenuLink } from "@/lib/menu";
 import { OPEN_MENU_EVENT } from "@/lib/nav";
@@ -16,17 +16,20 @@ import SearchBox, { openSearch } from "./SearchBox";
 import { BRANCHES, directionsUrl, tel } from "@/lib/stores";
 
 const DEAL_START = 16 * 3600 + 16 * 60 + 27;
+/** columns per row of the mega menu; more groups wrap onto another row under the same dividers */
 const MEGA_COLS = 4;
 /** a group longer than this flows over the columns instead of one tall column */
 const MEGA_ROWS = 14;
+/** a flyout longer than this wraps into side-by-side columns, so a long brand list needs no scrolling */
+const FLY_ROWS = 15;
 
 type MegaRow = { head: string; href?: string } | { link: MenuLink };
 
-/* Up to four groups get a column each; more flow down the columns like a newspaper,
+/* Short groups get a column each (wrapping after four); a long one flows down the columns like a newspaper,
    continuing a group in the next column but never leaving a heading at the foot of one. */
 function megaColumns(groups: MenuColumn[]): MegaRow[][] {
   const rows = (g: MenuColumn): MegaRow[] => [{ head: g.title, href: g.href }, ...g.links.map((link) => ({ link }))];
-  if (groups.length <= MEGA_COLS && groups.every((g) => g.links.length <= MEGA_ROWS)) return groups.map(rows);
+  if (groups.every((g) => g.links.length <= MEGA_ROWS)) return groups.map(rows);
   const all = groups.flatMap(rows);
   const per = Math.ceil(all.length / MEGA_COLS);
   const cols: MegaRow[][] = [[]];
@@ -38,19 +41,32 @@ function megaColumns(groups: MenuColumn[]): MegaRow[][] {
   return cols;
 }
 
+/** A flyout opens at the top of its menu; this stretches it at least down to the item that opened it, so the two
+    always meet (measured on hover / focus, when the flyout is laid out). */
+function reachItem(e: SyntheticEvent<HTMLElement>) {
+  const row = e.currentTarget;
+  const fly = row.querySelector<HTMLElement>(":scope > .mg-fly, :scope > .dd-fly > .dd-list");
+  if (!fly) return;
+  fly.style.minHeight = "";
+  fly.style.minHeight = `${Math.ceil(row.getBoundingClientRect().bottom - fly.getBoundingClientRect().top) + 6}px`;
+}
+
 /** A mega-menu link; one with children shows ▸ and opens them in a flyout beside it.
     A child's own children (4th menu level) sit indented under it inside the flyout. */
-function MegaLink({ l }: { l: MenuLink }) {
-  if (!l.children?.length) return <Link href={l.href}>{l.label}</Link>;
+function MegaLink({ l, path }: { l: MenuLink; path: string }) {
+  const cur = (href: string) => (href === path ? "page" : undefined);
+  if (!l.children?.length) return <Link href={l.href} aria-current={cur(l.href)}>{l.label}</Link>;
+  // "All …" + every child + every grandchild, one grid row each
+  const count = 1 + l.children.reduce((n, c) => n + 1 + (c.children?.length ?? 0), 0);
   return (
-    <div className="mg-sub">
-      <Link href={l.href}>{l.label}<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg></Link>
-      <div className="mg-fly">
+    <div className="mg-sub" onMouseEnter={reachItem} onFocus={reachItem}>
+      <Link href={l.href} aria-current={cur(l.href)}>{l.label}<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg></Link>
+      <div className={count > FLY_ROWS ? "mg-fly multi" : "mg-fly"} style={{ gridTemplateRows: `repeat(${Math.min(count, FLY_ROWS)}, auto)` }}>
         <Link href={l.href}>All {l.label}</Link>
         {l.children.map((c, i) => (
           <span key={i} style={{ display: "contents" }}>
-            <Link href={c.href} className={c.children?.length ? "mg-parent" : undefined}>{c.label}</Link>
-            {c.children?.map((g, k) => <Link key={k} href={g.href} className="mg-l4">{g.label}</Link>)}
+            <Link href={c.href} aria-current={cur(c.href)} className={c.children?.length ? "mg-parent" : undefined}>{c.label}</Link>
+            {c.children?.map((g, k) => <Link key={k} href={g.href} aria-current={cur(g.href)} className="mg-l4">{g.label}</Link>)}
           </span>
         ))}
       </div>
@@ -58,41 +74,75 @@ function MegaLink({ l }: { l: MenuLink }) {
   );
 }
 
-function Mega({ groups }: { groups: MenuColumn[] }) {
-  const cols = megaColumns(groups);
+/** full-width panel under the bar: equal columns split by thin dividers, each an uppercase heading over a plain list */
+function Mega({ groups, path }: { groups: MenuColumn[]; path: string }) {
+  // one group (a bar item's own sub-categories) needs no heading — the bar item names it
+  const cols = groups.length === 1 ? megaColumns(groups).map((c) => c.filter((r) => !("head" in r))) : megaColumns(groups);
+  // the heading in force at the top of each column (the last one of the columns before it)
+  const heads = cols.map((_, j) => cols.slice(0, j).flat().reduce((h, r) => ("head" in r ? r.head : h), ""));
   return (
-    <div className="mega"><div className="wrap">
-      {cols.map((rows, j) => (
-        // the right-most column opens its flyouts leftwards so they stay on screen
-        <div key={j} className={j === MEGA_COLS - 1 ? "flip" : undefined}>
-          {rows.map((r, k) => ("head" in r
-            ? <h6 key={k} className="eyebrow">{r.href ? <Link href={r.href} className="mg-head">{r.head}</Link> : r.head}</h6>
-            : <MegaLink key={k} l={r.link} />))}
-        </div>
-      ))}
+    <div className="mega"><div className="wrap mg-cols">
+      {cols.map((rows, j) => {
+        // a group carried on from the previous column keeps an invisible heading so the lists line up
+        const cont = groups.length > 1 && rows.length > 0 && !("head" in rows[0]) ? heads[j] : null;
+        return (
+          // the right half of each row opens its flyouts leftwards so a wide (multi-column) one stays on screen
+          <div key={j} className={j % MEGA_COLS >= MEGA_COLS / 2 ? "mg-col flip" : "mg-col"}><div className="mg-list">
+            {cont !== null && <h6 className="eyebrow mg-cont" aria-hidden="true">{cont || "\u00a0"}</h6>}
+            {rows.map((r, k) => ("head" in r
+              ? <h6 key={k} className="eyebrow">{r.href ? <Link href={r.href} className="mg-head" aria-current={r.href === path ? "page" : undefined}>{r.head}</Link> : r.head}</h6>
+              : <MegaLink key={k} l={r.link} path={path} />))}
+          </div></div>
+        );
+      })}
     </div></div>
   );
 }
 
 /** a long list wraps into columns of this many rows, so a level never needs its own scrollbar (which would clip the flyouts) */
-const DROP_ROWS = 20;
+const DROP_ROWS = 15;
 
+/* Each column is its own list, so an item's flyout opens right beside its column (at the top of the menu). */
 function DropList({ links }: { links: MenuLink[] }) {
+  const cols = Array.from({ length: Math.ceil(links.length / DROP_ROWS) }, (_, c) => links.slice(c * DROP_ROWS, (c + 1) * DROP_ROWS));
   return (
-    <ul className={links.length > DROP_ROWS ? "dd-list multi" : "dd-list"} style={{ gridTemplateRows: `repeat(${Math.min(links.length, DROP_ROWS)}, auto)` }}>
-      {links.map((l, i) => (
-        <li key={i} className={l.children?.length ? "dd-sub" : undefined}>
-          <Link href={l.href}>{l.label}{l.children?.length ? <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg> : null}</Link>
-          {l.children?.length ? <div className="dd-fly"><DropList links={l.children} /></div> : null}
-        </li>
+    <div className="dd-list">
+      {cols.map((col, c) => (
+        <ul key={c} className="dd-col">
+          {col.map((l, i) => (
+            <li key={i} className={l.children?.length ? "dd-sub" : undefined} onMouseEnter={l.children?.length ? reachItem : undefined} onFocus={l.children?.length ? reachItem : undefined}>
+              <Link href={l.href}>{l.label}{l.children?.length ? <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg> : null}</Link>
+              {l.children?.length ? <div className="dd-fly"><DropList links={l.children} /></div> : null}
+            </li>
+          ))}
+        </ul>
       ))}
-    </ul>
+    </div>
   );
 }
 
+/** A dropdown that would run past the right edge of the window moves left until it fits (checked once per opening,
+    on the first pointer move after it shows — it is built on first hover). */
+function fitDropdown(e: MouseEvent<HTMLElement>) {
+  const dd = e.currentTarget.querySelector<HTMLElement>(":scope > .dd");
+  if (dd) fitPanel(dd);
+}
+/** also when the panel first appears (it is built by the hover that shows it) */
+function fitPanel(dd: HTMLElement) {
+  if (dd.dataset.fitted || dd.offsetParent === null) return;
+  dd.style.marginLeft = "";
+  const over = dd.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+  if (over > 0) dd.style.marginLeft = `${-Math.ceil(over)}px`;
+  dd.dataset.fitted = "1";
+}
+const unfitDropdown = (e: MouseEvent<HTMLElement>) => {
+  const dd = e.currentTarget.querySelector<HTMLElement>(":scope > .dd");
+  if (dd) delete dd.dataset.fitted;
+};
+
 /** the previous shop's multi-level dropdown; items near the right edge open their flyouts leftwards */
 function Dropdown({ links, flip }: { links: MenuLink[]; flip: boolean }) {
-  return <div className={flip ? "dd flip" : "dd"}><DropList links={links} /></div>;
+  return <div className={flip ? "dd flip" : "dd"} ref={(el) => { if (el) fitPanel(el); }}><DropList links={links} /></div>;
 }
 
 /** `menu`: the header menu from the AgainERP admin (root layout); without it the built-in menu shows */
@@ -120,7 +170,11 @@ export default function Header({ menu: adminMenu }: { menu?: MenuItem[] | null }
       setShut(key);
       (document.activeElement as HTMLElement | null)?.blur();
     },
-    onMouseLeave: () => setShut((s) => (s === key ? null : s)),
+    onMouseOver: fitDropdown,
+    onMouseLeave: (e: MouseEvent<HTMLElement>) => {
+      unfitDropdown(e);
+      setShut((s) => (s === key ? null : s));
+    },
     onFocus: () => setShut((s) => (s === key ? null : s)),
   });
 
@@ -224,7 +278,7 @@ export default function Header({ menu: adminMenu }: { menu?: MenuItem[] | null }
             <Link href={m.href}>{m.label}{m.columns.length > 0 && <> <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></>}</Link>
             {m.columns.length > 0 && built.has(i) && (m.style === "dropdown"
               ? <Dropdown links={m.columns.flatMap((c) => c.links)} flip={i >= menuItems.length - 3} />
-              : <Mega groups={m.columns} />)}
+              : <Mega groups={m.columns} path={path} />)}
           </li>
         ))}
       </ul></div></nav>
