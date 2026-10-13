@@ -11,9 +11,11 @@
      GET /products/by-slug/{slug}             detail: specifications, gallery, variants, reviews, qa
      GET /resolve/{slug}                      is a flat /{slug} a product, a category or a brand?
      GET /categories?channel=catalog          category tree
-     GET /brands?channel=catalog */
+     GET /brands?channel=catalog
+     GET /configurator/profiles/pc-builder   the PC builder's slots (admin: Website → PC Builder) */
 
 import type { Post } from "../blog";
+import type { ErpSlot } from "../builder";
 import type { Product, ProductVariant, SpecGroup, Stock } from "../products";
 
 /** where server code reaches the API; the browser always goes through this site's /api/v1 proxy */
@@ -233,6 +235,16 @@ export async function findLegacyImage(path: string): Promise<string | null> {
 export type ApiMenuItem = { id: string; label: string; href: string; children: ApiMenuItem[] };
 
 /** a menu the admin manages under Website → Menus, by slot ("header.primary", "footer.links" …); null when unset */
+/** the PC Builder's slots as set in the admin (Website → PC Builder → Tabs & Slots); null when unreachable */
+export async function getBuilderSlots(): Promise<ErpSlot[] | null> {
+  try {
+    const res = await get<{ data: { categories: ErpSlot[] } }>("/configurator/profiles/pc-builder");
+    return res.data.categories?.length ? res.data.categories : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getMenu(slot: string): Promise<ApiMenuItem[] | null> {
   try {
     const res = await get<{ data: { items: ApiMenuItem[] } }>(`/menus/${slot}`);

@@ -2,7 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { SLOTS, allPicked, checks, decodeBuild, encodeBuild, power, slotByKey, type Build, type SlotKey, type Tab } from "@/lib/builder";
+import {
+  SLOTS, allPicked, applySlots, checks, decodeBuild, encodeBuild, evaluateBuild, firstSlot, knownSlotsOnly, mergeRules, power, slotByKey,
+  type Build, type RuleResult, type SlotDef, type SlotKey, type Tab,
+} from "@/lib/builder";
 import { tk } from "@/lib/data";
 import type { Product, ProductId } from "@/lib/products";
 import { productById } from "@/lib/shop/api";
@@ -30,7 +33,9 @@ export type BuilderApi = {
   open: (k: SlotKey) => void;
 };
 
-export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab; initialSlot?: SlotKey }) {
+export default function PcBuilder({ slots, initialTab, initialSlot }: { slots?: SlotDef[]; initialTab: Tab; initialSlot?: SlotKey }) {
+  // the admin's slots (Website → PC Builder), before anything below looks one up
+  useState(() => { if (slots) applySlots(slots); return true; });
   const router = useRouter();
   const { add } = useCart();
   const [build, setBuild] = useState<Build>({});
@@ -38,7 +43,8 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
   const [minWait, setMinWait] = useState(true);
   const [cartOpen, setCartOpen] = useState(false);
   const [tab, setTab] = useState<Tab>(initialTab);
-  const [slot, setSlot] = useState<SlotKey>(initialSlot ?? (initialTab === "extras" ? "fans" : initialTab === "peripherals" ? "monitor" : "chassis"));
+  const [slot, setSlot] = useState<SlotKey>(() => initialSlot ?? firstSlot(initialTab === "overview" ? "components" : initialTab) ?? SLOTS[0].key);
+  const [rules, setRules] = useState<RuleResult[] | null>(null);
   const [toast, setToast] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const [view, setView] = useState<View>("list");
@@ -54,7 +60,7 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
       const data = shared ? { build: decodeBuild(shared) } : saved ? JSON.parse(saved) : null;
       if (data) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setBuild(data.build ?? {});
+        setBuild(knownSlotsOnly(data.build ?? {}));
       }
       if (localStorage.getItem(VIEW_KEY) === "grid") setView("grid");
     } catch {}
@@ -79,6 +85,14 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
       if (live) setBuild((b) => Object.fromEntries(Object.entries(b).map(([k, picks]) => [k, picks!.filter((x) => typeof x.id !== "string" || findProduct(x.id))])) as Build);
     });
     return () => { live = false; };
+  }, [build, loaded]);
+
+  // the admin's compatibility rules, checked by AgainERP whenever the build changes
+  useEffect(() => {
+    if (!loaded) return;
+    const ctl = new AbortController();
+    const t = setTimeout(() => void evaluateBuild(build, ctl.signal).then((r) => { if (!ctl.signal.aborted) setRules(r); }), 300);
+    return () => { clearTimeout(t); ctl.abort(); };
   }, [build, loaded]);
 
   const pickView = (v: View) => {
@@ -154,7 +168,7 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
     setBuild((b) => ({ ...b, [k]: (b[k] ?? []).filter((x) => x.id !== id) })), []);
 
   const picked = useMemo(() => allPicked(build), [build]);
-  const issues = useMemo(() => checks(build), [build]);
+  const issues = useMemo(() => mergeRules(checks(build), rules), [build, rules]);
   const { draw, recommended } = useMemo(() => power(build), [build]);
   const parts = picked.reduce((s, x) => s + x.product.price * x.qty, 0);
   const was = picked.reduce((s, x) => s + (x.product.old ?? x.product.price) * x.qty, 0);
@@ -198,10 +212,10 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
     <div className="wrap pcb-page pcb-in" ref={page}>
       <div className="pcb-bar" ref={bar}>
         <nav className="pcb-tabs" role="tablist" aria-label="Builder sections">
-          {TABS.map(([t, label]) => {
+          {TABS.filter(([t]) => t === "overview" || firstSlot(t)).map(([t, label]) => {
             const n = t === "overview" ? picked.length : picked.filter((x) => x.slot.tab === t).length;
             return (
-              <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => { setTab(t); if (t !== "overview" && slotByKey.get(slot)!.tab !== t) setSlot(SLOTS.find((s) => s.tab === t)!.key); }}>
+              <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => { setTab(t); if (t !== "overview" && slotByKey.get(slot)?.tab !== t) setSlot(firstSlot(t) ?? slot); }}>
                 {t === "overview" && <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>}
                 {label}{n > 0 && <span>{n}</span>}
               </button>
@@ -216,8 +230,8 @@ export default function PcBuilder({ initialTab, initialSlot }: { initialTab: Tab
       {tab === "overview"
         ? <Overview api={api} issues={issues} />
         : (() => {
-            const active = slotByKey.get(slot)!.tab === tab ? slot : SLOTS.find((s) => s.tab === tab)!.key;
-            return <Picker key={active} api={api} tab={tab} slot={active} setSlot={setSlot} view={view} setView={pickView} />;
+            const active = slotByKey.get(slot)?.tab === tab ? slot : firstSlot(tab);
+            return active && <Picker key={active} api={api} tab={tab} slot={active} setSlot={setSlot} view={view} setView={pickView} />;
           })()}
 
       {/* compact cart card: one slim row (total + cart); click it to open the details above */}

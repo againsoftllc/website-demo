@@ -2,15 +2,20 @@ import type { IconKey } from "./data";
 import type { Product, ProductId } from "./products";
 import { findProduct } from "./shop/registry";
 
-/* PC builder — slots are filled from the store's real categories (AgainERP API, lib/shop/api productsInCategory).
-   Compatibility reads each product's spec filters (socket, memory type …) and, where those are missing, its name
+/* PC builder — the slots (which ones, their names, tabs and the category each lists) come from AgainERP's PC
+   Builder profile (admin: Website → PC Builder → Tabs & Slots, the same as Workspace → Plugins → Smart PC Builder),
+   read by app/pc-builder/page.tsx and handed to applySlots(); SLOTS below is the fallback when it can't be reached.
+   Each slot's products come from its category (lib/shop/api productsInCategory). The admin's compatibility rules
+   are checked by AgainERP (evaluateBuild) on top of the checks here. Compatibility reads each product's spec filters (socket, memory type …) and, where those are missing, its name
    (model numbers, chipsets). A check only fails when both sides are known — an unknown spec never blocks a part. */
 
 export type Tab = "overview" | "components" | "extras" | "peripherals";
-export type SlotKey =
+/** the slots the compatibility checks know; a slot the admin adds keeps its own (AgainERP) slug */
+export type KnownSlot =
   | "chassis" | "cpu" | "cooler" | "motherboard" | "memory" | "gpu" | "psu" | "ssd" | "hdd" | "os"
   | "fans" | "wifi" | "accessories"
   | "monitor" | "mouse" | "keyboard" | "mousepad" | "controller" | "headset" | "mic";
+export type SlotKey = KnownSlot | (string & {});
 
 export type Slot = {
   key: SlotKey;
@@ -25,9 +30,11 @@ export type Slot = {
   multi: boolean;
   /** shown on Overview even when empty */
   core?: boolean;
+  /** the slot's slug in AgainERP (sent with the build for the admin's compatibility rules) */
+  erp: string;
 };
 
-export const SLOTS: Slot[] = [
+const DEFAULT_SLOTS: Omit<Slot, "erp">[] = [
   { key: "chassis", label: "Chassis", icon: "case", tab: "components", cat: "casing", multi: false, core: true },
   { key: "cpu", label: "CPU", icon: "cpu", tab: "components", cat: "processor", multi: false, core: true },
   { key: "cooler", label: "CPU Cooler", icon: "cooler", tab: "components", cat: "cpu-cooler", multi: false, core: true },
@@ -49,17 +56,73 @@ export const SLOTS: Slot[] = [
   { key: "headset", label: "Headphone", icon: "head", tab: "peripherals", cat: "headphone", multi: false },
   { key: "mic", label: "Microphone", icon: "mic", tab: "peripherals", cat: "microphone", multi: false },
 ];
-export const slotByKey = new Map(SLOTS.map((s) => [s.key, s]));
+
+/** AgainERP slot slug → the key used here (keeps saved builds and share links working) */
+const ERP_TO_KEY: Record<string, KnownSlot> = {
+  casing: "chassis", "cpu-cooler": "cooler", ram: "memory", "graphics-card": "gpu", "power-supply": "psu",
+  "internet-security": "os", "casing-fan": "fans", "wifi-adapter": "wifi", "thermal-paste": "accessories",
+  "mouse-pad": "mousepad", gamepad: "controller", headphone: "headset", microphone: "mic",
+};
+const KEY_TO_ERP: Record<string, string> = Object.fromEntries(Object.entries(ERP_TO_KEY).filter(([e]) => e !== "ram").map(([e, k]) => [k, e]));
+const ONLY: Partial<Record<SlotKey, (p: Product) => boolean>> = Object.fromEntries(DEFAULT_SLOTS.filter((s) => s.only).map((s) => [s.key, s.only!]));
+const DEFAULT_ICON = new Map<SlotKey, IconKey>(DEFAULT_SLOTS.map((s) => [s.key, s.icon]));
+
+/** the slots in use: the built-in list until applySlots() swaps in the admin's */
+export const SLOTS: Slot[] = DEFAULT_SLOTS.map((s) => ({ ...s, erp: KEY_TO_ERP[s.key] ?? s.key }));
+export const slotByKey = new Map<SlotKey, Slot>(SLOTS.map((s) => [s.key, s]));
+
+/** a slot as the page hands it over (plain data, no functions) */
+export type SlotDef = Omit<Slot, "only">;
+
+/** a slot of AgainERP's PC Builder profile (GET /storefront/configurator/profiles/pc-builder) */
+export type ErpSlot = {
+  slug: string; name: string; catalog_category_slug: string; sort_order: number; is_required: boolean;
+  multi: boolean; max_select: number; tab_slug?: string; tab_sort: number; kind: string;
+};
+
+const TAB_OF: Record<string, Exclude<Tab, "overview">> = { "core-components": "components", components: "components", peripherals: "peripherals" };
+
+/** the admin's slots, by tab and order; ones not bound to a category are left out (nothing to list) */
+export function slotDefsFromErp(rows: ErpSlot[]): SlotDef[] {
+  return [...rows]
+    .filter((r) => r.kind === "product" && r.catalog_category_slug)
+    .sort((a, b) => a.tab_sort - b.tab_sort || a.sort_order - b.sort_order)
+    .map((r) => {
+      const key = ERP_TO_KEY[r.slug] ?? r.slug;
+      return {
+        key, erp: r.slug, label: r.name, cat: r.catalog_category_slug, core: r.is_required,
+        icon: DEFAULT_ICON.get(key) ?? "tool",
+        tab: TAB_OF[r.tab_slug ?? ""] ?? "extras",
+        multi: r.multi || r.max_select > 1,
+      };
+    });
+}
+
+const plain = (s: Slot): SlotDef => ({ key: s.key, label: s.label, icon: s.icon, tab: s.tab, cat: s.cat, multi: s.multi, core: s.core, erp: s.erp });
+
+/** use these slots from now on (the same list again changes nothing) */
+export function applySlots(defs: SlotDef[]) {
+  if (!defs.length || JSON.stringify(defs.map((d) => plain(d as Slot))) === JSON.stringify(SLOTS.map(plain))) return;
+  SLOTS.splice(0, SLOTS.length, ...defs.map((d) => ({ ...d, only: ONLY[d.key] })));
+  slotByKey.clear();
+  SLOTS.forEach((s) => slotByKey.set(s.key, s));
+}
+
+/** the first slot on a tab */
+export const firstSlot = (tab: Tab) => SLOTS.find((s) => s.tab === tab)?.key;
 
 export type Pick = { id: ProductId; qty: number };
 export type Build = Partial<Record<SlotKey, Pick[]>>;
 export type Picked = { slot: Slot; product: Product; qty: number };
 
-export const pickedIn = (b: Build, k: SlotKey): Picked[] =>
-  (b[k] ?? []).flatMap((x) => {
+export const pickedIn = (b: Build, k: SlotKey): Picked[] => {
+  const slot = slotByKey.get(k);
+  if (!slot) return [];
+  return (b[k] ?? []).flatMap((x) => {
     const product = findProduct(x.id);
-    return product ? [{ slot: slotByKey.get(k)!, product, qty: x.qty }] : [];
+    return product ? [{ slot, product, qty: x.qty }] : [];
   });
+};
 export const allPicked = (b: Build) => SLOTS.flatMap((s) => pickedIn(b, s.key));
 const one = (b: Build, k: SlotKey) => pickedIn(b, k)[0]?.product;
 
@@ -209,8 +272,8 @@ export function checks(b: Build): Check[] {
       : wattOf(psu) >= recommended ? { level: "ok", msg: `${wattOf(psu)}W PSU covers the recommended ${recommended}W` }
       : { level: "error", msg: `${wattOf(psu)}W PSU is below the recommended ${recommended}W` });
   }
-  const missing = (["cpu", "motherboard", "memory", "psu", "chassis"] as SlotKey[]).filter((k) => !pickedIn(b, k).length).map((k) => slotByKey.get(k)!.label);
-  if (!pickedIn(b, "ssd").length && !pickedIn(b, "hdd").length) missing.push("Storage");
+  const missing = (["cpu", "motherboard", "memory", "psu", "chassis"] as SlotKey[]).filter((k) => slotByKey.has(k) && !pickedIn(b, k).length).map((k) => slotByKey.get(k)!.label);
+  if ((slotByKey.has("ssd") || slotByKey.has("hdd")) && !pickedIn(b, "ssd").length && !pickedIn(b, "hdd").length) missing.push("Storage");
   if (missing.length && allPicked(b).length) out.push({ level: "warn", msg: `Still needed for a working PC: ${missing.join(", ")}` });
   return out;
 }
@@ -226,12 +289,53 @@ export const encodeBuild = (b: Build) =>
 export function decodeBuild(v: string): Build {
   const b: Build = {};
   v.split(",").forEach((part) => {
-    const m = part.match(/^([a-z]+)-(\d+)\.(\d+)$/);
-    if (!m || !slotByKey.has(m[1] as SlotKey)) return;
-    const k = m[1] as SlotKey;
+    const m = part.match(/^([a-z][a-z0-9-]*)-(\d+)\.(\d+)$/);
+    if (!m || !slotByKey.has(m[1])) return;
+    const k = m[1];
     b[k] = [...(b[k] ?? []), { id: `${PREFIX}${m[2]}`, qty: Math.min(+m[3] || 1, 8) }];
   });
   return b;
+}
+
+/** a saved build without the slots the admin has since removed */
+export const knownSlotsOnly = (b: Build): Build => Object.fromEntries(Object.entries(b).filter(([k]) => slotByKey.has(k)));
+
+/* ---------- the admin's compatibility rules (AgainERP: Website → PC Builder → Rules) ---------- */
+export type RuleResult = { rule_name: string; status: string; message: string; matched: boolean };
+
+/** runs the build through AgainERP's rule engine; null when it can't be reached (the checks here still apply) */
+export async function evaluateBuild(b: Build, signal?: AbortSignal): Promise<RuleResult[] | null> {
+  const components = SLOTS.flatMap((s) => (b[s.key] ?? []).filter((x) => typeof x.id === "string")
+    .map((x) => ({ category_slug: s.erp, product_id: String(x.id), quantity: Math.min(x.qty, 9) })));
+  if (components.length < 2) return [];
+  try {
+    const res = await fetch("/api/v1/storefront/configurator/profiles/pc-builder/evaluate", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ components }), signal,
+    });
+    if (!res.ok) return null;
+    return ((await res.json()) as { data: { results: RuleResult[] } }).data.results;
+  } catch {
+    return null;
+  }
+}
+
+/* what a check is about, so a failed rule from the admin replaces this page's check that says the same thing */
+const TOPICS: [string, RegExp][] = [
+  ["socket", /socket|chipset|generation/i], ["memory", /\bram\b|memory|ddr|stick/i], ["power", /psu|watt|power/i],
+  ["case", /\bcase\b|casing|form factor|fits? /i], ["cooler", /cooler|tdp|radiator/i], ["storage", /m\.2|sata|ssd|storage/i],
+];
+const topicOf = (t: string) => TOPICS.find(([, re]) => re.test(t))?.[0];
+
+/** this page's checks plus the admin's rules: a failed rule shows as an error (incompatible) or a warning and
+    stands in for this page's problem on the same topic */
+export function mergeRules(local: Check[], rules: RuleResult[] | null): Check[] {
+  const failed = (rules ?? []).filter((r) => r.status === "incompatible" || r.status === "warning");
+  if (!failed.length) return local;
+  const topics = new Set(failed.map((r) => topicOf(r.rule_name)).filter(Boolean));
+  return [
+    ...failed.map((r): Check => ({ level: r.status === "incompatible" ? "error" : "warn", msg: r.message || r.rule_name })),
+    ...local.filter((c) => !topics.has(topicOf(c.msg))),
+  ];
 }
 
 export const ASSEMBLY_FEE = 1500;
