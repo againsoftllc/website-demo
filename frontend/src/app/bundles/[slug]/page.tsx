@@ -9,24 +9,20 @@ import AddBundle from "@/components/bundles/AddBundle";
 import BundleCard from "@/components/bundles/BundleCard";
 import CompareButton from "@/components/compare/CompareButton";
 import ProductArt from "@/components/shop/ProductArt";
-import { BUNDLES, bundleBySlug } from "@/lib/bundles";
+import { getBundle, getBundles } from "@/lib/shop/api";
 import { tk } from "@/lib/data";
 import { catBySlug, productHref, stockClass } from "@/lib/products";
 
-export function generateStaticParams() {
-  return BUNDLES.map((b) => ({ slug: b.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps<"/bundles/[slug]">): Promise<Metadata> {
-  const b = bundleBySlug.get((await params).slug);
+  const b = await getBundle((await params).slug);
   if (!b) return {};
   return seo({ title: `${b.name} — Save ${tk(b.save)}`, alternates: { canonical: `/bundles/${b.slug}` }, description: `${b.tagline} Includes ${b.items.map((p) => p.name).join(", ")}.` });
 }
 
 export default async function BundlePage({ params }: PageProps<"/bundles/[slug]">) {
-  const b = bundleBySlug.get((await params).slug);
+  const b = await getBundle((await params).slug);
   if (!b) notFound();
-  const more = BUNDLES.filter((x) => x.slug !== b.slug).sort((x, y) => +(y.type === b.type) - +(x.type === b.type)).slice(0, 3);
+  const more = (await getBundles()).filter((x) => x.slug !== b.slug).sort((x, y) => +(y.type === b.type) - +(x.type === b.type)).slice(0, 3);
 
   return (
     <div className="wrap shop-page">
@@ -42,7 +38,7 @@ export default async function BundlePage({ params }: PageProps<"/bundles/[slug]"
             {b.items.map((p, i) => (
               <Fragment key={p.id}>
                 {i > 0 && <span className="plus">+</span>}
-                <Link href={productHref(p)} className="bd-img" title={p.name}><ProductArt p={p} /><span>{catBySlug(p.cat)!.name}</span></Link>
+                <Link href={productHref(p)} className="bd-img" title={p.name}><ProductArt p={p} /><span>{p.catName ?? catBySlug(p.cat)?.name}</span></Link>
               </Fragment>
             ))}
           </div>
@@ -62,7 +58,7 @@ export default async function BundlePage({ params }: PageProps<"/bundles/[slug]"
           </div>
 
           <span className={`stk ${stockClass(b.stock)}`}>{b.stock === "In stock" ? "All items in stock" : b.stock}</span>
-          <AddBundle slug={b.slug} disabled={b.stock === "Out of stock"} />
+          <AddBundle bundle={b} disabled={b.stock === "Out of stock"} />
 
           <ul className="bd-perks">
             <li><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" /><path d="m9 12 2 2 4-4" /></svg>Compatibility checked</li>
@@ -81,12 +77,12 @@ export default async function BundlePage({ params }: PageProps<"/bundles/[slug]"
                 <span className="bd-n">{i + 1}</span>
                 <Link href={productHref(p)} className="thumb"><ProductArt p={p} /></Link>
                 <div>
-                  <span className="cat-tag">{catBySlug(p.cat)!.name} · {p.brand}</span>
+                  <span className="cat-tag">{p.catName ?? catBySlug(p.cat)?.name} · {p.brand}</span>
                   <b>{p.name}</b>
                   <span className="each">{p.spec}</span>
                   <span className="bd-meta"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span><CompareButton id={p.id} variant="text" /></span>
                 </div>
-                <strong>{tk(p.price)}</strong>
+                <strong>{(b.quantities?.[i] ?? 1) > 1 && <small>{b.quantities![i]} × </small>}{tk(p.price * (b.quantities?.[i] ?? 1))}</strong>
               </li>
             ))}
           </ul>
@@ -94,7 +90,7 @@ export default async function BundlePage({ params }: PageProps<"/bundles/[slug]"
 
         <aside className="side-card sum">
           <h6 className="side-h">Price breakdown</h6>
-          {b.items.map((p) => <div key={p.id}><span>{p.name.split(" ").slice(0, 4).join(" ")}…</span><span>{tk(p.price)}</span></div>)}
+          {b.items.map((p, i) => <div key={p.id}><span>{p.name.split(" ").slice(0, 4).join(" ")}…</span><span>{tk(p.price * (b.quantities?.[i] ?? 1))}</span></div>)}
           <div className="sub"><span>Bought separately</span><span>{tk(b.total)}</span></div>
           <div className="disc"><span>Bundle discount ({b.pct}%)</span><span>−{tk(b.save)}</span></div>
           <div className="tot"><span>You pay</span><b>{tk(b.price)}</b></div>

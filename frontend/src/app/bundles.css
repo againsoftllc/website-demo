@@ -1,6 +1,14 @@
 /* ===== BUNDLE CARD (home + /bundles) — extends .combo ===== */
 .combo h3 a:hover{color:var(--red)}
-.combo .stack{position:relative;align-self:flex-start}
+/* the photo row never runs out of the card: tiles shrink to share the width (at most 4, see BundleCard) */
+.combo .stack{position:relative;align-self:flex-start;max-width:100%}
+.combo .stack .th{flex:0 1 84px;min-width:0;width:auto;height:auto;aspect-ratio:1}
+.combo .stack .plus{flex:none}
+.stack .th.more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--s-2,#26262b);color:var(--text);border-color:var(--s-1)}
+.stack .th.more b{font-size:20px;font-weight:800;line-height:1}
+.stack .th.more small{font-size:11px;color:var(--muted)}
+.combo ul li.more a{color:var(--red);font-weight:600}
+.combo ul li.more a:hover{text-decoration:underline}
 .stack .th{overflow:hidden;color:#18181b}
 .stack .th .art{width:100%;height:100%}
 .stack .pct{position:absolute;top:-8px;right:-14px;z-index:2;font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;background:var(--red);color:#fff;transform:rotate(6deg)}

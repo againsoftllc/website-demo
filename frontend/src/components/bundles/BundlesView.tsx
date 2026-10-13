@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { tk } from "@/lib/data";
-import { BUNDLES, BUNDLE_TYPES, CUSTOM_MAX, CUSTOM_PLANS, type BundleType } from "@/lib/bundles";
+import { BUNDLE_TYPES, CUSTOM_MAX, CUSTOM_PLANS, type Bundle, type BundleType } from "@/lib/bundles";
 import BundleCard from "./BundleCard";
 
 const SORTS = [["save", "Biggest saving"], ["pct", "Highest % off"], ["price-asc", "Price: Low to High"], ["price-desc", "Price: High to Low"]] as const;
 type Sort = (typeof SORTS)[number][0];
 
-export default function BundlesView() {
+export default function BundlesView({ bundles: BUNDLES }: { bundles: Bundle[] }) {
+  // the usual types first, then any other type the admin used
+  const types = [...BUNDLE_TYPES.filter((t) => BUNDLES.some((b) => b.type === t)), ...new Set(BUNDLES.map((b) => b.type).filter((t) => !BUNDLE_TYPES.includes(t)))];
   const [type, setType] = useState<BundleType | "All">("All");
   const [size, setSize] = useState<0 | 2 | 3>(0);
   const [sort, setSort] = useState<Sort>("save");
@@ -23,7 +25,7 @@ export default function BundlesView() {
       "price-desc": (a, b) => b.price - a.price,
     };
     return r.sort(by[sort]);
-  }, [type, size, sort]);
+  }, [BUNDLES, type, size, sort]);
 
   const totalSave = BUNDLES.reduce((s, b) => s + b.save, 0);
 
@@ -62,7 +64,7 @@ export default function BundlesView() {
 
       <div className="toolbar b-tools">
         <div className="seg" role="tablist" aria-label="Bundle type">
-          {(["All", ...BUNDLE_TYPES] as const).map((t) => (
+          {["All", ...types].map((t) => (
             <button key={t} role="tab" aria-selected={type === t} className={type === t ? "on" : ""} onClick={() => setType(t)}>
               {t}<span>{t === "All" ? BUNDLES.length : BUNDLES.filter((b) => b.type === t).length}</span>
             </button>

@@ -8,7 +8,7 @@ import {
 } from "@/lib/builder";
 import { tk } from "@/lib/data";
 import type { Product, ProductId } from "@/lib/products";
-import { productById } from "@/lib/shop/api";
+import { getReadyBuild, productById, readyBuildParts } from "@/lib/shop/api";
 import { findProduct, remember } from "@/lib/shop/registry";
 import { useCart } from "../cart/CartProvider";
 import ConfirmDialog from "../ConfirmDialog";
@@ -55,8 +55,23 @@ export default function PcBuilder({ slots, initialTab, initialSlot }: { slots?: 
   // restore: a shared ?b= link wins over the build saved in this browser
   useEffect(() => {
     try {
-      const shared = new URLSearchParams(window.location.search).get("b");
-      const saved = localStorage.getItem(KEY);
+      const params = new URLSearchParams(window.location.search);
+      const shared = params.get("b");
+      const ready = params.get("ready");
+      // a Ready Build from the home page: its default parts, each in its slot (the products load below)
+      if (ready && !shared) {
+        void getReadyBuild(ready).then((rb) => {
+          if (!rb) return;
+          const b: Build = {};
+          for (const part of readyBuildParts(rb)) {
+            const slot = SLOTS.find((s) => s.erp === part.slot);
+            if (slot) b[slot.key] = [...(b[slot.key] ?? []), { id: part.productId, qty: 1 }];
+          }
+          setBuild(b);
+          setToast(`${rb.name} loaded — change any part`);
+        });
+      }
+      const saved = ready && !shared ? null : localStorage.getItem(KEY);
       const data = shared ? { build: decodeBuild(shared) } : saved ? JSON.parse(saved) : null;
       if (data) {
         // eslint-disable-next-line react-hooks/set-state-in-effect

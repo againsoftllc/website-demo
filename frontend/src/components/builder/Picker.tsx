@@ -24,7 +24,8 @@ const slotCache = new Map<string, Promise<Product[]>>();
 function loadSlot(s: Slot) {
   let req = slotCache.get(s.erp);
   if (!req) {
-    req = slotProducts(s.erp).catch(() => productsInCategory(s.cat));
+    // (the fallback keeps to in-stock parts too, as AgainERP does with General → hide out-of-stock on)
+    req = slotProducts(s.erp).catch(() => productsInCategory(s.cat).then((items) => items.filter((p) => p.stock === "In stock")));
     req.catch(() => slotCache.delete(s.erp));
     slotCache.set(s.erp, req);
   }

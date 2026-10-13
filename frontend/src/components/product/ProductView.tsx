@@ -8,13 +8,12 @@ import Gallery from "@/components/product/Gallery";
 import InfoTabs from "@/components/product/InfoTabs";
 import CategoryBanner from "@/components/shop/CategoryBanner";
 import { brandBySlug, brandSlug, brandTile, type Brand } from "@/lib/brands";
-import { BUNDLES } from "@/lib/bundles";
 import { specRows } from "@/lib/compare";
 import { tk } from "@/lib/data";
 import TrackProductView from "./TrackProductView";
 import { alsoBought, offerOf, overview, questions, rating, reviews, sku, storeAnswers, summary, variantsOf, warranty } from "@/lib/productInfo";
 import { productLd } from "@/lib/schema";
-import { getBrands, listProducts, media } from "@/lib/shop/api";
+import { getBrands, getBundles, listProducts, media } from "@/lib/shop/api";
 import { callForPrice, catOf, productHref, stockClass, type Product } from "@/lib/products";
 
 /* product page body; routed from src/app/[slug] */
@@ -48,7 +47,7 @@ export default async function ProductView({ p }: { p: Product }) {
   const cat = catOf(p);
   const { avg, count } = rating(p);
   const brand = await brandOf(p);
-  const bundle = p.real ? undefined : BUNDLES.find((b) => b.items.some((x) => x.id === p.id));
+  const bundle = (await getBundles()).find((b) => b.items.some((x) => x.id === p.id));
   const specs: [string, string][] = p.real
     ? (p.specGroups ?? []).flatMap((g) => g.rows)
     : [["Brand", p.brand], ["Model", p.name.replace(p.brand + " ", "")], ...specRows(p), ...(p.options?.Color ? [["Color", p.options.Color] as [string, string]] : []), ["Condition", p.condition], ["Warranty", warranty(p)]];

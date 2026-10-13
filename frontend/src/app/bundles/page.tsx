@@ -3,7 +3,7 @@ import { seo } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { abs, breadcrumbLd, SITE_ID } from "@/lib/schema";
 import BundlesView from "@/components/bundles/BundlesView";
-import { BUNDLES } from "@/lib/bundles";
+import { getBundles } from "@/lib/shop/api";
 
 export const metadata: Metadata = seo({
   alternates: { canonical: "/bundles" },
@@ -11,7 +11,7 @@ export const metadata: Metadata = seo({
   description: "Save more with compatibility-checked CPU, motherboard, RAM and peripheral bundles. Official warranty and 0% EMI.",
 });
 
-const bundlesLd = [
+const bundlesLd = (BUNDLES: Awaited<ReturnType<typeof getBundles>>) => [
   {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -23,11 +23,12 @@ const bundlesLd = [
   breadcrumbLd([["Bundles", "/bundles"]]),
 ];
 
-export default function BundlesPage() {
+export default async function BundlesPage() {
+  const bundles = await getBundles();
   return (
     <>
-      <JsonLd data={bundlesLd} />
-      <BundlesView />
+      <JsonLd data={bundlesLd(bundles)} />
+      <BundlesView bundles={bundles} />
     </>
   );
 }

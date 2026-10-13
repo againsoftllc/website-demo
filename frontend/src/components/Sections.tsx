@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { BUILDS, tk, type IconKey } from "@/lib/data";
+import { tk, type IconKey } from "@/lib/data";
 import { BRAND_LIST, LOGO_BRANDS, brandHref } from "@/lib/brands";
-import { BUNDLES } from "@/lib/bundles";
 import { CATEGORIES } from "@/lib/products";
-import { blogPosts, listProducts, newestProducts } from "@/lib/shop/api";
+import { blogPosts, getBundles, getReadyBuilds, listProducts, newestProducts } from "@/lib/shop/api";
+import ReadyBuildCart from "./builds/ReadyBuildCart";
 import { PostCard } from "./blog/BlogList";
 import BundleCard from "./bundles/BundleCard";
-import { Arrow, Cart, Icon } from "./Icon";
+import { Arrow, Icon } from "./Icon";
 import RailNav from "./RailNav";
 import ProductCard from "./shop/ProductCard";
 
@@ -44,12 +44,14 @@ export async function FeaturedProducts() {
   );
 }
 
-export function Combos() {
+export async function Combos() {
+  const bundles = (await getBundles()).slice(0, 3);
+  if (!bundles.length) return null;
   return (
     <section className="wrap sec">
       <div className="head"><div><span className="eyebrow">Bundle &amp; save</span><h2>Combo Deals</h2><p>একসাথে কিনুন, বেশি সেভ করুন</p></div><Link href="/bundles" className="more-link">All bundles <Arrow /></Link></div>
       <div className="combos" id="combos">
-        {BUNDLES.slice(0, 3).map((b) => <BundleCard key={b.slug} b={b} />)}
+        {bundles.map((b) => <BundleCard key={b.slug} b={b} />)}
       </div>
     </section>
   );
@@ -66,22 +68,50 @@ const Tower = ({ a, b, i }: { a: string; b: string; i: number }) => (
 );
 
 const SPEC_ICONS: IconKey[] = ["cpu", "gpu", "ram", "ssd"];
+/** a ready build's part (AgainERP slot) → its icon */
+const SLOT_ICON: Record<string, IconKey> = {
+  cpu: "cpu", "graphics-card": "gpu", memory: "ram", ssd: "ssd", hdd: "hdd", storage: "ssd", motherboard: "mb",
+  "power-supply": "psu", "cpu-cooler": "cooler", casing: "case",
+};
 
-export function Builds() {
+/* tower art for a build without its own photo */
+const TOWER_COLORS: [string, string][] = [["#E3121B", "#7C3AED"], ["#1D4ED8", "#38BDF8"], ["#E3121B", "#FFB020"], ["#22C55E", "#38BDF8"], ["#A855F7", "#E3121B"], ["#FFB020", "#E3121B"]];
+
+/** the published Ready Builds from AgainERP (admin: Website → PC Builder → Ready Builds); hidden when there are none */
+export async function Builds() {
+  const builds = await getReadyBuilds();
+  if (!builds.length) return null;
   return (
     <section className="wrap sec" id="custom-pc">
       <div className="head"><div><span className="eyebrow">Ready to customize</span><h2>Explore The Best Prebuilt &amp; Custom Gaming PC</h2></div><RailNav id="builds" /></div>
       <div className="rail builds" id="builds">
-        {BUILDS.map((p, i) => (
-          <article key={p[0]} className="pc">
-            <div className="img">{p[6] && <span className="badge">{p[6]}</span>}<Tower a={p[4]} b={p[5]} i={i} /></div>
-            <h3>{p[0]}</h3>
-            <ul className="spec">{p[1].map((x, j) => <li key={`${j}-${x}`}><Icon k={SPEC_ICONS[j]} />{x}</li>)}</ul>
-            <div className="row"><div className="price"><b>{tk(p[2])}</b><s>{tk(p[3])}</s></div><span className="save">Save {tk(p[3] - p[2])}</span></div>
-            <div className="emi">0% EMI from <b>{tk(Math.round(p[2] / 12))}/mo</b></div>
-            <div className="btns"><Link href="/pc-builder" className="btn btn-red">Customize</Link><a className="icon-btn" aria-label="Add to cart"><Cart /></a></div>
-          </article>
-        ))}
+        {builds.map((b, i) => {
+          const price = Math.round(b.totals.final);
+          const old = Math.round(b.totals.regular);
+          const badge = b.tags[0] ?? b.category ?? "";
+          const [c1, c2] = TOWER_COLORS[i % TOWER_COLORS.length];
+          return (
+            <article key={b.id} className="pc">
+              <div className="img">
+                {badge && <span className="badge">{badge}</span>}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {b.images[0] ? <img src={b.images[0]} alt={b.name} loading="lazy" /> : <Tower a={c1} b={c2} i={i} />}
+              </div>
+              <h3>{b.name}</h3>
+              <ul className="spec">
+                {(b.parts ?? b.highlights.map((name) => ({ slot: "", name }))).slice(0, 4).map((x, j) => (
+                  <li key={`${j}-${x.name}`}><Icon k={SLOT_ICON[x.slot] ?? SPEC_ICONS[j]} />{x.name}</li>
+                ))}
+              </ul>
+              <div className="row">
+                <div className="price"><b>{tk(price)}</b>{old > price && <s>{tk(old)}</s>}</div>
+                {old > price && <span className="save">Save {tk(old - price)}</span>}
+              </div>
+              <div className="emi">0% EMI from <b>{tk(Math.round(price / 12))}/mo</b></div>
+              <div className="btns"><Link href={`/pc-builder?ready=${encodeURIComponent(b.slug)}`} className="btn btn-red">Customize</Link><ReadyBuildCart slug={b.slug} name={b.name} /></div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

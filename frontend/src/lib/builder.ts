@@ -175,10 +175,19 @@ export function ddrOf(p: Product): string | undefined {
 
 function formOf(p: Product): string | undefined {
   const t = text(p);
-  if (/\bE-?ATX\b|full tower/i.test(t)) return "E-ATX";
+  if (/\bE-?ATX\b|full[- ]?tower/i.test(t)) return "E-ATX";
   if (/mini[- ]?itx|\bITX\b|\b[ABHXZ]\d{3}I\b/i.test(t)) return "ITX";
-  if (/micro[- ]?atx|\bm-?atx\b|\b[ABHXZ]\d{3}M\b|micro tower|mini tower/i.test(t)) return "mATX";
-  if (/\bATX\b|mid tower/i.test(t)) return "ATX";
+  if (/micro[- ]?atx|\bm-?atx\b|\b[ABHXZ]\d{3}M\b|micro[- ]?tower|mini[- ]?tower/i.test(t)) return "mATX";
+  if (/\bATX\b|mid[- ]?tower/i.test(t)) return "ATX";
+  return undefined;
+}
+/** a case's size: specs list every board it takes ("E-ATX, ATX, Micro-ATX, Mini-ITX"), so the biggest one counts */
+function caseFormOf(p: Product): string | undefined {
+  const t = text(p);
+  if (/\bE-?ATX\b|full[- ]?tower/i.test(t)) return "E-ATX";
+  if (/(?<![-\w])ATX\b|mid[- ]?tower/i.test(t.replace(/micro[- ]?atx|mini[- ]?atx|\bm-?atx\b/gi, ""))) return "ATX";
+  if (/micro[- ]?atx|\bm-?atx\b|micro[- ]?tower|mini[- ]?tower|\b[ABHXZ]\d{3}M\b/i.test(t)) return "mATX";
+  if (/mini[- ]?itx|\bITX\b/i.test(t)) return "ITX";
   return undefined;
 }
 const CASE_FITS: Record<string, string[]> = { "E-ATX": ["E-ATX", "ATX", "mATX", "ITX"], ATX: ["ATX", "mATX", "ITX"], mATX: ["mATX", "ITX"], ITX: ["ITX"] };
@@ -223,11 +232,11 @@ export function clash(b: Build, k: SlotKey, p: Product): string | null {
     if (cpu && differs(socketOf(p), socketOf(cpu))) return `${socketOf(p)} socket — your CPU needs ${socketOf(cpu)}`;
     const d = ram[0] && ddrOf(ram[0]);
     if (differs(ddrOf(p), d)) return `${ddrOf(p)} board — your memory is ${d}`;
-    const f = chassis && formOf(chassis);
+    const f = chassis && caseFormOf(chassis);
     if (f && formOf(p) && !CASE_FITS[f]?.includes(formOf(p)!)) return `${formOf(p)} won't fit your ${f} case`;
   }
   if (k === "memory" && mb && differs(ddrOf(p), ddrOf(mb))) return `${ddrOf(p)} — your motherboard needs ${ddrOf(mb)}`;
-  if (k === "chassis" && mb && formOf(p) && formOf(mb) && !CASE_FITS[formOf(p)!]?.includes(formOf(mb)!)) return `${formOf(p)} case can't hold your ${formOf(mb)} board`;
+  if (k === "chassis" && mb && caseFormOf(p) && formOf(mb) && !CASE_FITS[caseFormOf(p)!]?.includes(formOf(mb)!)) return `${caseFormOf(p)} case can't hold your ${formOf(mb)} board`;
   if (k === "psu") {
     const { recommended } = power(b);
     if (wattOf(p) && wattOf(p) < recommended) return `${wattOf(p)}W is below the ${recommended}W this build needs`;
@@ -257,7 +266,7 @@ export function checks(b: Build): Check[] {
       : { level: "warn", msg: "Couldn't confirm the memory type — please check the specs" });
   }
   if (mb && chassis) {
-    const [c, m] = [formOf(chassis), formOf(mb)];
+    const [c, m] = [caseFormOf(chassis), formOf(mb)];
     out.push(!c || !m ? { level: "warn", msg: "Couldn't confirm the motherboard fits the case — please check the specs" }
       : CASE_FITS[c]?.includes(m) ? { level: "ok", msg: `${m} motherboard fits the ${c} case` }
       : { level: "error", msg: `${m} motherboard doesn't fit a ${c} case` });

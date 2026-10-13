@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { CUSTOM_PLANS, GIFTS, customBundle, customCode, fitGifts, giftById, giftsFor, planFor, type Gift } from "@/lib/bundles";
+import { useEffect, useState } from "react";
+import { CUSTOM_PLANS, GIFTS, customBundle, customCode, fitGifts, giftById, giftsFor, linkIds, planFor, type Gift } from "@/lib/bundles";
 import { ic, tk } from "@/lib/data";
-import { CATEGORIES, PRODUCTS, catBySlug, numId, productById, productHref, stockClass, type Product } from "@/lib/products";
+import { productHref, stockClass, type Product } from "@/lib/products";
+import { listProducts } from "@/lib/shop/api";
+import { findProduct, remember } from "@/lib/shop/registry";
 import { useCart } from "../cart/CartProvider";
 import ProductArt from "../shop/ProductArt";
 import RailNav from "../RailNav";
@@ -16,11 +18,17 @@ function GiftArt({ gift }: { gift: Gift }) {
   return <svg className="gift-art" viewBox="0 0 24 24" aria-hidden dangerouslySetInnerHTML={{ __html: ic[gift.icon] }} />;
 }
 
-export default function BundleCreator({ initialIds, initialSize, initialGifts, initialName, shared }: { initialIds: number[]; initialSize: number; initialGifts: string[]; initialName: string; shared: boolean }) {
+/** Build-your-own bundle from the shop's real catalogue (AgainERP): search and category tabs over the products, a plan
+    (2–4 products) for the discount and the free gifts, and a link that is the bundle (?items=<product numbers>). */
+export default function BundleCreator({ initialProducts, categories, initialSize, initialGifts, initialName, shared }: {
+  initialProducts: Product[]; categories: { slug: string; name: string }[]; initialSize: number; initialGifts: string[]; initialName: string; shared: boolean;
+}) {
   const router = useRouter();
   const { addBundle, setDrawer } = useCart();
+  // the browser keeps the products it has seen, so the bundle (and the cart) can find them by id
+  const [initialIds] = useState(() => { remember(...initialProducts); return initialProducts.map((p) => String(p.id)); });
   const [size, setSize] = useState(initialSize);
-  const [ids, setIds] = useState<number[]>(initialIds);
+  const [ids, setIds] = useState<string[]>(initialIds);
   const [gifts, setGifts] = useState<string[]>(() => fitGifts(initialGifts, planFor(initialSize)!));
   const [name, setName] = useState(initialName);
   const [q, setQ] = useState("");
@@ -31,7 +39,7 @@ export default function BundleCreator({ initialIds, initialSize, initialGifts, i
   const [origin, setOrigin] = useState("");
 
   const plan = planFor(size)!;
-  const items = ids.map((id) => productById.get(id)!);
+  const items = ids.map((id) => findProduct(id)).filter((p): p is Product => !!p);
   const bundle = ids.length === size ? customBundle(ids, gifts) : null;
   const chosen = gifts.map((id) => giftById.get(id)!);
   const giftsReady = gifts.length === plan.picks;
@@ -42,7 +50,7 @@ export default function BundleCreator({ initialIds, initialSize, initialGifts, i
   const full = left <= 0;
 
   // the address bar is the bundle: sharing = copying the URL
-  const query = `size=${size}${ids.length ? `&items=${ids.join(",")}` : ""}&gifts=${gifts.join(",")}${name.trim() ? `&name=${encodeURIComponent(name.trim())}` : ""}`;
+  const query = `size=${size}${ids.length ? `&items=${linkIds(ids)}` : ""}&gifts=${gifts.join(",")}${name.trim() ? `&name=${encodeURIComponent(name.trim())}` : ""}`;
   useEffect(() => {
     window.history.replaceState(null, "", `?${query}`);
     setOrigin(window.location.origin); // eslint-disable-line react-hooks/set-state-in-effect
@@ -52,18 +60,31 @@ export default function BundleCreator({ initialIds, initialSize, initialGifts, i
   const link = `${origin}/bundles/create?${query}`;
   const shareText = `${name.trim() || "My custom bundle"}: ${size} products for ${bundle ? tk(bundle.price) : ""} + free ${chosen.map((g) => g.name).join(" & ")} at Ultra Technology`;
 
-  const results = useMemo(() => {
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return PRODUCTS.filter((p) => (cat === "all" || p.cat === cat) && words.every((w) => `${p.name} ${p.brand} ${catBySlug(p.cat)?.name}`.toLowerCase().includes(w)))
-      .sort((a, b) => +(a.stock === "Out of stock") - +(b.stock === "Out of stock"));
-  }, [q, cat]);
+  // the catalogue: what's searched in the chosen category, in stock first, a page at a time
+  const [results, setResults] = useState<Product[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      setLoading(true);
+      listProducts({ search: q.trim() || undefined, category: cat === "all" ? undefined : cat, sort: "availability", perPage: limit }, { signal: ctl.signal })
+        .then((r) => { setResults(r.items); setTotal(r.total); setLoading(false); })
+        .catch(() => { if (!ctl.signal.aborted) { setResults([]); setTotal(0); setLoading(false); } });
+    }, q ? 250 : 0);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [q, cat, limit]);
 
   // switching to a smaller plan keeps the first products that still fit
   const choosePlan = (n: number) => { setSize(n); setIds((cur) => cur.slice(0, n)); setGifts((g) => fitGifts(g, planFor(n)!)); setShare(false); };
   // picking past the limit swaps out the oldest choice
   const toggleGift = (id: string) => setGifts((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id].slice(-plan.picks)));
-  const toggle = (p: Product) => setIds((cur) => (cur.includes(numId(p)) ? cur.filter((x) => x !== numId(p)) : cur.length < size ? [...cur, numId(p)] : cur));
-  const remove = (id: number) => setIds((cur) => cur.filter((x) => x !== id));
+  const toggle = (p: Product) => {
+    const id = String(p.id);
+    remember(p);
+    setIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length < size ? [...cur, id] : cur));
+  };
+  const remove = (id: string) => setIds((cur) => cur.filter((x) => x !== id));
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); } catch { window.prompt("Copy this link:", link); }
@@ -149,9 +170,9 @@ export default function BundleCreator({ initialIds, initialSize, initialGifts, i
                   {i > 0 && <span className="plus" aria-hidden>+</span>}
                   {p ? (
                     <>
-                      <button className="cb-x" onClick={() => remove(numId(p))} aria-label={`Remove ${p.name}`}><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+                      <button className="cb-x" onClick={() => remove(String(p.id))} aria-label={`Remove ${p.name}`}><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
                       <Link href={productHref(p)} className="cb-img"><ProductArt p={p} /></Link>
-                      <span className="cb-cat">{catBySlug(p.cat)?.name}</span>
+                      <span className="cb-cat">{p.catName}</span>
                       <b title={p.name}>{p.name}</b>
                       <em>{tk(p.price)}</em>
                     </>
@@ -188,22 +209,24 @@ export default function BundleCreator({ initialIds, initialSize, initialGifts, i
               </div>
             </div>
             <div className="cb-cats" role="tablist" aria-label="Category">
-              {[{ slug: "all", name: "All" }, ...CATEGORIES].map((c) => (
+              {[{ slug: "all", name: "All" }, ...categories].map((c) => (
                 <button key={c.slug} role="tab" aria-selected={cat === c.slug} className={cat === c.slug ? "on" : ""} onClick={() => { setCat(c.slug); setLimit(PAGE); }}>{c.name}</button>
               ))}
             </div>
 
-            {results.length ? (
+            {loading && !results.length ? (
+              <div className="empty"><b>Loading products…</b></div>
+            ) : results.length ? (
               <ul className="cb-list">
-                {results.slice(0, limit).map((p) => {
-                  const on = ids.includes(numId(p));
+                {results.map((p) => {
+                  const on = ids.includes(String(p.id));
                   const out = p.stock === "Out of stock";
                   return (
                     <li key={p.id} className={on ? "on" : ""}>
                       <span className="thumb"><ProductArt p={p} /></span>
                       <span className="cb-t">
                         <b>{p.name}</b>
-                        <small>{catBySlug(p.cat)?.name} · <i className={`stk ${stockClass(p.stock)}`}>{p.stock}</i></small>
+                        <small>{p.catName ? `${p.catName} · ` : ""}<i className={`stk ${stockClass(p.stock)}`}>{p.stock}</i></small>
                       </span>
                       <span className="cb-p"><b>{tk(p.price)}</b>{p.old && <s>{tk(p.old)}</s>}</span>
                       <button className={`btn ${on ? "btn-line" : "btn-red"}`} disabled={out || (!on && full)} onClick={() => toggle(p)}
@@ -217,7 +240,7 @@ export default function BundleCreator({ initialIds, initialSize, initialGifts, i
             ) : (
               <div className="empty"><b>No products match</b><p>Try another search or category.</p></div>
             )}
-            {results.length > limit && <button className="btn btn-line cb-more" onClick={() => setLimit((l) => l + PAGE)}>Show more ({results.length - limit} left)</button>}
+            {total > results.length && <button className="btn btn-line cb-more" disabled={loading} onClick={() => setLimit((l) => l + PAGE)}>{loading ? "Loading…" : `Show more (${total - results.length} left)`}</button>}
           </section>
         </div>
 

@@ -127,7 +127,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
         const [, variantId] = l.key.slice(2).split("~");
         return [{ itemId: String(l.product.id), variantId, qty: l.qty }];
       }
-      if (l.bundle) return l.bundle.items.map((p) => ({ itemId: String(p.id), qty: l.qty }));
+      if (l.bundle) return l.bundle.items.map((p, i) => ({ itemId: String(p.id), qty: l.qty * (l.bundle!.quantities?.[i] ?? 1) }));
       return [];
     });
     const extras = [

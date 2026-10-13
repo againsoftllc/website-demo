@@ -12,11 +12,14 @@
      GET /resolve/{slug}                      is a flat /{slug} a product, a category or a brand?
      GET /categories?channel=catalog          category tree
      GET /brands?channel=catalog
+     GET /configurator/ready-builds · /{slug}   published ready builds (admin: Website → PC Builder → Ready Builds)
+     GET /bundles · /bundles/{slug}           published bundles with their products (admin: Website → Bundles)
      GET /configurator/profiles/pc-builder   the PC builder's slots (admin: Website → PC Builder)
      GET /configurator/profiles/pc-builder/categories/{slot}/listing   a slot's products, as the admin set it up */
 
 import type { Post } from "../blog";
 import type { ErpSlot } from "../builder";
+import type { Bundle } from "../bundles";
 import type { Product, ProductVariant, SpecGroup, Stock } from "../products";
 
 /** where server code reaches the API; the browser always goes through this site's /api/v1 proxy */
@@ -245,6 +248,77 @@ export async function findLegacyImage(path: string): Promise<string | null> {
 export type ApiMenuItem = { id: string; label: string; href: string; children: ApiMenuItem[] };
 
 /** a menu the admin manages under Website → Menus, by slot ("header.primary", "footer.links" …); null when unset */
+/* ---------- ready builds (admin: Website → PC Builder → Ready Builds) ---------- */
+
+export type ReadyBuildCard = {
+  id: string; name: string; slug: string; category: string | null; tags: string[]; fps_label: string | null;
+  images: string[]; highlights: string[];
+  /** the parts the card names (CPU, GPU, RAM, storage first), with their slot */
+  parts?: { slot: string; name: string }[];
+  /** regular = the parts at their own prices; final = what the customer pays */
+  totals: { regular: number; price: number; discount: number; final: number };
+};
+export type ReadyBuildDetail = ReadyBuildCard & {
+  slots: { category_slug: string; category_name: string; mode: string; items: { product_id: string; name: string; price: number; is_default: boolean }[] }[];
+};
+
+/** the published ready builds (PC Builder profile); [] when unreachable */
+export async function getReadyBuilds(): Promise<ReadyBuildCard[]> {
+  try {
+    return (await get<{ data: ReadyBuildCard[] }>("/configurator/ready-builds")).data;
+  } catch {
+    return [];
+  }
+}
+
+/** one published ready build with its parts (each slot's default first), or null */
+export async function getReadyBuild(slug: string): Promise<ReadyBuildDetail | null> {
+  try {
+    return (await get<{ data: ReadyBuildDetail }>(`/configurator/ready-builds/${encodeURIComponent(slug)}`)).data;
+  } catch {
+    return null;
+  }
+}
+
+/** a ready build's parts as picked by default: one product per shown slot */
+export const readyBuildParts = (b: ReadyBuildDetail) =>
+  b.slots
+    .filter((s) => s.mode !== "hidden" && s.items.length)
+    .map((s) => ({ slot: s.category_slug, productId: (s.items.find((i) => i.is_default) ?? s.items[0]).product_id }));
+
+/* ---------- bundles (admin: Website → Bundles) ---------- */
+
+type ApiBundle = {
+  slug: string; name: string; tagline: string; type: string; thumbnail: string | null;
+  items: (ApiListProduct & { quantity: number })[];
+  total: number; price: number; save: number; pct: number; stock_status: string;
+};
+
+const toBundle = (b: ApiBundle): Bundle => ({
+  slug: b.slug, name: b.name, tagline: b.tagline, type: b.type || "General",
+  items: b.items.map(toProduct), quantities: b.items.map((i) => i.quantity || 1),
+  total: Math.round(b.total), price: Math.round(b.price), save: Math.round(b.save), pct: b.pct,
+  stock: stockOf(b.stock_status),
+});
+
+/** the published bundles (only those whose products are all on the website); [] when unreachable */
+export async function getBundles(): Promise<Bundle[]> {
+  try {
+    return (await get<{ data: ApiBundle[] }>("/bundles")).data.map(toBundle);
+  } catch {
+    return [];
+  }
+}
+
+/** one published bundle, or null */
+export async function getBundle(slug: string): Promise<Bundle | null> {
+  try {
+    return toBundle((await get<{ data: ApiBundle }>(`/bundles/${encodeURIComponent(slug)}`)).data);
+  } catch {
+    return null;
+  }
+}
+
 /** the PC Builder's slots as set in the admin (Website → PC Builder → Tabs & Slots); null when unreachable */
 export async function getBuilderSlots(): Promise<ErpSlot[] | null> {
   try {

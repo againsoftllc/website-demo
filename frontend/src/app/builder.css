@@ -253,9 +253,28 @@ body:has(.pcb-bg) .fab{bottom:calc(var(--float-b) + 52px + 12px)}
  .pcb-bar .pcb-actions{display:none}.pcb-actions-m{display:flex;justify-content:space-between;margin:0 2px var(--s3)}
  .pcb-tabs button{padding:0 12px;font-size:13px}
  .pk-list.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
- .ov-row{grid-template-columns:64px 1fr;padding:var(--s3)}.ov-slot .slot-art{width:44px;height:44px}.ov-slot>span:last-child{font-size:9px}
- .ov-add{grid-column:2;justify-self:start}
- .ov-pick{grid-template-columns:48px 1fr auto}.ov-pick .thumb{width:48px;height:48px}.ov-price{grid-column:2}.ov-price{justify-items:start}
+ /* overview on phones (as builder.wootware.co.za): the slot name as a heading, the product's own photo beside its
+    name, the stock line between dashed rules, then remove (left) and the price (right) — no slot picture */
+ .ov-row{grid-template-columns:1fr;gap:var(--s3);padding:var(--s4)}
+ .ov-slot{display:block;padding:0;justify-self:start;color:var(--muted)}.ov-row.has .ov-slot{color:var(--muted)}
+ .ov-slot .slot-art{display:none}
+ .ov-slot>span:last-child{font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;text-align:left;text-decoration:underline 1px;text-decoration-color:var(--line);text-underline-offset:6px}
+ .ov-pick{grid-template-columns:76px 1fr;grid-template-areas:"img name" "stk stk" "rm price";gap:var(--s3) var(--s4);align-items:start}
+ .ov-pick .thumb{grid-area:img;width:76px;height:76px}
+ .ov-name{display:contents}
+ .ov-name b{grid-area:name;font-size:17px;font-weight:800;line-height:1.3;align-self:center}
+ .ov-name>span{grid-area:stk;padding:10px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);font-size:13px}
+ .ov-pick .rm{grid-area:rm;align-self:end;justify-self:start}
+ .ov-price{grid-area:price;justify-items:end;align-self:end}
+ .ov-price b{font-size:24px}
+ .ov-pick+.ov-pick{padding-top:var(--s3);border-top:1px solid var(--line)}
+ .ov-add{justify-self:end;height:36px}
+ /* a filled slot: Change / Add sits beside the bin, on the price's row, instead of a row of its own */
+ .ov-row.has{position:relative}
+ .ov-row.has .ov-add{position:absolute;left:calc(var(--s4) + 40px);bottom:var(--s4);height:34px;padding:0 14px}
+ .ov-pick{row-gap:var(--s2)}
+ .ov-pick .rm{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r)}
+ .ov-price{gap:0;min-height:34px}
  .ov-checks ul{grid-template-columns:1fr}
  .pk-row{grid-template-columns:84px 1fr;gap:var(--s3);padding:var(--s3)}
  .pk-buy{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}.pk-buy s{margin:0}

@@ -4,7 +4,7 @@
 import { bannersFor } from "../banners";
 import { POSTS } from "../blog";
 import { SLOTS, type Build } from "../builder";
-import { BUNDLES, CUSTOM_PLANS, GIFTS } from "../bundles";
+import { CUSTOM_PLANS, GIFTS } from "../bundles";
 import { EMI_MIN } from "../checkout";
 import { specRows } from "../compare";
 import { BANNERS, BUILDS, FAQ } from "../data";
@@ -14,7 +14,6 @@ import { MENU_SETTINGS } from "../menu";
 import { SOCIAL_LINKS } from "../socials";
 import type { Collection, Key, Singleton } from "./api";
 import { slugify } from "./format";
-import { themeFor } from "./themes";
 import type { AdminBanner, AdminBuild, AdminBundle, AdminCategory, AdminFaq, AdminPost, AdminProduct, BundleRules, FaqCat, Socials } from "./types";
 
 export function toAdminProduct(p: Product): AdminProduct {
@@ -99,12 +98,8 @@ export const db = {
   bundles: collection<AdminBundle, string>({
     name: "bundles", path: "/bundles", noun: "bundle",
     key: (b) => b.slug,
-    seed: () => BUNDLES.map((b, i) => ({
-      slug: b.slug, name: b.name, tagline: b.tagline, type: b.type,
-      theme: themeFor(b.items.map((p) => p.cat), b.type).id,
-      items: b.items.map(numId), pct: b.pct, gifts: [], badge: "",
-      startsAt: "", endsAt: "", featured: i < 3, status: "active",
-    })),
+    // the shop's bundles are made in AgainERP (Website → Bundles); this demo list starts empty
+    seed: () => [],
   }),
 
   builds: collection<AdminBuild, string>({

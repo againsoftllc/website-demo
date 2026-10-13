@@ -1,5 +1,4 @@
-import { BUNDLES } from "./bundles";
-import { blogCategories, blogPosts, getBrands, getCategories, listProducts, type ApiCategory } from "./shop/api";
+import { blogCategories, blogPosts, getBrands, getBundles, getCategories, listProducts, type ApiCategory } from "./shop/api";
 
 /* XML sitemaps: /sitemap.xml is an index pointing at one file per kind under /sitemaps/.
    Products, categories and brands are the real catalogue (AgainERP API), at their flat /{slug} URLs.
@@ -60,7 +59,7 @@ const flatten = (nodes: ApiCategory[]): ApiCategory[] => nodes.flatMap((c) => [c
 export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
   product: async () => [
     ...(await productSlugs()).map(({ slug, image }) => ({ path: `/${slug}`, freq: "daily" as const, priority: 0.8, image })),
-    ...BUNDLES.map((b) => ({ path: `/bundles/${b.slug}`, freq: "weekly" as const, priority: 0.7 })),
+    ...(await getBundles()).map((b) => ({ path: `/bundles/${b.slug}`, freq: "weekly" as const, priority: 0.7 })),
   ],
   category: async () => [
     { path: "/all", freq: "daily", priority: 0.8 },

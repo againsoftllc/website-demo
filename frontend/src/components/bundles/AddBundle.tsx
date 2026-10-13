@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { rememberBundles, type Bundle } from "@/lib/bundles";
+import { remember } from "@/lib/shop/registry";
 import { useCart } from "../cart/CartProvider";
 import Qty from "../cart/Qty";
 
@@ -14,8 +16,15 @@ const Tick = () => <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" /></svg>;
  * icon: compact cart-icon button (cards).
  * default: quantity + "Add bundle to cart" + "Buy now" (detail page).
  */
-export default function AddBundle({ slug, icon, disabled }: { slug: string; icon?: boolean; disabled?: boolean }) {
-  const { addBundle, lines, setDrawer } = useCart();
+export default function AddBundle({ bundle, icon, disabled }: { bundle: Bundle; icon?: boolean; disabled?: boolean }) {
+  const { addBundle: addToCart, lines, setDrawer } = useCart();
+  const slug = bundle.slug;
+  // the cart finds the bundle (and its products) by slug, also after a reload
+  const addBundle = (s: string, qty?: number) => {
+    rememberBundles(bundle);
+    remember(...bundle.items);
+    addToCart(s, qty);
+  };
   const router = useRouter();
   const [added, setAdded] = useState(false);
   const [qty, setQty] = useState(1);
