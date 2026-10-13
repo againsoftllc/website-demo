@@ -12,7 +12,8 @@
      GET /resolve/{slug}                      is a flat /{slug} a product, a category or a brand?
      GET /categories?channel=catalog          category tree
      GET /brands?channel=catalog
-     GET /configurator/profiles/pc-builder   the PC builder's slots (admin: Website → PC Builder) */
+     GET /configurator/profiles/pc-builder   the PC builder's slots (admin: Website → PC Builder)
+     GET /configurator/profiles/pc-builder/categories/{slot}/listing   a slot's products, as the admin set it up */
 
 import type { Post } from "../blog";
 import type { ErpSlot } from "../builder";
@@ -163,6 +164,15 @@ export async function productsInCategory(slug: string, max = 1200) {
   const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => listProducts({ category: slug, perPage: per, page: i + 2 })));
   const seen = new Set<string | number>();
   return [first, ...rest].flatMap((r) => r.items).filter((p) => !seen.has(p.id) && !!seen.add(p.id));
+}
+
+/** a PC builder slot's products as the admin set the slot up (Website → PC Builder → Tabs & Slots: category or
+    attribute profile, identifying filter, Include / Exclude) — one request, same shape as a product list */
+export async function slotProducts(erpSlot: string, profile = "pc-builder") {
+  const res = await get<{ data: ApiListProduct[] }>(
+    `/configurator/profiles/${encodeURIComponent(profile)}/categories/${encodeURIComponent(erpSlot)}/listing`,
+  );
+  return res.data.map(toProduct);
 }
 
 /** one product by its API id ("oc-prod-123"), or null */

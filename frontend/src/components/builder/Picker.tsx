@@ -6,7 +6,7 @@ import { SLOTS, clash, pickedIn, slotByKey, type Slot, type SlotKey, type Tab } 
 import { ic, tk } from "@/lib/data";
 import { numId, productHref, stockClass, type Product } from "@/lib/products";
 import { lockScroll } from "@/lib/scrollLock";
-import { getFacets, productsInCategory, type Facets } from "@/lib/shop/api";
+import { getFacets, productsInCategory, slotProducts, type Facets } from "@/lib/shop/api";
 import CompareButton from "../compare/CompareButton";
 import ProductArt from "../shop/ProductArt";
 import { PartRowsSkeleton } from "./Skeleton";
@@ -18,14 +18,15 @@ type Sort = (typeof SORTS)[number][0];
 
 export type View = "list" | "grid";
 
-/* a slot's products: its whole store category from the catalogue API, loaded once per visit */
+/* a slot's products as the admin set the slot up in AgainERP (Website → PC Builder: category or attribute profile,
+   identifying filter, Include / Exclude); its whole store category if that can't be reached. Loaded once per visit. */
 const slotCache = new Map<string, Promise<Product[]>>();
 function loadSlot(s: Slot) {
-  let req = slotCache.get(s.cat);
+  let req = slotCache.get(s.erp);
   if (!req) {
-    req = productsInCategory(s.cat);
-    req.catch(() => slotCache.delete(s.cat));
-    slotCache.set(s.cat, req);
+    req = slotProducts(s.erp).catch(() => productsInCategory(s.cat));
+    req.catch(() => slotCache.delete(s.erp));
+    slotCache.set(s.erp, req);
   }
   return req.then((items) => (s.only ? items.filter(s.only) : items));
 }
