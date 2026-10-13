@@ -458,3 +458,5 @@ nav.cat:hover{transform:none;border-color:var(--line)}
 .nf-cats a:hover{background:var(--red-soft);color:var(--red)}
 .nf-help{font-size:13px;color:var(--dim)}.nf-help a{color:var(--red);font-weight:700}
 @media (max-width:520px){.nf-search .btn{padding:0 14px}.nf-acts .btn{flex:1}}
+/* checkout: the shop couldn't take the order (shown under the confirm button) */
+.co-submit-err{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--red-soft);color:var(--red);font-size:13px;font-weight:600}

@@ -150,3 +150,63 @@ export const fetchPayments = () => call<{ data: AccountPayment[] }>("/account/pa
 
 /** "01712345678" → valid Bangladeshi mobile number (also +88 / 88 prefixed) */
 export const isBdMobile = (v: string) => /^(?:\+?88)?01[3-9]\d{8}$/.test(v.replace(/[\s-]/g, ""));
+
+/* ── checkout ───────────────────────────────────────────────────────────── */
+
+export type OrderLine = { itemId: string; variantId?: string; qty: number };
+export type PlaceOrderInput = {
+  lines: OrderLine[];
+  name: string;
+  phone: string;
+  email?: string;
+  address: string;
+  district: string;
+  /** a different delivery address */
+  shipping?: { address: string; district: string };
+  shippingMethod: "standard" | "express" | "pickup";
+  paymentMethod: string;
+  couponCode?: string;
+  notes?: string;
+};
+export type PlacedOrder = { id: string; order_number: string; grand_total: number | string; payment_method: string };
+
+/** Places the order in AgainERP: the lines go into a fresh shop cart, then checkout turns it into a webshop
+    order + sales order (admin: Website → Sales → Orders) for the signed-in customer, or a guest matched by
+    phone / email. */
+export async function placeOrder(input: PlaceOrderInput): Promise<PlacedOrder> {
+  let cartToken = "";
+  for (const line of input.lines) {
+    const res = await call<{ data: { cart_token: string } }>("/cart/items", {
+      method: "POST",
+      headers: cartToken ? { "X-Cart-Token": cartToken } : {},
+      body: JSON.stringify({ item_id: line.itemId, variant_id: line.variantId, quantity: line.qty }),
+    });
+    cartToken = res.data.cart_token;
+  }
+  const [first, ...rest] = input.name.trim().split(/\s+/);
+  const res = await call<{ data: PlacedOrder }>(
+    "/checkout",
+    {
+      method: "POST",
+      headers: { "X-Cart-Token": cartToken },
+      body: JSON.stringify({
+        first_name: first,
+        last_name: rest.join(" "),
+        phone: input.phone.replace(/[\s-]/g, ""),
+        email: input.email?.trim() || "",
+        address: input.address,
+        district: input.district,
+        billing_same_as_shipping: !input.shipping,
+        ...(input.shipping
+          ? { shipping_address: input.shipping.address, shipping_city: input.shipping.district, shipping_region: input.shipping.district }
+          : {}),
+        shipping_method: input.shippingMethod,
+        payment_method: input.paymentMethod,
+        coupon_code: input.couponCode || undefined,
+        notes: input.notes || undefined,
+      }),
+    },
+    true,
+  );
+  return res.data;
+}

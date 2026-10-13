@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { COUPONS, DISTRICTS, GIFTS, ORDERS_KEY, PAYMENTS, SHIPPING, discountFor, shipFor, type Order, type PayKey, type ShipKey } from "@/lib/checkout";
+import { COUPONS, DISTRICTS, GIFTS, PAYMENTS, SHIPPING, discountFor, shipFor, type Order, type PayKey, type ShipKey } from "@/lib/checkout";
+import { placeOrder, type OrderLine } from "@/lib/account";
 import { tk } from "@/lib/data";
 import { useAuth } from "../auth/AuthProvider";
 import { lineItems, useCart } from "../cart/CartProvider";
@@ -118,29 +119,62 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
       return;
     }
     setBusy(true);
-    setTimeout(() => {
-      const order: Order = {
-        id: `UT-${Date.now().toString(36).toUpperCase().slice(-6)}`,
-        date: new Date().toISOString(),
-        name: f.name.trim(),
-        email: (user?.email ?? f.email.trim()) || undefined,
-        status: "pending",
-        paid: false,
-        phone: f.phone,
-        total,
-        items: lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })),
-        ship: shipEff,
-        pay: payEff,
-      };
-      try { localStorage.setItem(ORDERS_KEY, JSON.stringify([order, ...JSON.parse(localStorage.getItem(ORDERS_KEY) ?? "[]")].slice(0, 20))); } catch {}
-      // the buyer's contact makes the Conversions API match better (sent hashed)
-      setTrackingUser({ email: order.email, phone: order.phone, name: order.name });
-      track("Purchase", { orderId: order.id, items: lineItems(lines), value: total });
-      clear();
-      setPlaced(order);
-      setBusy(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 900);
+    setErrs({});
+    // the order goes to AgainERP: a webshop order + sales order the team sees in the admin, and in the
+    // customer's account (signed in, or matched by phone / email)
+    const orderLines: OrderLine[] = lines.flatMap((l): OrderLine[] => {
+      if (l.product) {
+        const [, variantId] = l.key.slice(2).split("~");
+        return [{ itemId: String(l.product.id), variantId, qty: l.qty }];
+      }
+      if (l.bundle) return l.bundle.items.map((p) => ({ itemId: String(p.id), qty: l.qty }));
+      return [];
+    });
+    const extras = [
+      ...lines.filter((l) => l.service).map((l) => `Service: ${l.name} × ${l.qty}`),
+      ...lines.filter((l) => l.bundle).map((l) => `Bundle: ${l.name} × ${l.qty}`),
+      gift ? `Gift certificate: ${gift}` : "",
+      payEff === "online" ? "Wants to pay online (card / bKash / Nagad) — send a payment link" : "",
+      comment.trim(),
+    ].filter(Boolean);
+    void placeOrder({
+      lines: orderLines,
+      name: f.name.trim(),
+      phone: f.phone,
+      email: (user?.email || f.email.trim()) || undefined,
+      address: f.address.trim(),
+      district: f.region,
+      shipping: f.same ? undefined : { address: f.dAddress.trim(), district: f.dRegion },
+      shippingMethod: "standard",
+      paymentMethod: payEff === "cod" ? "cod" : "bank",
+      couponCode: coupon || undefined,
+      notes: extras.join(" · ") || undefined,
+    })
+      .then((res) => {
+        const order: Order = {
+          id: res.order_number,
+          date: new Date().toISOString(),
+          name: f.name.trim(),
+          email: (user?.email || f.email.trim()) || undefined,
+          status: "pending",
+          paid: false,
+          phone: f.phone,
+          total: Number(res.grand_total) || total,
+          items: lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })),
+          ship: shipEff,
+          pay: payEff,
+        };
+        // the buyer's contact makes the Conversions API match better (sent hashed)
+        setTrackingUser({ email: order.email, phone: order.phone, name: order.name });
+        track("Purchase", { orderId: order.id, items: lineItems(lines), value: order.total });
+        clear();
+        setPlaced(order);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      })
+      .catch((err) => {
+        setErrs({ submit: err instanceof Error ? err.message : "Couldn't place the order — please try again or call us." });
+      })
+      .finally(() => setBusy(false));
   };
 
   const exclude = useMemo(() => lines.flatMap((l) => (l.product ? [l.product.id] : l.bundle ? l.bundle.items.map((p) => p.id) : [])), [lines]);
@@ -160,7 +194,10 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
             {placed.items.map((i, n) => <li key={`${n}-${i.name}`}><span>{i.qty} × {i.name}</span><b>{tk(i.price * i.qty)}</b></li>)}
             <li className="tot"><span>Total · {PAYMENTS[placed.pay].label} · {SHIPPING[placed.ship].label}</span><b>{tk(placed.total)}</b></li>
           </ul>
-          <p className="co-demo">This is a demo store — no payment was taken.</p>
+          <p className="co-demo">
+            {placed.pay === "cod" ? "Pay in cash when your order arrives." : "We'll send you a secure payment link when we confirm your order."}
+            {user ? <> Track it any time in <Link href="/account?tab=orders">My orders</Link>.</> : null}
+          </p>
           <div className="co-done-btns"><Link href="/" className="btn btn-line">Back to home</Link><Link href="/all" className="btn btn-red">Continue shopping</Link></div>
         </div>
       </div>
@@ -323,6 +360,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
               <button className="btn btn-red co-confirm" onClick={confirm} disabled={busy}>
                 {busy ? <span className="spin" /> : <>Confirm order · {tk(total)}</>}
               </button>
+              {errs.submit && <p className="co-submit-err" role="alert">{errs.submit}</p>}
             </Card>
           </div>
         </div>
