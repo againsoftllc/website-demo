@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { COUPONS, DISTRICTS, GIFTS, PAYMENTS, SHIPPING, discountFor, shipFor, type Order, type PayKey, type ShipKey } from "@/lib/checkout";
-import { placeOrder, type OrderLine } from "@/lib/account";
+import { placeOrder, sslcommerzAvailable, startSslcommerz, type OrderLine } from "@/lib/account";
 import { tk } from "@/lib/data";
 import { useAuth } from "../auth/AuthProvider";
 import { lineItems, useCart } from "../cart/CartProvider";
@@ -52,6 +52,12 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [placed, setPlaced] = useState<Order | null>(null);
+  // online payment goes through SSLCOMMERZ when its plugin is on; otherwise the team sends a payment link
+  const [sslOk, setSslOk] = useState(false);
+  const [payNote, setPayNote] = useState("");
+  useEffect(() => {
+    sslcommerzAvailable().then(setSslOk).catch(() => setSslOk(false));
+  }, []);
 
   // Meta InitiateCheckout / GA4 begin_checkout once the saved cart is known
   const checkoutTracked = useRef(false);
@@ -134,7 +140,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
       ...lines.filter((l) => l.service).map((l) => `Service: ${l.name} × ${l.qty}`),
       ...lines.filter((l) => l.bundle).map((l) => `Bundle: ${l.name} × ${l.qty}`),
       gift ? `Gift certificate: ${gift}` : "",
-      payEff === "online" ? "Wants to pay online (card / bKash / Nagad) — send a payment link" : "",
+      payEff === "online" && !sslOk ? "Wants to pay online (card / bKash / Nagad) — send a payment link" : "",
       comment.trim(),
     ].filter(Boolean);
     void placeOrder({
@@ -146,7 +152,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
       district: f.region,
       shipping: f.same ? undefined : { address: f.dAddress.trim(), district: f.dRegion },
       shippingMethod: "standard",
-      paymentMethod: payEff === "cod" ? "cod" : "bank",
+      paymentMethod: payEff === "cod" ? "cod" : sslOk ? "sslcommerz" : "bank",
       couponCode: coupon || undefined,
       notes: extras.join(" · ") || undefined,
     })
@@ -168,6 +174,15 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
         setTrackingUser({ email: order.email, phone: order.phone, name: order.name });
         track("Purchase", { orderId: order.id, items: lineItems(lines), value: order.total });
         clear();
+        if (payEff === "online" && sslOk) {
+          return startSslcommerz(res.id)
+            .then((url) => { window.location.href = url; })
+            .catch((err) => {
+              setPayNote(`${err instanceof Error ? err.message : "Couldn't open the payment page"} — we'll send you a secure payment link instead.`);
+              setPlaced(order);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+        }
         setPlaced(order);
         window.scrollTo({ top: 0, behavior: "smooth" });
       })
@@ -195,7 +210,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
             <li className="tot"><span>Total · {PAYMENTS[placed.pay].label} · {SHIPPING[placed.ship].label}</span><b>{tk(placed.total)}</b></li>
           </ul>
           <p className="co-demo">
-            {placed.pay === "cod" ? "Pay in cash when your order arrives." : "We'll send you a secure payment link when we confirm your order."}
+            {placed.pay === "cod" ? "Pay in cash when your order arrives." : payNote || "We'll send you a secure payment link when we confirm your order."}
             {user ? <> Track it any time in <Link href="/account?tab=orders">My orders</Link>.</> : null}
           </p>
           <div className="co-done-btns"><Link href="/" className="btn btn-line">Back to home</Link><Link href="/all" className="btn btn-red">Continue shopping</Link></div>

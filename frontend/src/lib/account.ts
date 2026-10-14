@@ -210,3 +210,21 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlacedOrder> {
   );
   return res.data;
 }
+
+/** Whether the shop takes card / bKash / Nagad payments through SSLCOMMERZ right now (its plugin is on). */
+export async function sslcommerzAvailable(): Promise<boolean> {
+  const res = await call<{ data: { payment_methods: { id: string }[] } }>("/checkout/options");
+  return res.data.payment_methods.some((m) => m.id === "sslcommerz");
+}
+
+/** Opens an SSLCOMMERZ payment for an order just placed; returns the gateway page to send the shopper to.
+    SSLCOMMERZ then brings them back to /payment/sslcommerz/result. */
+export async function startSslcommerz(orderId: string): Promise<string> {
+  const res = await call<{ data: { gateway_url: string } }>(
+    "/payments/sslcommerz/create",
+    { method: "POST", body: JSON.stringify({ order_id: orderId }) },
+    true,
+  );
+  if (!res.data.gateway_url) throw new ApiError("SSLCOMMERZ didn't return a payment page", 502);
+  return res.data.gateway_url;
+}
