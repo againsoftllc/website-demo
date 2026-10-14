@@ -64,7 +64,7 @@ export default function CartView() {
                     <span className="each">{tk(p.price)} each{p.bundle && <> · <s>{tk(p.bundle.total)}</s> <em className="save-tag">Save {tk(p.bundle.save)}</em></>}</span>
                     {p.bundle && <span className="b-items">{p.bundle.items.map((i) => i.name).join(" + ")}</span>}
                     {p.bundle?.gifts && <span className="b-gift">Free gift{p.bundle.gifts.length > 1 ? "s" : ""}: {p.bundle.gifts.map((g) => `${g.name} (${tk(g.value)})`).join(" + ")}</span>}
-                    <span className="bd-meta"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.product && <CompareButton id={p.product.id} variant="text" />}</span>
+                    <span className="bd-meta"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.product && <CompareButton id={p.product.id} p={p.product} variant="text" />}</span>
                     <Qty id={p.key} qty={p.qty} />
                   </div>
                   <div className="cr">

@@ -74,7 +74,8 @@ export default async function BlogSlugPage({ params }: PageProps<"/blog/[slug]">
   }
 
   const post = hit.post;
-  const { html, toc } = withToc(post.html ?? "");
+  // the post title is the page's one <h1> (SEO): any <h1> inside the body becomes an <h2>
+  const { html, toc } = withToc((post.html ?? "").replace(/<(\/?)h1\b/gi, "<$1h2"));
   const [products, all] = await Promise.all([
     Promise.all((post.productIds ?? []).map((id) => productById(id))).then((ps) => ps.filter((p): p is Product => !!p)),
     blogPosts().catch(() => []),

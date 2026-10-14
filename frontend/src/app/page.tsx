@@ -8,6 +8,7 @@ import { Brands, Builds, Categories, Combos, FeaturedProducts, LatestPosts } fro
 import Stories from "@/components/Stories";
 import { FAQ } from "@/lib/data";
 import { storeLd } from "@/lib/schema";
+import { getHomeSlides } from "@/lib/shop/api";
 
 // the previous shop's home title and description, word for word — the most-ranked page should not change at launch
 export const metadata: Metadata = seo({
@@ -24,11 +25,13 @@ const faqLd = {
   mainEntity: FAQ.map((q) => ({ "@type": "Question", name: q[0], acceptedAnswer: { "@type": "Answer", text: q[1] } })),
 };
 
-export default function Home() {
+export default async function Home() {
+  // the slider's slides from AgainERP (images in R2); null = the built-in ones
+  const slides = await getHomeSlides();
   return (
     <>
       <JsonLd data={[storeLd(), faqLd]} />
-      <Hero />
+      <Hero slides={slides} />
       <Promotions />
       <Categories />
       <Combos />

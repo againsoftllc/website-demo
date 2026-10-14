@@ -151,7 +151,8 @@
 .cf-btns .btn{justify-content:center}
 @media(max-width:480px){.cf-btns{grid-template-columns:1fr}.cf-btns .btn-red{order:-1}}
 
-/* the popup fits the screen: tighter on short screens, a bottom sheet on phones */
+/* the popup fits the screen: tighter on short screens, a TOP sheet on phones — the on-screen keyboard opens from
+   the bottom, so the number field and Continue stay in view while typing */
 @media(max-height:860px){
  .modal{padding:var(--s5)}
  .modal .auth-form{gap:var(--s3)}
@@ -160,11 +161,12 @@
  .modal .auth-submit{height:44px}.modal .social .btn{height:40px}
 }
 @media(max-width:520px){
- .modal-bg{place-items:end center;padding:0}
- .modal{width:100%;max-height:92vh;max-height:92dvh;border-radius:16px 16px 0 0;border-bottom:0;padding:var(--s5) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));animation:sheet .3s cubic-bezier(.2,.9,.25,1)}
+ .modal-bg{place-items:start center;padding:0}
+ .modal{width:100%;max-height:92vh;max-height:92dvh;border-radius:0 0 16px 16px;border-top:0;padding:calc(var(--s5) + env(safe-area-inset-top)) var(--s4) var(--s5);animation:sheet .3s cubic-bezier(.2,.9,.25,1)}
+ .modal-x{top:calc(14px + env(safe-area-inset-top))}
  .modal .auth-tabs{margin-right:40px}
  .modal .fld input{font-size:16px}
  .social{grid-template-columns:1fr 1fr}
 }
-@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes sheet{from{transform:translateY(-100%)}}
 @media(prefers-reduced-motion:reduce){.modal{animation:none}}

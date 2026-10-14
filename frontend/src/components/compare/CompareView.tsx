@@ -11,14 +11,15 @@ import { CompareIcon } from "./CompareButton";
 import { MAX_COMPARE, useCompare } from "./CompareProvider";
 import ProductSearch from "./ProductSearch";
 
-function EmptyState() {
+/** `heading`: h1 on the compare page, h2 inside the compare sheet (the page around it has its own h1) */
+function EmptyState({ heading: Heading }: { heading: "h1" | "h2" }) {
   const { set, ids } = useCompare();
   const [picks, setPicks] = useState<(Product | null)[]>([null, null]);
   const chosen = picks.filter(Boolean) as Product[];
 
   return (
     <div className="cmp-empty">
-      <h2>Product Comparison</h2>
+      <Heading>Product Comparison</Heading>
       <p>{ids.length === 1 ? "Pick one more product to start comparing." : "You have not chosen any products to compare."}</p>
       <div className="cmp-start">
         <b>Compare products side by side</b>
@@ -81,7 +82,7 @@ export default function CompareView({ inSheet }: { inSheet?: boolean }) {
     <div className={frame}>
       {!inSheet && <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Product Comparison</b></nav>}
 
-      {products.length < 2 ? <EmptyState /> : (
+      {products.length < 2 ? <EmptyState heading={Title} /> : (
         <div className="cmp-card">
           <div className="cmp-head">
             <div><Title>Product Comparison</Title><p>Find and select products to see the differences and similarities between them.</p></div>

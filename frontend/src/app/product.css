@@ -1,10 +1,10 @@
 /* ===== PRODUCT DETAILS ===== */
 .prod h3 a:hover{color:var(--red)}
 .pd-page{padding-top:var(--s5)}
-.pd-title{font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:var(--s3) 0 6px;max-width:1000px}
-.pd-lead{font-size:15px;line-height:1.6;color:var(--muted);max-width:820px;margin-bottom:var(--s5)}
+.pd-title{font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:var(--s3) 0 var(--s5);max-width:1000px}
 .pd-top{display:grid;grid-template-columns:1.25fr 1fr;gap:var(--s6);align-items:start}
-.pd-left{display:grid;gap:var(--s4);min-width:0}
+.pd-left,.pd-buy{min-width:0;grid-template-columns:minmax(0,1fr)} /* a long price row or offer never widens the page on a phone */
+.pd-left{display:grid;gap:var(--s4)}
 .pd-strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--s-1)}
 .pd-strip>div{padding:10px 14px;border-left:1px solid var(--line);min-width:0}
 .pd-strip>div:first-child{border-left:0}
@@ -128,7 +128,7 @@
 .pd-bundle .pd-offer-l>span{min-width:0}
 .pd-bundle .pd-offer-l b i{font-style:normal;font-size:11px;letter-spacing:0;margin-left:4px;padding:1px 6px;border-radius:4px;background:var(--red);color:#fff;vertical-align:2px}
 .pd-bundle .pd-offer-l em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pd-bundle-r{display:flex;align-items:center;gap:var(--s3);margin-left:auto}
+.pd-bundle-r{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-left:auto;min-width:0;max-width:100%}
 .pd-bundle-r .btn{height:38px;padding:0 14px;font-size:13px}
 .pd-bundle-items{list-style:none;display:flex;align-items:center}
 .pd-bundle-items li{display:flex;align-items:center}
@@ -180,11 +180,33 @@
 .pd-ov li::marker{color:var(--red)}
 .pd-ov a{color:var(--red);text-decoration:underline;text-underline-offset:2px}
 .pd-ov :is(img,video,iframe){max-width:100%;height:auto;border-radius:var(--r)}
-.pd-ov table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:.6em 0 1.2em;font-size:14px}
-.pd-ov :is(td,th){border:1px solid var(--line);padding:8px 12px;vertical-align:top;min-width:120px}
-.pd-ov tr:first-child td{color:var(--text)}
+/* description tables (cleaned of the copied sites' styling — lib/cleanHtml): one look for all; a wide one scrolls in its box */
+.pd-ov-tbl{max-width:100%;overflow-x:auto;margin:.6em 0 1.2em;border:1px solid var(--line);border-radius:var(--r);-webkit-overflow-scrolling:touch}
+.pd-ov table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+.pd-ov caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--text);border-bottom:1px solid var(--line)}
+.pd-ov :is(td,th){padding:9px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:pre-line;overflow-wrap:normal;word-break:normal;hyphens:none;min-width:96px}
+/* wide tables (3+ columns): the full width even in the two-column layout, and never narrower than their words */
+.pd-ov .pd-ov-tbl:has(tr>:nth-child(3)),.pd-ov :is(h2,h3,h4,h5,p):has(+.pd-ov-tbl tr>:nth-child(3)){column-span:all}
+.pd-ov .pd-ov-tbl:has(tr>:nth-child(3)) table{min-width:560px}
+.pd-ov :is(td,th)+:is(td,th){border-left:1px solid var(--line)}
+.pd-ov tr:last-child>:is(td,th){border-bottom:0}
+.pd-ov tbody tr:nth-child(even)>:is(td,th){background:color-mix(in srgb,var(--s-2) 55%,transparent)}
+/* header row: a <thead>/<th>, or — as most copied tables have it — a first row of <td>s with <strong> titles */
+.pd-ov :is(thead :is(td,th),tr>th,table>tbody:first-child>tr:first-child:has(strong,b)>td){background:var(--s-2);color:var(--text);font-weight:700}
+/* two-column spec tables: the name column muted, never squeezed */
+.pd-ov tr>:is(td,th):first-child:nth-last-child(2){color:var(--text);min-width:130px;width:38%}
+.pd-ov pre{white-space:pre-wrap;font:inherit}
 .cat-about{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--line)}
 .price-list>.cat-about:first-child{margin-top:0;padding-top:0;border-top:0}
+/* wide screens: the description flows in two columns (as wootware.co.za), no empty space on the right; a heading
+   stays with what follows it, and a list item, picture or table is never split between the columns */
+@media(min-width:1000px){
+ .pd-ov{max-width:none;column-count:2;column-gap:var(--s7)}
+ .pd-ov p{max-width:none}
+ .pd-ov :is(h1,h2,h3,h4,h5){break-after:avoid;break-inside:avoid}
+ .pd-ov :is(li,img,video,iframe,table,figure){break-inside:avoid}
+ .pd-ov > :is(ul,ol):first-child{margin-top:0}
+}
 @media(max-width:600px){.pd-ov{font-size:14px;line-height:1.7}.pd-ov :is(h1,h2){font-size:18px}.pd-ov h3{font-size:16px}.pd-ov :is(ul,ol){padding-left:1.2em}}
 /* disclaimer as quiet fine print under the specs */
 .pd-fine{margin-top:var(--s3);max-width:900px;font-size:11px;line-height:1.6;color:var(--dim)}
@@ -202,8 +224,8 @@
 .pd-rsum>span:last-of-type{font-size:13px;color:var(--muted)}
 .pd-rform{display:grid;gap:8px;width:100%;margin-top:var(--s3);padding-top:var(--s4);border-top:1px solid var(--line)}
 .pd-rform h4{font-size:14px}
-.pd-rform input,.pd-rform textarea,.pd-qa input{width:100%;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px;padding:10px 12px;outline:none}
-.pd-rform input:focus,.pd-rform textarea:focus,.pd-qa input:focus{border-color:var(--red)}
+.pd-rform input,.pd-rform textarea,.pd-qfind input{width:100%;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px;padding:10px 12px;outline:none}
+.pd-rform input:focus,.pd-rform textarea:focus,.pd-qfind input:focus{border-color:var(--red)}
 .pd-rform .btn:disabled,.pd-qa .btn:disabled{opacity:.5;cursor:not-allowed}
 .pd-rform input:disabled,.pd-rform textarea:disabled,.pd-qa input:disabled{opacity:.6;cursor:not-allowed}
 .pd-pick{display:flex;gap:2px}
@@ -226,14 +248,22 @@
 .pd-rlist time{margin-left:auto;font-size:12px;color:var(--dim)}
 .pd-rlist p{font-size:14px;color:var(--muted)}
 .pd-rlist .na{color:var(--dim)}
-.pd-qa{max-width:900px;display:grid;gap:var(--s4)}
-.pd-qa form{display:flex;gap:var(--s2)}.pd-qa .btn{height:42px}
-.pd-qa ul{list-style:none;display:grid;gap:var(--s3)}
-.pd-qa li{padding:var(--s4);border-radius:var(--r);border:1px solid var(--line);background:var(--s-1)}
-.pd-qa li p{font-size:14px;color:var(--muted);margin-top:4px}
 /* no customer question yet; the store's standard answers below, under their own heading */
-.pd-qa li.na{color:var(--muted);font-size:14px}
-.pd-faq-h{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:var(--s2)}
+.pd-faq-h{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:var(--s2)}.pd-rmain>.pd-faq-h:first-child{margin-top:0}
+/* questions — laid out like the reviews */
+.pd-qicon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--red) 15%,var(--s-2));color:var(--red);font-size:22px;font-weight:800}
+.pd-qfind{margin-left:auto;position:relative;flex:1;max-width:280px}.pd-qfind svg{position:absolute;left:10px;top:50%;translate:0 -50%;width:15px;height:15px;fill:none;stroke:var(--dim);stroke-width:2}
+.pd-qfind input{height:36px;padding:0 12px 0 32px!important;background:var(--s-1)!important}
+.pd-qlist .pd-qq{font-size:15px;line-height:1.4;flex:1;min-width:0}.pd-qlist .pd-rhead{flex-wrap:nowrap;align-items:flex-start}.pd-qlist .pd-rhead em{white-space:nowrap;margin-top:8px}
+.pd-qlist .pd-ravatar{width:30px;height:30px;font-size:13px}
+.pd-qans{display:flex;gap:10px;align-items:flex-start;margin-top:4px;padding:var(--s3);border-radius:var(--r-sm);background:var(--s-2)}
+.pd-qans .pd-ravatar{background:color-mix(in srgb,var(--green) 18%,var(--s-1));color:var(--green)}
+.pd-qans small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}.pd-qans p{font-size:14px;line-height:1.55;color:var(--text)}
+.pd-qwait{font-size:13px;color:var(--muted);padding-left:40px}
+.pd-faq{display:grid;gap:8px}.pd-faq details{border:1px solid var(--line);border-radius:var(--r);background:var(--s-1)}
+.pd-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;padding:12px var(--s4);font-size:14px;font-weight:700}.pd-faq summary::-webkit-details-marker{display:none}
+.pd-faq summary::after{content:"+";color:var(--dim);font-weight:500;font-size:18px;line-height:1}.pd-faq details[open] summary::after{content:"−"}
+.pd-faq details p{padding:0 var(--s4) var(--s4);font-size:14px;line-height:1.55;color:var(--muted)}
 .pd-rail{padding-top:var(--s7)}
 .pd-rel-h h2{font:inherit;letter-spacing:inherit}.pd-rel-h .navs{margin-left:auto}
 
@@ -257,7 +287,7 @@
 
 @media(max-width:1200px){.pd-top{grid-template-columns:1fr 1fr;gap:var(--s5)}.pd-price>div>b{font-size:36px}}
 @media(max-width:900px){
- .pd-top{grid-template-columns:1fr}.pd-buy{position:static}
+ .pd-top{grid-template-columns:minmax(0,1fr)}.pd-buy{position:static}
  .pd-strip{grid-template-columns:1fr 1fr}.pd-strip>div:nth-child(3){border-left:0}.pd-strip>div:nth-child(n+3){border-top:1px solid var(--line)}
  .pd-specs,.pd-reviews{grid-template-columns:1fr}
 }
@@ -268,3 +298,41 @@
  .pd-keys ul{grid-template-columns:1fr}
  .pd-bundle-r{margin-left:0}.pd-bt-tip{max-width:180px}
 }
+/* per-product SEO text under the description (ProductSeoText) */
+.pd-seo{margin-top:var(--s5);padding-top:var(--s4);border-top:1px dashed var(--line);display:grid;gap:var(--s2)}
+.pd-seo h3{font-size:18px;font-weight:800;line-height:1.35;color:var(--text)}
+.pd-seo p{font-size:15px;line-height:1.75;color:var(--muted)}
+.pd-seo a{color:var(--red);font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--red) 35%,transparent);text-underline-offset:3px}
+.pd-seo a:hover{text-decoration-color:var(--red)}
+/* reviews: score + spread + one 'Write a review' action; the list with sort, filter, show more */
+.pd-rsum{justify-items:stretch;gap:10px}
+.pd-rscore{display:flex;align-items:baseline;gap:8px}.pd-rscore b{font-size:44px;font-weight:800;line-height:1}.pd-rscore span{font-size:13px;color:var(--dim)}
+.pd-rbased{font-size:13px;color:var(--muted)}
+.pd-rbars{list-style:none;display:grid;gap:4px;margin:4px 0 6px}
+.pd-rbars button{display:grid;grid-template-columns:34px 1fr 26px;align-items:center;gap:8px;width:100%;padding:3px 6px;border-radius:var(--r-sm);font-size:12px;color:var(--muted)}
+.pd-rbars button:hover:not(:disabled),.pd-rbars button.on{background:var(--s-2);color:var(--text)}
+.pd-rbars button:disabled{opacity:.5;cursor:default}
+.pd-rbars i{display:block;height:7px;border-radius:999px;background:var(--s-3);overflow:hidden}.pd-rbars s{display:block;height:100%;background:var(--amber);border-radius:999px;text-decoration:none}
+.pd-rbars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.pd-rnone{display:grid;gap:6px;justify-items:start}.pd-rnone b{font-size:17px}.pd-rnone span{font-size:13px;color:var(--muted);line-height:1.5}
+.pd-rwrite{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:6px}
+.pd-rwrite svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.pd-pick-row{display:flex;align-items:center;gap:10px}.pd-pick button{font-size:28px;transition:transform .1s}.pd-pick button:hover{transform:scale(1.12)}
+.pd-pick-l{font-size:13px;font-weight:700;color:var(--amber)}
+.pd-rfield{display:grid;gap:5px}.pd-rfield>span{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted)}
+.pd-rfield em{font-style:normal;font-weight:500;color:var(--dim)}.pd-rfield em.ok{color:var(--green)}
+.pd-rform-btns{display:grid;grid-template-columns:1fr 2fr;gap:8px}.pd-rform-btns .btn{height:42px}
+.pd-rmain{display:grid;gap:var(--s3);min-width:0}
+.pd-rtools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.pd-rtools label{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pd-rtools select{height:34px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--s-1);color:var(--text);padding:0 10px;font:inherit;font-size:13px}
+.pd-rclear{color:var(--red);font-weight:600}
+.pd-rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pd-ravatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--red) 15%,var(--s-2));color:var(--red);font-weight:800;flex:none}
+.pd-rwho{display:grid;gap:1px;line-height:1.3}.pd-rwho b{font-size:14px}.pd-rwho time{margin:0;font-size:12px;color:var(--dim)}
+.pd-rhead em{margin-left:auto}
+.pd-rempty{display:grid;justify-items:center;gap:8px;text-align:center;padding:var(--s7) var(--s5);border:1px dashed var(--line);border-radius:var(--r-lg);background:var(--s-1)}
+.pd-rempty svg{width:40px;height:40px;fill:none;stroke:var(--dim);stroke-width:1.5}
+.pd-rempty b{font-size:16px}.pd-rempty span{font-size:13px;color:var(--muted)}.pd-rempty .btn{margin-top:6px;height:40px;padding:0 18px}
+.pd-rmore{justify-self:center;height:40px;padding:0 20px}
+.shop-main,.price-list{min-width:0} /* grid items: a wide description table scrolls in its box instead of widening the page */

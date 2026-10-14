@@ -1,8 +1,9 @@
 /* ===== COMPARE TOGGLE BUTTONS ===== */
 .cmp-btn{display:inline-flex;align-items:center;gap:6px;color:var(--dim);transition:.15s}
 .cmp-btn svg{width:16px;height:16px}
-.cmp-btn.icon{position:absolute;top:52px;right:14px;z-index:1;width:34px;height:34px;border-radius:50%;justify-content:center}
-.cmp-btn.icon:hover{color:var(--red);background:var(--red-soft)}
+/* on a product card: under the wishlist heart, inside the photo's top-right corner (shop.css → .prod --pad) */
+.cmp-btn.icon{position:absolute;top:calc(var(--pad, 14px) + 44px);right:calc(var(--pad, 14px) + 6px);z-index:1;width:32px;height:32px;border-radius:50%;justify-content:center;color:#71717a;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.cmp-btn.icon:hover{color:var(--red);background:#fff}
 .cmp-btn.icon.on{color:#fff;background:var(--red)}
 .cmp-btn.text{font-size:12px;font-weight:700;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);margin-left:auto}
 .cmp-btn.text:hover{border-color:var(--red);color:var(--red)}
@@ -27,7 +28,7 @@
 /* ===== EMPTY STATE ===== */
 .cmp-page{padding-top:var(--s5);min-height:60vh}
 .cmp-empty{margin-top:var(--s4);padding:var(--s7) var(--s4);border-radius:12px;background:var(--s-1);border:1px solid var(--line);text-align:center}
-.cmp-empty h2{font-size:24px;font-weight:800}
+.cmp-empty :is(h1,h2){font-size:24px;font-weight:800}
 .cmp-empty>p{color:var(--muted);margin:6px 0 var(--s6)}
 .cmp-start{position:relative;max-width:380px;margin:0 auto;display:grid;gap:var(--s3);padding:var(--s6) var(--s5);border-radius:var(--r-lg);background:linear-gradient(160deg,var(--amber-soft),var(--red-soft));border:1px solid color-mix(in srgb,var(--amber) 35%,var(--line))}
 .cmp-start>b{font-size:16px}
@@ -147,7 +148,7 @@ html.scroll-locked .cmp-dock{right:var(--sbw)}
  .cmp-sheet{inset:6px 0 0}
  .cmp-sheet-bar{height:52px;padding:0 var(--s3) 0 var(--s4)}
  .cmp-sheet-body{padding-top:var(--s4)}
- .cmp-btn.icon{top:44px;right:6px}
+ .prod .cmp-btn.icon{top:calc(var(--pad) + 40px)}
  .cmp-dock{left:12px;right:12px;width:auto;max-width:none;bottom:76px;--mini-x:38px}
  .cmp-mini{left:12px;bottom:84px}.cmp-dock-items{display:none}.cmp-dock .btn{margin-left:auto}
  .cmp-table .lbl{width:110px}

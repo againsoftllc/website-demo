@@ -30,9 +30,10 @@ import "./product.css";
 import "./info.css";
 import "./blog.css";
 import "./account.css";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.ultratech.com.bd"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Ultra Technology — Computer, Laptop & PC Components Price in Bangladesh",
     template: "%s | Ultra Technology",

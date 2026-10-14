@@ -9,7 +9,7 @@ import { getCategories, getMenu, type ApiCategory, type ApiMenuItem } from "./ap
 
 /* No admin menu yet → the previous shop's top menu, in its order, each with its category tree below.
    (The catalogue's show_in_top_menu flag also marks stray roots like "offer", so the roots are listed here.) */
-const TOP_MENU = [
+export const TOP_MENU = [
   "laptop", "pc-components", "desktop", "monitor", "accessories", "ups",
   "network-accessories", "gaming-gears", "gadget", "office-equipment", "camera", "tablet",
 ];

@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { API_BASE, errorText, uploadImage, type Mode } from "@/lib/admin/api";
 import { ic, type IconKey } from "@/lib/data";
 import { AdIcon } from "./icons";
+import { SITE_HOST } from "@/lib/site";
 
 /* ---------- page furniture ---------- */
 
@@ -385,7 +386,7 @@ export function SeoFields({ title, desc, path, fallbackTitle, fallbackDesc, onTi
         <textarea rows={3} value={desc} onChange={(e) => onDesc(e.target.value)} placeholder={fallbackDesc} />
       </Field>
       <div className="ad-serp" aria-label="Search result preview">
-        <small>www.ultratech.com.bd{path}</small>
+        <small>{SITE_HOST}{path}</small>
         <b>{t} | Ultra Technology</b>
         <p>{desc || fallbackDesc || "Add a description so shoppers know what they'll find."}</p>
       </div>

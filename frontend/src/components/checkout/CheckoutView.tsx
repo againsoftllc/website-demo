@@ -210,7 +210,7 @@ export default function CheckoutView({ initialCoupon, initialShip }: { initialCo
         <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/cart">Shopping Cart</Link><span>/</span><b>Checkout</b></nav>
         <div className="empty big">
           <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6" /></svg>
-          <b>Your cart is empty</b>
+          <h1 className="empty-h">Your cart is empty</h1>
           <p>Add some products before checking out.</p>
           <Link href="/all" className="btn btn-red">Browse products</Link>
         </div>

@@ -17,6 +17,7 @@
      GET /configurator/profiles/pc-builder   the PC builder's slots (admin: Website → PC Builder)
      GET /configurator/profiles/pc-builder/categories/{slot}/listing   a slot's products, as the admin set it up */
 
+import { cleanHtml } from "../cleanHtml";
 import type { Post } from "../blog";
 import type { ErpSlot } from "../builder";
 import type { Bundle } from "../bundles";
@@ -193,6 +194,19 @@ export async function newestProducts(limit = 12) {
   return res.data.map(toProduct);
 }
 
+/** the product page's "Customers also bought" and "Category bestsellers" rails (real sales), or null */
+export async function getRecommendations(productId: string) {
+  try {
+    const res = await get<{ data: { also_bought: ApiListProduct[]; category_bestsellers: ApiListProduct[]; category_name?: string | null; category_slug?: string | null } }>(
+      `/products/recommendations/${encodeURIComponent(productId)}`,
+    );
+    const d = res.data;
+    return { alsoBought: d.also_bought.map(toProduct), bestsellers: d.category_bestsellers.map(toProduct), categoryName: d.category_name ?? "", categorySlug: d.category_slug ?? "" };
+  } catch {
+    return null;
+  }
+}
+
 export async function resolveSlug(slug: string): Promise<Resolved | null> {
   try {
     return await get<Resolved>(`/resolve/${encodeURIComponent(slug)}`);
@@ -216,6 +230,20 @@ export async function getProduct(slug: string): Promise<Product | null> {
 export async function getCategories() {
   const res = await get<{ data: ApiCategory[] }>("/categories", new URLSearchParams({ channel: "catalog" }));
   return res.data;
+}
+
+export type ApiBrandDirectory = {
+  data: { id: string; slug: string; name: string; logo_url: string | null; product_count: number; categories: { slug: string; name: string; count: number }[] }[];
+  categories: { slug: string; name: string; count: number }[];
+};
+
+/** the A–Z brands page: every brand with products in the shop, its product count and top-level categories */
+export async function getBrandDirectory(): Promise<ApiBrandDirectory | null> {
+  try {
+    return await get<ApiBrandDirectory>("/brands/directory");
+  } catch {
+    return null;
+  }
 }
 
 export async function getBrands() {
@@ -248,6 +276,27 @@ export async function findLegacyImage(path: string): Promise<string | null> {
 export type ApiMenuItem = { id: string; label: string; href: string; children: ApiMenuItem[] };
 
 /** a menu the admin manages under Website → Menus, by slot ("header.primary", "footer.links" …); null when unset */
+/* ---------- home slider (AgainERP homepage hero; images in the media library, i.e. Cloudflare R2) ---------- */
+
+export type HomeSlide = { src: string; alt: string; href: string; w: number; h: number };
+
+/** the homepage slider's visible slides, or null (the built-in ones show) */
+export async function getHomeSlides(): Promise<HomeSlide[] | null> {
+  try {
+    type Raw = { image_url?: string; alt?: string; href?: string; image_width?: number; image_height?: number; hidden?: boolean };
+    const res = await get<{ data: { hero?: { hidden?: boolean; slides?: Raw[] } } }>("/homepage");
+    const hero = res.data.hero;
+    if (!hero || hero.hidden) return null;
+    const slides = (hero.slides ?? [])
+      // only media-library images (Cloudflare R2 or /uploads) — the hero's sample slides point elsewhere
+      .filter((s) => !s.hidden && s.image_url && /^(https?:\/\/|\/uploads\/)/.test(s.image_url))
+      .map((s) => ({ src: s.image_url!, alt: s.alt ?? "", href: s.href || "/", w: s.image_width || 2828, h: s.image_height || 1052 }));
+    return slides.length ? slides : null;
+  } catch {
+    return null;
+  }
+}
+
 /* ---------- ready builds (admin: Website → PC Builder → Ready Builds) ---------- */
 
 export type ReadyBuildCard = {
@@ -445,7 +494,8 @@ export function toProductDetail(d: ApiProductDetail, cats: Awaited<ReturnType<ty
     images: images.length ? images : base.image ? [base.image] : [],
     image: base.image ?? images[0],
     specGroups,
-    overviewHtml: d.full_description ?? undefined,
+    // the description as written, minus the styling copied in from other sites (lib/cleanHtml)
+    overviewHtml: d.full_description ? cleanHtml(d.full_description) || undefined : undefined,
     variants: variants.length > 1 ? variants : undefined,
     reviewList: (d.reviews ?? []).map((r) => ({
       name: r.customer_name,

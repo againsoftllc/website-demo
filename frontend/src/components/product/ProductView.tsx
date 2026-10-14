@@ -6,14 +6,15 @@ import { Stars } from "@/components/product/InfoTabs";
 import BuyBox from "@/components/product/BuyBox";
 import Gallery from "@/components/product/Gallery";
 import InfoTabs from "@/components/product/InfoTabs";
+import ProductSeoText from "@/components/product/ProductSeoText";
 import CategoryBanner from "@/components/shop/CategoryBanner";
 import { brandBySlug, brandSlug, brandTile, type Brand } from "@/lib/brands";
 import { specRows } from "@/lib/compare";
 import { tk } from "@/lib/data";
 import TrackProductView from "./TrackProductView";
-import { alsoBought, offerOf, overview, questions, rating, reviews, sku, storeAnswers, summary, variantsOf, warranty } from "@/lib/productInfo";
+import { offerOf, overview, questions, rating, reviews, sku, storeAnswers, variantsOf, warranty } from "@/lib/productInfo";
 import { productLd } from "@/lib/schema";
-import { getBrands, getBundles, listProducts, media } from "@/lib/shop/api";
+import { getBrands, getBundles, getRecommendations, listProducts, media } from "@/lib/shop/api";
 import { callForPrice, catOf, productHref, stockClass, type Product } from "@/lib/products";
 
 /* product page body; routed from src/app/[slug] */
@@ -47,6 +48,8 @@ export default async function ProductView({ p }: { p: Product }) {
   const cat = catOf(p);
   const { avg, count } = rating(p);
   const brand = await brandOf(p);
+  // "Customers also bought" / category bestsellers, from real sales (AgainERP)
+  const recs = p.real ? await getRecommendations(String(p.id)) : null;
   const bundle = (await getBundles()).find((b) => b.items.some((x) => x.id === p.id));
   const specs: [string, string][] = p.real
     ? (p.specGroups ?? []).flatMap((g) => g.rows)
@@ -66,8 +69,9 @@ export default async function ProductView({ p }: { p: Product }) {
           <Link href="/">Home</Link>
           {crumbs.map(([name, slug]) => <span key={slug} style={{ display: "contents" }}><span>/</span><Link href={`/${slug}`}>{name}</Link></span>)}
         </nav>
+        {/* no lead line under the title: the imported short description ("Buy … with the best price …") stays in the
+            meta description only */}
         <h1 className="pd-title">{p.name}</h1>
-        <p className="pd-lead">{summary(p)}</p>
 
         <div className="pd-top">
           <div className="pd-left">
@@ -89,6 +93,7 @@ export default async function ProductView({ p }: { p: Product }) {
         name={p.name}
         overview={overview(p)}
         overviewHtml={p.overviewHtml}
+        seoText={<ProductSeoText p={p} brand={brand} />}
         specs={specs}
         specGroups={p.specGroups}
         questions={qa}
@@ -96,7 +101,9 @@ export default async function ProductView({ p }: { p: Product }) {
         reviews={reviews(p)}
         avg={avg}
         count={count}
-        related={alsoBought(p)}
+        also={recs?.alsoBought}
+        best={recs?.bestsellers}
+        bestTitle={recs?.categoryName ? `${recs.categoryName} Bestsellers` : undefined}
       />
     </>
   );

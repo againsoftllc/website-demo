@@ -247,7 +247,7 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
                   <h3><a href={productHref(p)} target="_blank" rel="noreferrer">{p.name}</a></h3>
                   <div className="pk-tags"><span>{p.brand}</span>{p.spec.split(" · ").map((t, i) => <span key={`${i}-${t}`}>{t}</span>)}</div>
                   {why && <p className="pk-why"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>{why}</p>}
-                  <p className="pk-ship"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.stock === "Pre-order" && <em>ETA 7–10 days</em>}<CompareButton id={p.id} variant="text" /></p>
+                  <p className="pk-ship"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span>{p.stock === "Pre-order" && <em>ETA 7–10 days</em>}<CompareButton id={p.id} p={p} variant="text" /></p>
                 </div>
                 <div className="pk-buy">
                   {p.old && <span className="tt-save">Save {tk(p.old - p.price)} <em>-{Math.round((1 - p.price / p.old) * 100)}%</em></span>}

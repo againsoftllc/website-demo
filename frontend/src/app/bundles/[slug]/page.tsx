@@ -80,7 +80,7 @@ export default async function BundlePage({ params }: PageProps<"/bundles/[slug]"
                   <span className="cat-tag">{p.catName ?? catBySlug(p.cat)?.name} · {p.brand}</span>
                   <b>{p.name}</b>
                   <span className="each">{p.spec}</span>
-                  <span className="bd-meta"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span><CompareButton id={p.id} variant="text" /></span>
+                  <span className="bd-meta"><span className={`stk ${stockClass(p.stock)}`}>{p.stock}</span><CompareButton id={p.id} p={p} variant="text" /></span>
                 </div>
                 <strong>{(b.quantities?.[i] ?? 1) > 1 && <small>{b.quantities![i]} × </small>}{tk(p.price * (b.quantities?.[i] ?? 1))}</strong>
               </li>

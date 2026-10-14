@@ -21,6 +21,7 @@ import ProductPicker from "../ProductPicker";
 import { useToast } from "../Toast";
 import { Card, Empty, Field, PageHead, PickMany, Seg, Skeleton, SourceTag, Toggle, useUnsaved } from "../ui";
 import OfferCard from "./OfferCard";
+import { SITE_HOST } from "@/lib/site";
 
 const MAX_ITEMS = 6;
 const BADGES = ["Best seller", "Limited time", "Hot deal", "New", "Top pick"];
@@ -204,7 +205,7 @@ function BundleForm({ initial, isNew, all, save, remove, mode, products, byId, c
                 <Field label="Bundle name" error={errors.name}>
                   <input value={b.name} onChange={(e) => set({ name: e.target.value, ...(slugTouched ? {} : { slug: slugify(e.target.value) }) })} placeholder={`e.g. ${theme.id === "gaming-core" ? "AMD Ryzen 5 Gaming Combo" : `${theme.name} Combo`}`} />
                 </Field>
-                <Field label="URL slug" error={errors.slug} hint={`ultratech.com.bd/bundles/${b.slug || "…"}`}>
+                <Field label="URL slug" error={errors.slug} hint={`${SITE_HOST}/bundles/${b.slug || "…"}`}>
                   <div className="ad-pre"><span>/bundles/</span><input value={b.slug} onChange={(e) => { setSlugTouched(true); set({ slug: e.target.value.toLowerCase().replace(/\s+/g, "-") }); }} placeholder="auto from name" /></div>
                 </Field>
               </div>

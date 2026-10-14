@@ -17,6 +17,7 @@ import { catBySlug, type Condition, type Stock } from "@/lib/products";
 import { AdIcon } from "../icons";
 import { useToast } from "../Toast";
 import { Card, Chips, Empty, Field, GalleryField, ImageField, PageHead, Seg, SeoFields, Skeleton, SourceTag, Toggle, useUnsaved } from "../ui";
+import { SITE_HOST } from "@/lib/site";
 
 const WARRANTIES = ["3 years official brand warranty", "2 years official brand warranty", "1 year official brand warranty", "6 months store warranty", "Lifetime license (non-refundable once activated)", "No warranty"];
 const CONDITIONS: Condition[] = ["New", "Open Box", "Refurbished"];
@@ -200,7 +201,7 @@ function ProductForm({ initial, isNew, all, cats, catMap, save, remove, mode }: 
                 </Field>
               </div>
               <div className="ad-g2">
-                <Field label="URL slug" error={errors.slug} hint={`ultratech.com.bd/${p.slug || "…"}`}>
+                <Field label="URL slug" error={errors.slug} hint={`${SITE_HOST}/${p.slug || "…"}`}>
                   <div className="ad-pre">
                     <span>/</span>
                     <input value={p.slug} onChange={(e) => { setSlugTouched(true); set({ slug: e.target.value.toLowerCase().replace(/\s+/g, "-") }); }} placeholder="auto from name" />

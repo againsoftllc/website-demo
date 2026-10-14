@@ -104,7 +104,7 @@ export default function BuyBox({ p, offer, variants, brand, bundle, brandCount }
       </div>
       <div className="pd-cta2">
         <button className="btn btn-line" disabled={out} onClick={() => { add(p.id, qty, variant); router.push("/checkout"); }}>Buy now</button>
-        <CompareButton id={p.id} variant="text" />
+        <CompareButton id={p.id} p={p} variant="text" />
       </div>
 
       <div className="pd-accs">

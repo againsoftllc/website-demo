@@ -4,6 +4,7 @@ import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = seo({
   alternates: { canonical: "/privacy-policy" },
@@ -14,11 +15,11 @@ export const metadata: Metadata = seo({
 
 const SECTIONS: [string, string, ReactNode][] = [
   ["who", "Who we are", <>
-    <p>Our website address is: <a href="https://www.ultratech.com.bd">https://www.ultratech.com.bd</a>.</p>
+    <p>Our website address is: <Link href="/">{SITE_URL}</Link>.</p>
   </>],
   ["comments", "Comments", <>
     <p>When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor&apos;s IP address and browser user agent string to help spam detection.</p>
-    <p>An anonymized string created from your email address (also called a hash) may be provided to the Gravatar service to see if you are using it. The Gravatar service privacy policy is available here: <a href="https://www.ultratech.com.bd/privacy/">https://www.ultratech.com.bd/privacy/</a>. After approval of your comment, your profile picture is visible to the public in the context of your comment.</p>
+    <p>An anonymized string created from your email address (also called a hash) may be provided to the Gravatar service to see if you are using it. The Gravatar service privacy policy is available here: <a href="https://automattic.com/privacy/" target="_blank" rel="noopener">https://automattic.com/privacy/</a>. After approval of your comment, your profile picture is visible to the public in the context of your comment.</p>
   </>],
   ["media", "Media", <>
     <p>If you upload images to the website, you should avoid uploading images with embedded location data (EXIF GPS) included. Visitors to the website can download and extract any location data from images on the website.</p>

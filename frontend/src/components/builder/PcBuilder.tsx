@@ -218,8 +218,13 @@ export default function PcBuilder({ slots, initialTab, initialSlot }: { slots?: 
       <span className="watt" title="Estimated peak power draw / recommended PSU">
         <svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z" /></svg>{draw}W <em>· PSU {recommended}W+</em>
       </span>
-      <button className="ib" onClick={share} disabled={!picked.length} aria-label="Share build" title="Share build"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg></button>
-      <button className="ib" onClick={reset} aria-label="Reset build" title="Reset build"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button>
+      {/* a printable quotation to bring to the shop */}
+      <button className="ib" onClick={() => window.open(`/pc-builder/print?b=${encodeBuild(build)}`, "_blank")} disabled={!picked.length} aria-label="Print quotation" title="Print quotation">
+        <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></svg>
+        <span className="ib-l">Print</span>
+      </button>
+      <button className="ib" onClick={share} disabled={!picked.length} aria-label="Share build" title="Share build"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg><span className="ib-l">Share</span></button>
+      <button className="ib" onClick={reset} aria-label="Reset build" title="Reset build"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg><span className="ib-l">Reset</span></button>
     </>
   );
 

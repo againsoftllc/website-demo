@@ -61,7 +61,8 @@ export function CompareProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => setIds([]), []);
 
   const value = useMemo<Compare>(() => ({
-    ids, products: ids.map((id) => findProduct(id)!), has: (id) => ids.includes(id),
+    // a product the registry no longer knows is left out, never passed on as undefined
+    ids, products: ids.map((id) => findProduct(id)).filter((x): x is Product => !!x), has: (id) => ids.includes(id),
     toggle, add, remove, replace, set, clear, ready, notice,
   }), [ids, toggle, add, remove, replace, set, clear, ready, notice]);
 

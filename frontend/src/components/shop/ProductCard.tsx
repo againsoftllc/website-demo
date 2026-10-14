@@ -35,7 +35,7 @@ export default function ProductCard({ p, eager }: { p: Product; eager?: boolean 
       <button className={`fav ${fav ? "on" : ""}`} aria-label={fav ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={fav} onClick={() => wish.toggle(p.id)}>
         <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" /></svg>
       </button>
-      <CompareButton id={p.id} />
+      <CompareButton id={p.id} p={p} />
       {p.old && !ask && <span className="off">-{Math.round((1 - p.price / p.old) * 100)}%</span>}
       {p.condition !== "New" && <span className="cond">{p.condition}</span>}
       {/* the offer strip sits on the photo, so cards with and without an offer keep the same layout */}

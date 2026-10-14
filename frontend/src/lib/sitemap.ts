@@ -1,19 +1,20 @@
 import { blogCategories, blogPosts, getBrands, getBundles, getCategories, listProducts, type ApiCategory } from "./shop/api";
+import { SITE_URL } from "./site";
 
 /* XML sitemaps: /sitemap.xml is an index pointing at one file per kind under /sitemaps/.
    Products, categories and brands are the real catalogue (AgainERP API), at their flat /{slug} URLs.
    Every <loc> uses the address the sitemap was requested on — http://localhost:3000 locally, the shop's own
    domain once live — so a sitemap never points at another site. */
 
-/** the live shop — only a fallback when there is no request (e.g. a build-time render) */
-export const SITE = "https://www.ultratech.com.bd";
+/** the live shop (lib/site.ts) — only a fallback when there is no request (e.g. a build-time render) */
+export const SITE = SITE_URL;
 const STYLE = "/sitemaps/sitemap.xsl";
 
 /** the site's own origin, from the request (proxies: x-forwarded-host / -proto) */
 export function siteBase(req?: Request | { headers: Headers }): string {
   const h = req?.headers;
   const host = h?.get("x-forwarded-host") ?? h?.get("host");
-  if (!host) return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || SITE;
+  if (!host) return SITE;
   const proto = h?.get("x-forwarded-proto")?.split(",")[0] ?? (/^(localhost|127\.|\[::1\])/.test(host) ? "http" : "https");
   return `${proto}://${host}`;
 }

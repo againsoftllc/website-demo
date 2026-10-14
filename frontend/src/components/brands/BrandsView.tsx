@@ -2,21 +2,21 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BRAND_LIST, brandHref, catName } from "@/lib/brands";
-import { CATEGORIES } from "@/lib/products";
+import { brandHref, type Brand } from "@/lib/brands";
 import BrandLogo from "./BrandLogo";
 
 const letterOf = (name: string) => (/[a-z]/i.test(name[0]) ? name[0].toUpperCase() : "#");
 const ALPHA = ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 
-export default function BrandsView() {
+/** `brands`: the shop's brands with real counts (AgainERP); `cats`: the category filters; `catNames`: slug → name */
+export default function BrandsView({ brands, cats, catNames }: { brands: Brand[]; cats: { slug: string; name: string }[]; catNames: Record<string, string> }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
 
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return BRAND_LIST.filter((b) => (!t || b.name.toLowerCase().includes(t)) && (!cat || b.cats.includes(cat)));
-  }, [q, cat]);
+    return brands.filter((b) => (!t || b.name.toLowerCase().includes(t)) && (!cat || b.cats.includes(cat)));
+  }, [q, cat, brands]);
 
   const groups = useMemo(() => {
     const m = new Map<string, typeof shown>();
@@ -30,7 +30,7 @@ export default function BrandsView() {
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>Brands</b></nav>
       <div className="shop-head">
         <div><span className="eyebrow">Authorized</span><h1>All Brands A–Z</h1></div>
-        <span className="total">{BRAND_LIST.length} <em>brands</em></span>
+        <span className="total">{brands.length} <em>brands</em></span>
       </div>
 
       <div className="br-tools">
@@ -41,7 +41,7 @@ export default function BrandsView() {
         </label>
         <div className="seg" role="tablist" aria-label="Filter by category">
           <button className={!cat ? "on" : ""} onClick={() => setCat("")}>All</button>
-          {CATEGORIES.map((c) => <button key={c.slug} className={cat === c.slug ? "on" : ""} onClick={() => setCat(c.slug)}>{c.name}</button>)}
+          {cats.map((c) => <button key={c.slug} className={cat === c.slug ? "on" : ""} onClick={() => setCat(c.slug)}>{c.name}</button>)}
         </div>
       </div>
 
@@ -58,7 +58,7 @@ export default function BrandsView() {
                 <BrandLogo b={b} />
                 <div>
                   <b>{b.name}</b>
-                  <span>{b.cats.slice(0, 2).map(catName).join(" · ")}{b.cats.length > 2 ? ` +${b.cats.length - 2}` : ""}</span>
+                  <span>{b.cats.slice(0, 2).map((s) => catNames[s] ?? s).join(" · ")}{b.cats.length > 2 ? ` +${b.cats.length - 2}` : ""}</span>
                 </div>
                 <em>{b.count}</em>
               </Link>

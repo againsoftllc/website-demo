@@ -6,10 +6,12 @@ import { catBySlug, productHref, type Product } from "./products";
 import { sku, summary } from "./productInfo";
 import { FACEBOOK_URL, YOUTUBE_URL } from "./socials";
 import { BRANCHES, PHONES, WA_URL } from "./stores";
+import { SITE_URL } from "./site";
 
 /* schema.org structured data (JSON-LD) shared by the pages. Nodes link to each other by @id. */
 
-export const SITE = "https://www.ultratech.com.bd";
+/** the shop's public address (lib/site.ts — the one place it is set) */
+export const SITE = SITE_URL;
 export const abs = (path: string) => (path.startsWith("http") ? path : path === "/" ? SITE : SITE + path);
 
 export const ORG_ID = `${SITE}/#organization`;

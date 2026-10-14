@@ -1,3 +1,4 @@
+import { cleanHtml } from "@/lib/cleanHtml";
 import Link from "next/link";
 import { tk } from "@/lib/data";
 import { callForPrice, productHref, type Product } from "@/lib/products";
@@ -34,7 +35,8 @@ export default function PriceList({ name, items, about }: { name: string; items:
           </table>
         </div>
       </>}
-      {about && <div className="pd-ov cat-about" dangerouslySetInnerHTML={{ __html: about }} />}
+      {/* the description as written, minus the styling copied in from other sites (lib/cleanHtml) */}
+      {about && <div className="pd-ov cat-about" dangerouslySetInnerHTML={{ __html: cleanHtml(about) }} />}
     </section>
   );
 }

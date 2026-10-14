@@ -13,6 +13,7 @@ import { ic } from "@/lib/data";
 import { AdIcon } from "../icons";
 import { useToast } from "../Toast";
 import { Card, ColorField, Empty, Field, IconPicker, ImageField, Note, Order, PageHead, PickMany, Seg, SeoFields, Skeleton, SourceTag, Toggle, useUnsaved } from "../ui";
+import { SITE_HOST } from "@/lib/site";
 
 const blank = (order: number): AdminCategory => ({
   slug: "", name: "", icon: "tool", color: "#E3121B", parent: "", description: "", banners: [], goesWith: [],
@@ -130,7 +131,7 @@ function CategoryForm({ initial, isNew, cats, products, saveProduct, save, mode 
                 <Field label="Name" error={errors.name}>
                   <input value={c.name} onChange={(e) => set({ name: e.target.value, ...(slugTouched ? {} : { slug: slugify(e.target.value) }) })} placeholder="e.g. Gaming Chair" />
                 </Field>
-                <Field label="URL slug" error={errors.slug} hint={slugChanged ? "Changing the slug changes the page address — old links will stop working." : `ultratech.com.bd/${c.slug || "…"}`}>
+                <Field label="URL slug" error={errors.slug} hint={slugChanged ? "Changing the slug changes the page address — old links will stop working." : `${SITE_HOST}/${c.slug || "…"}`}>
                   <div className="ad-pre">
                     <span>/</span>
                     <input value={c.slug} onChange={(e) => { setSlugTouched(true); set({ slug: e.target.value.toLowerCase().replace(/\s+/g, "-") }); }} placeholder="auto from name" />

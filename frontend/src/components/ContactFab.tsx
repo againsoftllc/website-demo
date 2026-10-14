@@ -11,7 +11,7 @@ export default function ContactFab() {
   const [msg, setMsg] = useState("");
   const ref = useRef<HTMLDivElement>(null);
 
-  // close on outside tap / Escape (touch devices have no hover)
+  // close on outside tap / Escape
   useEffect(() => {
     if (!open && !chat) return;
     const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) { setOpen(false); setChat(false); } };
@@ -29,7 +29,8 @@ export default function ContactFab() {
   };
 
   return (
-    <div ref={ref} className={`fab ${open ? "open" : ""}`} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+    // the options open on a click of the main button only (not on hover); outside tap / Escape closes them
+    <div ref={ref} className={`fab ${open ? "open" : ""}`}>
       {chat && (
         <div className="fab-chat" role="dialog" aria-label="Live chat">
           <header>
