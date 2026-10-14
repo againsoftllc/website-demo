@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { SLOTS, clash, pickedIn, slotByKey, type Slot, type SlotKey, type Tab } from "@/lib/builder";
+import { SLOTS, SORT_FROM_ERP, clash, pickedIn, slotByKey, slotCompat, type BuilderSettings, type Slot, type SlotCompat, type SlotKey, type Tab } from "@/lib/builder";
 import { ic, tk } from "@/lib/data";
 import { numId, productHref, stockClass, type Product } from "@/lib/products";
 import { lockScroll } from "@/lib/scrollLock";
@@ -53,17 +53,19 @@ const valuesOf = (p: Product, code: string) => (p.attrs?.[code] ?? "").split(","
 // stable pseudo-popularity so "Most popular" isn't just catalogue order
 const pop = (p: Product) => (Math.sin(numId(p) * 12.9898) * 43758.5453) % 1;
 
-export default function Picker({ api, tab, slot, setSlot, view, setView }: {
-  api: BuilderApi; tab: Exclude<Tab, "overview">; slot: SlotKey; setSlot: (k: SlotKey) => void; view: View; setView: (v: View) => void;
+export default function Picker({ api, settings, tab, slot, setSlot, view, setView }: {
+  api: BuilderApi; settings: BuilderSettings; tab: Exclude<Tab, "overview">; slot: SlotKey; setSlot: (k: SlotKey) => void; view: View; setView: (v: View) => void;
 }) {
   const { build, choose, setQty, drop } = api;
   const s = slotByKey.get(slot)!;
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<Sort>("popular");
+  // the slot's own sort (Tabs & Slots) when it isn't the plain default, else General → Default sort
+  const [sort, setSort] = useState<Sort>(() => SORT_FROM_ERP[s.sort && s.sort !== "popular" ? s.sort : settings.default_sort] ?? "popular");
   const [filters, setFilters] = useState(false);
   const [brand, setBrand] = useState("");
   const [inStock, setInStock] = useState(false);
-  const [compatOnly, setCompatOnly] = useState(true);
+  // General → Hide mismatching products: off shows them greyed out with the reason
+  const [compatOnly, setCompatOnly] = useState(!settings.show_incompatible);
   const [specs, setSpecs] = useState<Record<string, string[]>>({});
   const [specFilters, setSpecFilters] = useState<SpecFilter[]>([]);
   useEffect(() => {
@@ -88,28 +90,49 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
   }, [s]);
   const loading = loaded?.cat !== s.cat;
   const all = useMemo(() => (loading ? [] : loaded!.items), [loading, loaded]);
+
+  // the admin's compatibility rules (Website → PC Builder → Rules) for every part of this slot against the rest of
+  // the build — the same engine as the Overview's checks, so a part it rejects is hidden here too
+  const others = useMemo(() => JSON.stringify(SLOTS.filter((x) => x.key !== slot).map((x) => build[x.key] ?? [])), [build, slot]);
+  const [compat, setCompat] = useState<SlotCompat>({});
+  useEffect(() => {
+    const ctl = new AbortController();
+    void slotCompat(build, s, ctl.signal).then((r) => { if (!ctl.signal.aborted) setCompat(r ?? {}); });
+    return () => ctl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch only when another slot's parts change
+  }, [others, s]);
+  // why a part doesn't fit (the admin's Error rule first, then this page's own check); null = fits
+  const judged = useMemo(
+    () => all.map((p) => ({ p, why: (typeof p.id === "string" ? compat[p.id]?.errors[0] : undefined) ?? clash(build, slot, p) })),
+    [all, compat, build, slot],
+  );
+  // what the filters and counts work on: only the parts that fit, unless the shopper asked to see all
+  const pool = useMemo(() => (compatOnly ? judged.filter((r) => !r.why) : judged), [judged, compatOnly]);
   const brands = useMemo(() => {
     const byKey = new Map<string, string>();
-    for (const p of all) if (p.brand && !byKey.has(brandKey(p.brand))) byKey.set(brandKey(p.brand), p.brand);
+    for (const { p } of pool) if (p.brand && !byKey.has(brandKey(p.brand))) byKey.set(brandKey(p.brand), p.brand);
     return [...byKey].sort((a, b) => a[1].localeCompare(b[1]));
-  }, [all]);
-  // spec filter options with how many of this slot's parts have them (options no part has are left out)
+  }, [pool]);
+  // spec filter options with how many of the parts that fit have them (options none has are left out). A filter the
+  // build has narrowed to one value (an AM5 CPU → socket AM5) shows that value as already picked, like Wootware.
   const specOptions = useMemo(() => specFilters.map((f) => {
     const counts = new Map<string, number>();
-    for (const p of all) for (const v of new Set(valuesOf(p, f.code))) counts.set(v, (counts.get(v) ?? 0) + 1);
-    return { ...f, options: f.options.map((o) => ({ ...o, count: counts.get(o.value.toLowerCase()) ?? 0 })).filter((o) => o.count > 0) };
-  }).filter((f) => f.options.length > 0), [specFilters, all]);
+    for (const { p } of pool) for (const v of new Set(valuesOf(p, f.code))) counts.set(v, (counts.get(v) ?? 0) + 1);
+    const options = f.options.map((o) => ({ ...o, count: counts.get(o.value.toLowerCase()) ?? 0 })).filter((o) => o.count > 0);
+    const everywhere = new Set(all.flatMap((p) => valuesOf(p, f.code)));
+    const byBuild = options.length === 1 && everywhere.size > 1 && pool.length < all.length;
+    return { ...f, options, byBuild };
+  }).filter((f) => f.options.length > 0), [specFilters, pool, all]);
   const rows = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const r = all
-      .filter((p) => words.every((w) => `${p.name} ${p.spec}`.toLowerCase().includes(w)))
-      .filter((p) => (!brand || brandKey(p.brand) === brand) && (!inStock || p.stock === "In stock"))
+    const r = pool
+      .filter(({ p }) => words.every((w) => `${p.name} ${p.spec}`.toLowerCase().includes(w)))
+      .filter(({ p }) => (!brand || brandKey(p.brand) === brand) && (!inStock || p.stock === "In stock"))
       // within a filter any picked value matches; across filters all must match
-      .filter((p) => Object.entries(specs).every(([code, picked]) => {
+      .filter(({ p }) => Object.entries(specs).every(([code, picked]) => {
         const have = valuesOf(p, code);
         return picked.some((v) => have.includes(v.toLowerCase()));
-      }))
-      .map((p) => ({ p, why: clash(build, slot, p) }));
+      }));
     const by: Record<Sort, (a: Product, b: Product) => number> = {
       popular: (a, b) => +(b.stock === "In stock") - +(a.stock === "In stock") || pop(b) - pop(a),
       "price-asc": (a, b) => a.price - b.price,
@@ -117,12 +140,12 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
       discount: (a, b) => (b.old ? 1 - b.price / b.old : 0) - (a.old ? 1 - a.price / a.old : 0),
     };
     return r.sort((a, b) => +!!a.why - +!!b.why || by[sort](a.p, b.p));
-  }, [all, q, brand, inStock, specs, sort, build, slot]);
-  const hidden = rows.filter((r) => r.why).length;
-  const shown = compatOnly ? rows.filter((r) => !r.why) : rows;
+  }, [pool, q, brand, inStock, specs, sort]);
+  const hidden = judged.filter((r) => r.why).length;
+  const shown = rows;
   const chosen = new Set((build[slot] ?? []).map((x) => x.id));
-  const active = (brand ? 1 : 0) + (inStock ? 1 : 0) + (compatOnly ? 0 : 1) + Object.values(specs).reduce((n, v) => n + v.length, 0);
-  const clearFilters = () => { setBrand(""); setInStock(false); setCompatOnly(true); setSpecs({}); };
+  const active = (brand ? 1 : 0) + (inStock ? 1 : 0) + (compatOnly === !settings.show_incompatible ? 0 : 1) + Object.values(specs).reduce((n, v) => n + v.length, 0);
+  const clearFilters = () => { setBrand(""); setInStock(false); setCompatOnly(!settings.show_incompatible); setSpecs({}); };
 
   // phones: the slot list is a bottom sheet ("Select a Category") opened from the bar above the parts
   const [slotsOpen, setSlotsOpen] = useState(false);
@@ -195,7 +218,7 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
         <div className="pk-mbar">
           <button className="pk-mslot" onClick={() => setSlotsOpen(true)} aria-haspopup="dialog" aria-expanded={slotsOpen}>
             <svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ic[s.icon] }} />
-            <b>{s.label}</b><span className="n">{all.length}</span>
+            <b>{s.label}</b><span className="n">{shown.length}</span>
             <svg className="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
           </button>
           <button className={`pk-mfilter ${active ? "on" : ""}`} onClick={() => setFilters(true)} aria-haspopup="dialog" aria-expanded={filters}>
@@ -205,7 +228,7 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
         <div className="pk-top">
           <div className="pk-title">
             <svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ic[s.icon] }} />
-            <b>{s.label}</b><span className="n">{all.length}</span>
+            <b>{s.label}</b><span className="n" title={hidden && compatOnly ? `${shown.length} of ${all.length} fit your build` : undefined}>{shown.length}</span>
           </div>
           <label className="pk-q">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Quick filter" aria-label={`Filter ${s.label}`} />
@@ -228,10 +251,11 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
         </div>
 
 
-        {hidden > 0 && (
+        {/* General → Show the auto-filter notice */}
+        {hidden > 0 && settings.show_autofilter_notice && (
           <div className="pk-compat">
             <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z" /><path d="m9 12 2 2 4-4" /></svg>
-            {compatOnly ? <>{hidden} part{hidden > 1 ? "s" : ""} hidden because they don&apos;t fit your build.</> : <>Showing {hidden} incompatible part{hidden > 1 ? "s" : ""}.</>}
+            {compatOnly ? <>Showing products that fit your selection — {hidden} part{hidden > 1 ? "s" : ""} hidden.</> : <>Showing {hidden} incompatible part{hidden > 1 ? "s" : ""}, greyed out.</>}
             <button onClick={() => setCompatOnly((c) => !c)}>{compatOnly ? "Show all" : "Hide incompatible"}</button>
           </div>
         )}
@@ -301,9 +325,11 @@ export default function Picker({ api, tab, slot, setSlot, view, setView }: {
                   <legend>{f.name}</legend>
                   <div className="chips">
                     {f.options.map((o, i) => {
-                      const on = specs[f.code]?.includes(o.value) ?? false;
+                      const on = f.byBuild || (specs[f.code]?.includes(o.value) ?? false);
                       return (
-                        <button key={`${i}-${o.value}`} className={on ? "on" : ""} aria-pressed={on} onClick={() => toggleSpec(f.code, o.value)}>
+                        <button key={`${i}-${o.value}`} className={on ? "on" : ""} aria-pressed={on} disabled={f.byBuild}
+                          title={f.byBuild ? "Set by your build — untick “Only parts that fit my build” to see others" : undefined}
+                          onClick={() => toggleSpec(f.code, o.value)}>
                           {o.label} <small>{o.count}</small>
                         </button>
                       );

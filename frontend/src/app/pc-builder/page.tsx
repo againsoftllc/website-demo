@@ -4,7 +4,7 @@ import JsonLd from "@/components/JsonLd";
 import { pageLd } from "@/lib/schema";
 import PcBuilder from "@/components/builder/PcBuilder";
 import { applySlots, firstSlot, slotByKey, slotDefsFromErp, type Tab } from "@/lib/builder";
-import { getBuilderSlots } from "@/lib/shop/api";
+import { getBuilderSettings, getBuilderSlots } from "@/lib/shop/api";
 
 export const metadata: Metadata = seo({
   alternates: { canonical: "/pc-builder" },
@@ -15,7 +15,7 @@ export const metadata: Metadata = seo({
 const TABS: Tab[] = ["overview", "components", "extras", "peripherals"];
 
 export default async function PcBuilderPage({ searchParams }: PageProps<"/pc-builder">) {
-  const [sp, erp] = await Promise.all([searchParams, getBuilderSlots()]);
+  const [sp, erp, settings] = await Promise.all([searchParams, getBuilderSlots(), getBuilderSettings()]);
   // the admin's slots (falls back to the built-in list when AgainERP can't be reached)
   const slots = erp ? slotDefsFromErp(erp) : undefined;
   if (slots) applySlots(slots);
@@ -27,7 +27,7 @@ export default async function PcBuilderPage({ searchParams }: PageProps<"/pc-bui
       <h1 className="sr-only">PC Builder</h1>
       {/* full-width wrapper carries the circuit-board texture behind the builder */}
       <div className="pcb-bg">
-        <PcBuilder slots={slots} initialTab={tab} initialSlot={slot && slotByKey.get(slot)!.tab === tab ? slot : undefined} />
+        <PcBuilder slots={slots} settings={settings} initialTab={tab} initialSlot={slot && slotByKey.get(slot)!.tab === tab ? slot : undefined} />
       </div>
     </>
   );

@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  SLOTS, allPicked, applySlots, checks, decodeBuild, encodeBuild, evaluateBuild, firstSlot, knownSlotsOnly, mergeRules, power, slotByKey,
-  type Build, type RuleResult, type SlotDef, type SlotKey, type Tab,
+  DEFAULT_SETTINGS, SLOTS, allPicked, applySlots, checks, decodeBuild, encodeBuild, evaluateBuild, firstSlot, knownSlotsOnly, mergeRules, power, slotByKey,
+  type Build, type BuilderSettings, type RuleResult, type SlotDef, type SlotKey, type Tab,
 } from "@/lib/builder";
 import { tk } from "@/lib/data";
 import type { Product, ProductId } from "@/lib/products";
@@ -33,7 +33,9 @@ export type BuilderApi = {
   open: (k: SlotKey) => void;
 };
 
-export default function PcBuilder({ slots, initialTab, initialSlot }: { slots?: SlotDef[]; initialTab: Tab; initialSlot?: SlotKey }) {
+export default function PcBuilder({ slots, settings = DEFAULT_SETTINGS, initialTab, initialSlot }: {
+  slots?: SlotDef[]; settings?: BuilderSettings; initialTab: Tab; initialSlot?: SlotKey;
+}) {
   // the admin's slots (Website → PC Builder), before anything below looks one up
   useState(() => { if (slots) applySlots(slots); return true; });
   const router = useRouter();
@@ -223,7 +225,7 @@ export default function PcBuilder({ slots, initialTab, initialSlot }: { slots?: 
         <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></svg>
         <span className="ib-l">Print</span>
       </button>
-      <button className="ib" onClick={share} disabled={!picked.length} aria-label="Share build" title="Share build"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg><span className="ib-l">Share</span></button>
+      {settings.share_link && <button className="ib" onClick={share} disabled={!picked.length} aria-label="Share build" title="Share build"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg><span className="ib-l">Share</span></button>}
       <button className="ib" onClick={reset} aria-label="Reset build" title="Reset build"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg><span className="ib-l">Reset</span></button>
     </>
   );
@@ -251,7 +253,7 @@ export default function PcBuilder({ slots, initialTab, initialSlot }: { slots?: 
         ? <Overview api={api} issues={issues} />
         : (() => {
             const active = slotByKey.get(slot)?.tab === tab ? slot : firstSlot(tab);
-            return active && <Picker key={active} api={api} tab={tab} slot={active} setSlot={setSlot} view={view} setView={pickView} />;
+            return active && <Picker key={active} api={api} settings={settings} tab={tab} slot={active} setSlot={setSlot} view={view} setView={pickView} />;
           })()}
 
       {/* compact cart card: one slim row (total + cart); click it to open the details above */}

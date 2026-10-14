@@ -19,7 +19,7 @@
 
 import { cleanHtml } from "../cleanHtml";
 import type { Post } from "../blog";
-import type { ErpSlot } from "../builder";
+import { DEFAULT_SETTINGS, type BuilderSettings, type ErpSlot } from "../builder";
 import type { Bundle } from "../bundles";
 import type { Product, ProductVariant, SpecGroup, Stock } from "../products";
 
@@ -375,6 +375,16 @@ export async function getBuilderSlots(): Promise<ErpSlot[] | null> {
     return res.data.categories?.length ? res.data.categories : null;
   } catch {
     return null;
+  }
+}
+
+/** the PC builder's General settings (admin: Website → PC Builder → General); the defaults when AgainERP can't be reached */
+export async function getBuilderSettings(): Promise<BuilderSettings> {
+  try {
+    const res = await get<{ data: { settings?: Partial<BuilderSettings> } }>("/configurator/profiles/pc-builder");
+    return { ...DEFAULT_SETTINGS, ...(res.data.settings ?? {}) };
+  } catch {
+    return DEFAULT_SETTINGS;
   }
 }
 

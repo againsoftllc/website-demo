@@ -32,7 +32,24 @@ export type Slot = {
   core?: boolean;
   /** the slot's slug in AgainERP (sent with the build for the admin's compatibility rules) */
   erp: string;
+  /** the slot's own sort from Tabs & Slots (popular | low | high) */
+  sort?: string;
 };
+
+/** AgainERP's Website → PC Builder → General tab, as the storefront uses it */
+export type BuilderSettings = {
+  show_incompatible: boolean;
+  show_coming_soon: boolean;
+  hide_out_of_stock: boolean;
+  show_autofilter_notice: boolean;
+  share_link: boolean;
+  default_sort: string;
+};
+export const DEFAULT_SETTINGS: BuilderSettings = {
+  show_incompatible: false, show_coming_soon: true, hide_out_of_stock: false, show_autofilter_notice: true, share_link: true, default_sort: "popular",
+};
+/** the admin's sort names → the Picker's */
+export const SORT_FROM_ERP: Record<string, "popular" | "price-asc" | "price-desc"> = { popular: "popular", low: "price-asc", high: "price-desc" };
 
 const DEFAULT_SLOTS: Omit<Slot, "erp">[] = [
   { key: "chassis", label: "Chassis", icon: "case", tab: "components", cat: "casing", multi: false, core: true },
@@ -77,7 +94,7 @@ export type SlotDef = Omit<Slot, "only">;
 /** a slot of AgainERP's PC Builder profile (GET /storefront/configurator/profiles/pc-builder) */
 export type ErpSlot = {
   slug: string; name: string; catalog_category_slug: string; sort_order: number; is_required: boolean;
-  multi: boolean; max_select: number; tab_slug?: string; tab_sort: number; kind: string;
+  multi: boolean; max_select: number; tab_slug?: string; tab_sort: number; kind: string; default_sort?: string;
 };
 
 const TAB_OF: Record<string, Exclude<Tab, "overview">> = { "core-components": "components", components: "components", peripherals: "peripherals" };
@@ -94,11 +111,12 @@ export function slotDefsFromErp(rows: ErpSlot[]): SlotDef[] {
         icon: DEFAULT_ICON.get(key) ?? "tool",
         tab: TAB_OF[r.tab_slug ?? ""] ?? "extras",
         multi: r.multi || r.max_select > 1,
+        sort: r.default_sort,
       };
     });
 }
 
-const plain = (s: Slot): SlotDef => ({ key: s.key, label: s.label, icon: s.icon, tab: s.tab, cat: s.cat, multi: s.multi, core: s.core, erp: s.erp });
+const plain = (s: Slot): SlotDef => ({ key: s.key, label: s.label, icon: s.icon, tab: s.tab, cat: s.cat, multi: s.multi, core: s.core, erp: s.erp, sort: s.sort });
 
 /** use these slots from now on (the same list again changes nothing) */
 export function applySlots(defs: SlotDef[]) {
@@ -348,3 +366,23 @@ export function mergeRules(local: Check[], rules: RuleResult[] | null): Check[] 
 }
 
 export const ASSEMBLY_FEE = 1500;
+
+/** per product of a slot: the admin's Error / Warning rules it would trip next to the parts already picked */
+export type SlotCompat = Record<string, { errors: string[]; warnings: string[] }>;
+
+/** AgainERP's verdict on every product of slot `slot` against the rest of the build (POST …/slot-compat); null when
+    it can't be reached — the checks here still apply */
+export async function slotCompat(b: Build, slot: Slot, signal?: AbortSignal): Promise<SlotCompat | null> {
+  const components = SLOTS.filter((s) => s.key !== slot.key).flatMap((s) => (b[s.key] ?? []).filter((x) => typeof x.id === "string")
+    .map((x) => ({ category_slug: s.erp, product_id: String(x.id), quantity: Math.min(x.qty, 9) })));
+  if (!components.length) return {};
+  try {
+    const res = await fetch("/api/v1/storefront/configurator/profiles/pc-builder/slot-compat", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slot: slot.erp, components }), signal,
+    });
+    if (!res.ok) return null;
+    return ((await res.json()) as { data: SlotCompat }).data;
+  } catch {
+    return null;
+  }
+}
