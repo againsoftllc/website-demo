@@ -125,9 +125,6 @@ export const BANNERS: [string, string, string][] = [
   ["/banner-amd-ryzen-radeon.webp", "Master the next level — AMD Ryzen 9000 processors and AMD Radeon RX 9000 graphics at Ultra Technology", "/processor?brand=AMD"],
   ["/banner-ryzen-7000.webp", "Built for the future — AMD Ryzen 7000 Series processors, DDR5 and PCIe 5.0 ready", "/processor?brand=AMD"],
   ["/banner-gaming-monitors.webp", "See every frame faster — OLED, QD-OLED and IPS gaming monitors up to 500Hz", "/monitor"],
-  ["/banner1.webp", "Pimax Dream Air — Headset on. Reality off. Micro-OLED VR headset", "/headset"],
-  ["/banner2.webp", "Scyrox wireless gaming mice — Light control. Distinct colour.", "/keyboard-mouse?q=mouse"],
-  ["/banner3.webp", "Get CONTROL Resonant with select GeForce RTX 50 Series graphics cards", "/graphics-card?q=geforce"],
 ];
 
 /* promotions: [line1, line2, sub, from, to, icon, seconds left (0 = ongoing)] */
