@@ -596,3 +596,12 @@ export async function blogCategories(): Promise<{ slug: string; name: string; de
   const res = await get<{ data: { slug: string; name: string; description?: string | null; post_count?: number }[] }>("/blog/categories");
   return res.data.filter((c) => (c.post_count ?? 0) > 0).map((c) => ({ slug: c.slug, name: c.name, description: c.description ?? null, count: c.post_count ?? 0 }));
 }
+
+/** every product page's photos, gallery order ({slug: [url, …]}) — the image sitemap; null when unavailable */
+export async function sitemapProductImages(): Promise<Record<string, string[]> | null> {
+  try {
+    return (await get<{ data: Record<string, string[]> }>("/sitemap/product-images")).data;
+  } catch {
+    return null;
+  }
+}

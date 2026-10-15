@@ -1,4 +1,4 @@
-import { blogCategories, blogPosts, getBrands, getBundles, getCategories, listProducts, type ApiCategory } from "./shop/api";
+import { blogCategories, blogPosts, getBrands, getBundles, getCategories, listProducts, sitemapProductImages, type ApiCategory } from "./shop/api";
 import { SITE_URL } from "./site";
 
 /* XML sitemaps: /sitemap.xml is an index pointing at one file per kind under /sitemaps/.
@@ -19,8 +19,8 @@ export function siteBase(req?: Request | { headers: Headers }): string {
   return `${proto}://${host}`;
 }
 
-/** `image`: the page's main photo (image sitemap, as the previous shop's had — Google Images) */
-type Entry = { path: string; lastmod?: string; freq?: "daily" | "weekly" | "monthly" | "yearly"; priority?: number; image?: string };
+/** `images`: the page's photos — a product's whole gallery (image sitemap, as the previous shop's had — Google Images) */
+type Entry = { path: string; lastmod?: string; freq?: "daily" | "weekly" | "monthly" | "yearly"; priority?: number; images?: string[] };
 
 /* Products carry their own date (updated_at); a page with no real date gets no lastmod — one that is always "now"
    teaches search engines to ignore it. */
@@ -56,11 +56,25 @@ function productSlugs() {
   return productCache.slugs;
 }
 
+/* every product's photos, kept for an hour like the product list */
+let imageCache: { at: number; images: Promise<Record<string, string[]> | null> } | null = null;
+function productImages() {
+  if (!imageCache || Date.now() - imageCache.at > HOUR) imageCache = { at: Date.now(), images: sitemapProductImages() };
+  return imageCache.images;
+}
+
 const flatten = (nodes: ApiCategory[]): ApiCategory[] => nodes.flatMap((c) => [c, ...flatten(c.children ?? [])]);
 
 export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
   product: async () => [
-    ...(await productSlugs()).map(({ slug, image, lastmod }) => ({ path: `/${slug}`, lastmod, freq: "daily" as const, priority: 0.8, image })),
+    ...await (async () => {
+      // each product's whole gallery; its main photo alone when the gallery list can't be had
+      const [pages, gallery] = await Promise.all([productSlugs(), productImages()]);
+      return pages.map(({ slug, image, lastmod }) => ({
+        path: `/${slug}`, lastmod, freq: "daily" as const, priority: 0.8,
+        images: gallery?.[slug]?.length ? gallery[slug] : image ? [image] : undefined,
+      }));
+    })(),
     ...(await getBundles()).map((b) => ({ path: `/bundles/${b.slug}`, freq: "weekly" as const, priority: 0.7 })),
   ],
   category: async () => [
@@ -120,7 +134,7 @@ export async function urlSet(req: Request, name: keyof typeof SITEMAPS) {
     (e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>\n` : "") +
     (e.freq ? `    <changefreq>${e.freq}</changefreq>\n` : "") +
     (e.priority != null ? `    <priority>${e.priority.toFixed(1)}</priority>\n` : "") +
-    (e.image ? `    <image:image>\n      <image:loc>${esc(abs(e.image))}</image:loc>\n    </image:image>\n` : "") +
+    (e.images ?? []).map((img) => `    <image:image>\n      <image:loc>${esc(abs(img))}</image:loc>\n    </image:image>\n`).join("") +
     "  </url>");
   return xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>\n`);
 }
