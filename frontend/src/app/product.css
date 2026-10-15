@@ -180,6 +180,9 @@
 .pd-ov li::marker{color:var(--red)}
 .pd-ov a{color:var(--red);text-decoration:underline;text-underline-offset:2px}
 .pd-ov :is(img,video,iframe){max-width:100%;height:auto;border-radius:var(--r)}
+/* embedded videos (YouTube …): the full width at 16:9 — an iframe has no height of its own, so height:auto left it
+   at the browser's 300x150 */
+.pd-ov iframe{display:block;width:100%;aspect-ratio:16/9;border:0;margin:1.2em auto;background:#000}
 /* description tables (cleaned of the copied sites' styling — lib/cleanHtml): one look for all; a wide one scrolls in its box */
 .pd-ov-tbl{max-width:100%;overflow-x:auto;margin:.6em 0 1.2em;border:1px solid var(--line);border-radius:var(--r);-webkit-overflow-scrolling:touch}
 .pd-ov table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
@@ -205,6 +208,9 @@
  .pd-ov p{max-width:none}
  .pd-ov :is(h1,h2,h3,h4,h5){break-after:avoid;break-inside:avoid}
  .pd-ov :is(li,img,video,iframe,table,figure){break-inside:avoid}
+ /* a video takes both columns (centred, not wider than 960px) instead of a squeezed half */
+ .pd-ov :is(p,div,figure,center):has(iframe),.pd-ov > iframe{column-span:all}
+ .pd-ov iframe{max-width:960px}
  .pd-ov > :is(ul,ol):first-child{margin-top:0}
 }
 @media(max-width:600px){.pd-ov{font-size:14px;line-height:1.7}.pd-ov :is(h1,h2){font-size:18px}.pd-ov h3{font-size:16px}.pd-ov :is(ul,ol){padding-left:1.2em}}

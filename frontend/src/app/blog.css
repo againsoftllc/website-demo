@@ -78,4 +78,4 @@
 .post-html table{width:100%;border-collapse:collapse;margin:0 0 var(--s4);font-size:15px;display:block;overflow-x:auto}
 .post-html th,.post-html td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 .post-html th{background:var(--s-2);color:var(--text)}
-.post-html iframe{max-width:100%}
+.post-html iframe{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;border:0;margin:1.2em 0;border-radius:var(--r)}
