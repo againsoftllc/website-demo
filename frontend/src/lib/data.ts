@@ -122,10 +122,10 @@ export const MENU: [string, MegaCol[]?][] = [
 /* hero banners (stand-ins for real 1320×440 banner images) */
 /* hero banners: [image in /public, alt text, link] — all 2828×1052 */
 export const BANNERS: [string, string, string][] = [
+  ["/banner-amd-ryzen-radeon.webp", "Master the next level — AMD Ryzen 9000 processors and AMD Radeon RX 9000 graphics at Ultra Technology", "/processor?brand=AMD"],
   ["/banner1.webp", "Pimax Dream Air — Headset on. Reality off. Micro-OLED VR headset", "/headset"],
   ["/banner2.webp", "Scyrox wireless gaming mice — Light control. Distinct colour.", "/keyboard-mouse?q=mouse"],
   ["/banner3.webp", "Get CONTROL Resonant with select GeForce RTX 50 Series graphics cards", "/graphics-card?q=geforce"],
-  ["/banner4.webp", "Get Onimusha: Way of the Sword with select AMD Ryzen and Radeon products", "/processor?brand=AMD"],
 ];
 
 /* promotions: [line1, line2, sub, from, to, icon, seconds left (0 = ongoing)] */
