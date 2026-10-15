@@ -21,7 +21,7 @@ export default function Promotions() {
         {PROMOS.map((p, i) => {
           const t = left[i];
           return (
-            <Link key={i} href={p[7]} className="promo" aria-label={`${p[0]} ${p[1]} — ${p[2]}`}>
+            <Link key={i} href={p[7]} className="promo">
               <svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice">
                 <defs><linearGradient id={`p${i}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={p[3]} /><stop offset="1" stopColor={p[4]} /></linearGradient></defs>
                 <rect width="320" height="400" fill={`url(#p${i})`} />

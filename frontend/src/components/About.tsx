@@ -14,7 +14,7 @@ export default function About() {
   return (
     <section className="wrap sec about">
       <article className="seo">
-        <span className="eyebrow" style={{ color: "var(--red)" }}>About us</span>
+        <span className="eyebrow" style={{ color: "var(--red-text, var(--red))" }}>About us</span>
         <div className={expanded ? "" : "clip"} id="clip">
           {/* the home page's one H1 (the previous shop's home had one too) */}
           <h1>Ultra Technology is the Best Computer Retailer Shop in Bangladesh</h1>
@@ -27,7 +27,7 @@ export default function About() {
             Best Price in BD.
           </p>
 
-          <h3>RTX 3050 Price in BD</h3>
+          <h2 className="h3">RTX 3050 Price in BD</h2>
           <p>
             GeForce RTX 3050 is built with the powerful graphics performance of the NVIDIA Ampere architecture. It offers dedicated 2nd gen RT
             Cores and 3rd gen Tensor Cores, new streaming multiprocessors, and high-speed G6 memory to tackle the latest games and delivers great
@@ -54,7 +54,7 @@ export default function About() {
             performance for 4K gaming and professional applications.
           </p>
 
-          <h3>Buy Intel Processor at formal Price</h3>
+          <h2 className="h3">Buy Intel Processor at formal Price</h2>
           <p>
             In considering the best processor price, Ultratech is always reliable. We have core i3, i5, i7 latest i9 with 8th, 9th, 10th, 11th gen
             up to the latest 12th gen processors are available for purchase. Intel has many series of processors like the Core, Pentium, or the
@@ -65,7 +65,7 @@ export default function About() {
             Wi-Fi 802.11ax and Hi-speed USB and Thunderbolt ports.
           </p>
 
-          <h3>AMD Ryzen Processor Price in Bangladesh</h3>
+          <h2 className="h3">AMD Ryzen Processor Price in Bangladesh</h2>
           <p>
             Ultratech offers <Link href="/amd-processor">Ryzen processor</Link> at the best price in BD. Ryzen processors always have been a
             special preference among gamers to configure a gaming rig with a medium-range AMD board or exclusive Threadripper motherboard. In all
@@ -94,7 +94,7 @@ export default function About() {
             perfect for gamers and professional users seeking performance and reliability.
           </p>
 
-          <h3>Best Gigabyte Motherboard in Bangladesh</h3>
+          <h2 className="h3">Best Gigabyte Motherboard in Bangladesh</h2>
           <p>
             Giga-Byte Technology Co., Ltd. or GIGABYTE is a Taiwanese manufacturer and distributor of computer components such as Intel and AMD
             motherboard, graphics cards, etc. If you dive into the variety of <Link href="/motherboard?brand=Gigabyte">Gigabyte motherboards</Link>,
@@ -104,7 +104,7 @@ export default function About() {
             resistors design with an RGB fusion base consisting of a dual ultra-fast M.2 and an Intel Optane Memory facility.
           </p>
 
-          <h3>Computer Ram Price in Bangladesh</h3>
+          <h2 className="h3">Computer Ram Price in Bangladesh</h2>
           <p>
             Adding Computer Desktop <Link href="/ram">Ram</Link> to your PC is an easy way to improve efficiency and performance. It is one of the
             most important components in determining your system&apos;s performance. It stores the information your computer is actively using so

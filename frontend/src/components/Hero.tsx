@@ -36,8 +36,26 @@ export default function Hero({ slides: fromErp }: { slides?: HomeSlide[] | null 
         <div id="slides">
           {slides.map((b, i) => (
             <Link key={`${i}-${b.src}`} href={b.href} className={`slide ${i === si ? "on" : ""}`} aria-label={b.alt} aria-hidden={i !== si} tabIndex={i === si ? 0 : -1}>
-              {/* R2 images are served as they are (already web-sized); the built-in ones go through next/image */}
-              <Image src={b.src} alt={b.alt} fill sizes="(max-width: 1320px) 100vw, 1320px" priority={i === 0} />
+              {/* the built-in banners come in 1000 / 1600 px copies (a phone no longer loads the 2828 px original);
+                  on phones (<=680px) the frame is cropped to 23:10, so the picture is ~1.17× as wide as the screen.
+                  R2 images are served as they are (already web-sized) */}
+              {/^\/banner-[\w-]+\.webp$/.test(b.src) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={b.src.replace(".webp", "-1600.webp")}
+                  srcSet={`${b.src.replace(".webp", "-1000.webp")} 1000w, ${b.src.replace(".webp", "-1600.webp")} 1600w, ${b.src} 2828w`}
+                  sizes="(max-width: 680px) 117vw, (max-width: 1320px) 100vw, 1320px"
+                  alt={b.alt}
+                  width={b.w}
+                  height={b.h}
+                  decoding="async"
+                  loading={i === 0 ? "eager" : "lazy"}
+                  fetchPriority={i === 0 ? "high" : "auto"}
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+                />
+              ) : (
+                <Image src={b.src} alt={b.alt} fill sizes="(max-width: 1320px) 100vw, 1320px" priority={i === 0} />
+              )}
             </Link>
           ))}
         </div>

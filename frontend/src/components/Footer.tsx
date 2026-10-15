@@ -108,7 +108,7 @@ export default function Footer() {
 
           <div className="f-bot">
             <span className="fb-copy">© 2026 Ultra Technology. All rights reserved.</span>
-            <nav className="fb-links" aria-label="Legal"><Link href="/terms-conditions">Terms &amp; Conditions</Link><span aria-hidden>·</span><Link href="/terms-conditions#payment">Payment Terms</Link><span aria-hidden>·</span><Link href="/privacy-policy">Privacy Policy</Link><span aria-hidden>·</span><a>Sitemap</a></nav>
+            <nav className="fb-links" aria-label="Legal"><Link href="/terms-conditions">Terms &amp; Conditions</Link><span aria-hidden>·</span><Link href="/terms-conditions#payment">Payment Terms</Link><span aria-hidden>·</span><Link href="/privacy-policy">Privacy Policy</Link><span aria-hidden>·</span><a href="/sitemap.xml">Sitemap</a></nav>
             <span className="fb-dev">Developed by&nbsp;<a href="https://againsoft.com" target="_blank" rel="noopener" className="dev">Againsoft</a><ToTop /></span>
           </div>
           <div className="f-mark" aria-hidden>ULTRA<span>TECH</span></div>

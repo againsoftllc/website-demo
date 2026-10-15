@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: robots("index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1") },
       ...["/cart", "/checkout", "/compare", "/login", "/register", "/account/:path*"].map((source) => ({ source, headers: robots("noindex, follow") })),
       { source: "/admin/:path*", headers: robots("noindex, nofollow") },
+      /* the shop's own static pictures (banners, logos, brand marks): the files are replaced under new names or
+         carry ?dpl= per deployment, so browsers may keep them for a month instead of re-checking every visit */
+      ...["/:file(banner-[^/]+\.webp)", "/:file(ultra-logo[^/]*\.(?:png|webp))", "/banners/:path*", "/brands/:path*", "/payments/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+      })),
       // the *.vercel.app addresses must not compete in search with the shop's own domain (canonical URLs point there)
       { source: "/:path*", has: [{ type: "host" as const, value: "(?<sub>.*)\\.vercel\\.app" }], headers: robots("noindex, nofollow") },
     ];

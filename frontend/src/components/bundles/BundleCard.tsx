@@ -21,7 +21,9 @@ export default function BundleCard({ b }: { b: Bundle }) {
         <span className="pill">Save {tk(b.save)}</span>
       </div>
       <h3><Link href={`/bundles/${b.slug}`}>{b.name}</Link></h3>
-      <Link href={`/bundles/${b.slug}`} className="stack" aria-label={`View ${b.name}`}>
+      {/* the picture strip repeats the title link and the "View Bundle" button: kept out of the tab order and the
+          accessibility tree, so screen readers hear each bundle link once */}
+      <Link href={`/bundles/${b.slug}`} className="stack" aria-hidden="true" tabIndex={-1}>
         {photos.map((p, i) => (
           <Fragment key={p.id}>
             {i > 0 && <span className="plus">+</span>}
