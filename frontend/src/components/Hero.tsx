@@ -37,7 +37,7 @@ export default function Hero({ slides: fromErp }: { slides?: HomeSlide[] | null 
           {slides.map((b, i) => (
             <Link key={`${i}-${b.src}`} href={b.href} className={`slide ${i === si ? "on" : ""}`} aria-label={b.alt} aria-hidden={i !== si} tabIndex={i === si ? 0 : -1}>
               {/* R2 images are served as they are (already web-sized); the built-in ones go through next/image */}
-              <Image src={b.src} alt={b.alt} fill sizes="(max-width: 1320px) 100vw, 1320px" quality={90} priority={i === 0} unoptimized={/^https?:/.test(b.src)} />
+              <Image src={b.src} alt={b.alt} fill sizes="(max-width: 1320px) 100vw, 1320px" priority={i === 0} />
             </Link>
           ))}
         </div>
