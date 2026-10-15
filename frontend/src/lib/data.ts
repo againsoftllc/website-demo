@@ -122,8 +122,8 @@ export const MENU: [string, MegaCol[]?][] = [
 /* hero banners (stand-ins for real 1320×440 banner images) */
 /* hero banners: [image in /public, alt text, link] — all 2828×1052 */
 export const BANNERS: [string, string, string][] = [
-  ["/banner-amd-ryzen-radeon.webp", "Master the next level — AMD Ryzen 9000 processors and AMD Radeon RX 9000 graphics at Ultra Technology", "/processor?brand=AMD"],
-  ["/banner-ryzen-7000.webp", "Built for the future — AMD Ryzen 7000 Series processors, DDR5 and PCIe 5.0 ready", "/processor?brand=AMD"],
+  ["/banner-amd-ryzen-radeon.webp", "Master the next level — AMD Ryzen 9000 processors and AMD Radeon RX 9000 graphics at Ultra Technology", "/amd-processor?processor-generation=ryzen-9000-series"],
+  ["/banner-ryzen-7000.webp", "Built for the future — AMD Ryzen 7000 Series processors, DDR5 and PCIe 5.0 ready", "/amd-processor?processor-generation=ryzen-7000-series"],
   ["/banner-gaming-monitors.webp", "See every frame faster — OLED, QD-OLED and IPS gaming monitors up to 500Hz", "/monitor"],
 ];
 
