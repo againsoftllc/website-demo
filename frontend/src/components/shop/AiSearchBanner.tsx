@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { tk } from "@/lib/data";
 import AiAssistant from "./AiAssistant";
+import { SHOW_AI_SEARCH } from "@/lib/features";
 
 type Seen = { query: string; note: string; relaxed: boolean; chips: string[] };
 
@@ -31,7 +32,7 @@ export default function AiSearchBanner({ category }: { category?: string }) {
     setSeen({ query, note: sp.get("ai_note") ?? "", relaxed: !!sp.get("ai_relaxed"), chips });
   }, [category]);
 
-  if (!seen) return null;
+  if (!seen || !SHOW_AI_SEARCH) return null;
   return (
     <>
     <div className="ai-banner" role="status">

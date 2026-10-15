@@ -10,6 +10,7 @@ import { remember } from "@/lib/shop/registry";
 import ProductArt from "./shop/ProductArt";
 import { track } from "@/lib/tracking";
 import { aiEnabled, aiHref, aiSearch, looksLikeQuestion } from "@/lib/aiSearch";
+import { SHOW_AI_SEARCH } from "@/lib/features";
 
 const LIMIT = 8;
 
@@ -66,7 +67,7 @@ export default function SearchBox() {
   // AI search (AgainERP + OpenAI): on when the ERP has a key; busy while a question is being read
   const [ai, setAi] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { void aiEnabled().then(setAi); }, []);
+  useEffect(() => { if (SHOW_AI_SEARCH) void aiEnabled().then(setAi); }, []);
   const { words, hits, total } = useSuggest(q);
   const typed = words.length > 0;
   // before anything is typed: the shopper's recent searches and the popular ones

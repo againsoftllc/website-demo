@@ -5,6 +5,7 @@ import { StoreStatus, ToTop } from "./FooterExtras";
 import { WhatsApp } from "./Icon";
 import BottomNav from "./BottomNav";
 import ContactFab from "./ContactFab";
+import { SHOW_CONTACT_FAB } from "@/lib/features";
 import { FACEBOOK_URL, WHATSAPP_URL, YOUTUBE_URL } from "@/lib/socials";
 import { BRANCHES, PHONES, directionsUrl, tel } from "@/lib/stores";
 import PaymentLogos from "./PaymentLogos";
@@ -114,7 +115,7 @@ export default function Footer() {
         </div>
       </footer>
 
-      <ContactFab />
+      {SHOW_CONTACT_FAB && <ContactFab />}
       <BottomNav />
     </>
   );
