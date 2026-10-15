@@ -5,3 +5,6 @@ export const SHOW_AI_SEARCH = false;
 
 /** the round chat / WhatsApp button at the bottom right of every page */
 export const SHOW_CONTACT_FAB = false;
+
+/** the homepage "Happy Customers" section (THEY LOVE IT) */
+export const SHOW_HAPPY_CUSTOMERS = false;

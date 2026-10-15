@@ -6,6 +6,7 @@ import JsonLd from "@/components/JsonLd";
 import Promotions from "@/components/Promotions";
 import { Brands, Builds, Categories, Combos, FeaturedProducts, LatestPosts } from "@/components/Sections";
 import Stories from "@/components/Stories";
+import { SHOW_HAPPY_CUSTOMERS } from "@/lib/features";
 import { FAQ } from "@/lib/data";
 import { storeLd } from "@/lib/schema";
 import { getHomeSlides } from "@/lib/shop/api";
@@ -38,7 +39,7 @@ export default async function Home() {
       <Builds />
       <FeaturedProducts />
       <Brands />
-      <Stories />
+      {SHOW_HAPPY_CUSTOMERS && <Stories />}
       <LatestPosts />
       <About />
     </>
