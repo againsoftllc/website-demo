@@ -398,7 +398,15 @@ export async function getMenu(slot: string): Promise<ApiMenuItem[] | null> {
 }
 
 /** id → category with its trail from the root (breadcrumbs) */
-export async function categoryIndex() {
+/** in the browser the category tree is loaded once per visit (the compare page reads several products) */
+let browserCategoryIndex: ReturnType<typeof buildCategoryIndex> | undefined;
+export function categoryIndex() {
+  if (typeof window === "undefined") return buildCategoryIndex();
+  browserCategoryIndex ??= buildCategoryIndex();
+  return browserCategoryIndex;
+}
+
+async function buildCategoryIndex() {
   const index = new Map<string, { slug: string; name: string; path: [string, string][] }>();
   const walk = (nodes: ApiCategory[], trail: [string, string][]) => {
     for (const c of nodes) {

@@ -55,6 +55,9 @@
 .cmp-scroll{overflow-x:auto}
 .cmp-table{width:100%;min-width:880px;border-collapse:collapse;table-layout:fixed}
 .cmp-table th,.cmp-table td{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:12px 14px;vertical-align:top;text-align:left;font-size:14px}
+/* spec values keep their own line breaks ("Net Weight: 2.2 kg
+Gross Weight: 3.2 kg") */
+.cmp-table tbody td{white-space:pre-line}
 .cmp-table .lbl{width:170px;border-left:0;font-size:12px;font-weight:700;color:var(--muted);position:sticky;left:0;background:var(--s-1);z-index:1}
 .cmp-table thead .lbl{vertical-align:middle;font-weight:600;color:var(--dim)}
 .cmp-table th.col{font-weight:400}

@@ -5,6 +5,8 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { sections } from "@/lib/compare";
 import { tk } from "@/lib/data";
 import { productHref, stockClass, type Product } from "@/lib/products";
+import { getProduct, productById } from "@/lib/shop/api";
+import { findProduct, remember } from "@/lib/shop/registry";
 import { useCart } from "../cart/CartProvider";
 import ProductArt from "../shop/ProductArt";
 import { CompareIcon } from "./CompareButton";
@@ -59,14 +61,32 @@ export default function CompareView({ inSheet }: { inSheet?: boolean }) {
     if (!ready || inSheet) return;
     const shared = new URLSearchParams(window.location.search).get("ids");
     if (shared) {
-      set(shared.split(",").map(Number).filter(Boolean));
+      // the shop's product ids ("oc-prod-123"); load the ones this browser hasn't seen, then compare them
+      const ids = shared.split(",").map((s) => s.trim()).filter(Boolean).slice(0, MAX_COMPARE);
+      void Promise.all(ids.map((id) => findProduct(id) ?? productById(id))).then((found) => {
+        const ok = found.filter((p): p is Product => !!p);
+        remember(...ok);
+        set(ok.map((p) => p.id));
+      });
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, [ready, set, inSheet]);
 
-  const groups = useMemo(() => sections(products), [products]);
+  // each product's specification table and category (the full product, AgainERP), loaded once per product
+  const [details, setDetails] = useState<Record<string, Product>>({});
+  useEffect(() => {
+    let live = true;
+    for (const p of products) {
+      const key = String(p.id);
+      if (details[key] || !p.real || !p.slug) continue;
+      void getProduct(p.slug).then((d) => { if (live && d) setDetails((cur) => ({ ...cur, [key]: d })); });
+    }
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only newly added products need loading
+  }, [products]);
+  const groups = useMemo(() => sections(products, products.map((p) => details[String(p.id)])), [products, details]);
   const share = async () => {
-    const url = `${window.location.origin}/compare?ids=${ids.join(",")}`;
+    const url = `${window.location.origin}/compare?ids=${ids.map(encodeURIComponent).join(",")}`;
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); }
     catch { window.prompt("Copy this link:", url); }
   };
