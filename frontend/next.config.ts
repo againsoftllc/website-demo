@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
      pages <title>, description and canonical landed in <body>. Every client gets them in <head>, as Bing and SEO
      tools expect. */
   htmlLimitedBots: /.*/,
+  /* 90 for the homepage banners (their small product text goes soft at the default 75) */
+  images: { qualities: [75, 90] },
   headers() {
     // X-Robots-Tag: when several rules match, the last one wins — so: every page, then private pages, then any vercel.app host
     const robots = (value: string) => [{ key: "X-Robots-Tag", value }];
