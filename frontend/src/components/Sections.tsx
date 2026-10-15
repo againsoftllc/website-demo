@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { tk, type IconKey } from "@/lib/data";
-import { BRAND_LIST, LOGO_BRANDS, brandHref } from "@/lib/brands";
+import { brandHref, brandTile } from "@/lib/brands";
 import { CATEGORIES } from "@/lib/products";
-import { blogPosts, getBundles, getReadyBuilds, listProducts, newestProducts } from "@/lib/shop/api";
+import { blogPosts, getBrandDirectory, getBundles, getReadyBuilds, listProducts, media, newestProducts } from "@/lib/shop/api";
 import ReadyBuildCart from "./builds/ReadyBuildCart";
 import { PostCard } from "./blog/BlogList";
 import BundleCard from "./bundles/BundleCard";
@@ -117,10 +117,16 @@ export async function Builds() {
   );
 }
 
-export function Brands() {
+/** brands with a logo and products in the shop, most products first, with their real counts */
+export async function Brands() {
+  const dir = await getBrandDirectory();
+  const all = (dir?.data ?? []).filter((b) => b.product_count > 0);
+  const withLogo = all.map((b) => brandTile(b.name, b.slug, media(b.logo_url), b.product_count)).filter((b) => b.logo);
+  const LOGO_BRANDS = withLogo.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 40);
+  if (!LOGO_BRANDS.length) return null;
   return (
     <section className="wrap sec">
-      <div className="head"><div><span className="eyebrow">Authorized</span><h2>Brands We Supply</h2></div><Link href="/brand" className="more-link">All {BRAND_LIST.length} brands A–Z <Arrow /></Link></div>
+      <div className="head"><div><span className="eyebrow">Authorized</span><h2>Brands We Supply</h2></div><Link href="/brand" className="more-link">All {all.length} brands A–Z <Arrow /></Link></div>
       {/* two rows drifting in opposite directions; each list is doubled so the loop has no seam */}
       <div className="bm" aria-label="Brands">
         {[LOGO_BRANDS.filter((_, i) => i % 2 === 0), LOGO_BRANDS.filter((_, i) => i % 2 === 1)].map((row, r) => (

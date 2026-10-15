@@ -132,14 +132,14 @@ export const BANNERS: [string, string, string][] = [
 /* promotions: [line1, line2, sub, from, to, icon, seconds left (0 = ongoing), link]
    sub may use {off:<category>} (biggest % off there) or {from:<category>:<search>} (lowest matching price) */
 export const PROMOS: [string, string, string, string, string, IconKey, number, string][] = [
-  ["SSD", "DEALS", "Up to {off:ssd}% off NVMe", "#1e1b4b", "#6d28d9", "ssd", 2 * 86400 + 5 * 3600, "/ssd?sort=discount"],
-  ["GAMING", "HEADSETS", "HyperX · Logitech · Fantech", "#042f2e", "#0f766e", "head", 14 * 3600, "/headset?brand=HyperX,Logitech,Fantech"],
-  ["MECHANICAL", "KEYBOARDS", "From {from:keyboard-mouse:mechanical}", "#1c0a02", "#c2410c", "kb", 5 * 86400, "/keyboard-mouse?q=mechanical&sort=price-asc"],
-  ["GRAPHICS", "CARD FEST", "RTX 5060 from {from:graphics-card:5060}", "#1a0305", "#b91c1c", "gpu", 0, "/graphics-card?sort=discount"],
-  ["MONITOR", "WEEK", "180Hz gaming monitors", "#020617", "#1d4ed8", "mon", 3 * 86400 + 9 * 3600, "/monitor?q=180hz"],
-  ["DDR5", "RAM FEST", "Corsair · G.Skill · TeamGroup", "#1a0b2e", "#7c3aed", "ram", 4 * 86400 + 2 * 3600, "/ram?q=ddr5"],
-  ["LAPTOP", "CARNIVAL", "Up to {off:laptop}% off laptops", "#0c0a09", "#0e7490", "lap", 6 * 86400, "/laptop?sort=discount"],
-  ["UPS", "POWER DAYS", "Online UPS from {from:ups:online}", "#1c1917", "#a16207", "ups", 0, "/ups?q=online"],
+  ["SSD", "DEALS", "Best prices on NVMe SSDs", "#1e1b4b", "#6d28d9", "ssd", 0, "/ssd?sort=discount"],
+  ["GAMING", "HEADSETS", "HyperX · Logitech · Fantech", "#042f2e", "#0f766e", "head", 0, "/headset?brand=HyperX,Logitech,Fantech"],
+  ["MECHANICAL", "KEYBOARDS", "Mechanical keyboards for every budget", "#1c0a02", "#c2410c", "kb", 0, "/keyboard-mouse?q=mechanical&sort=price-asc"],
+  ["GRAPHICS", "CARD FEST", "RTX 50 series graphics cards", "#1a0305", "#b91c1c", "gpu", 0, "/graphics-card?sort=discount"],
+  ["MONITOR", "WEEK", "180Hz gaming monitors", "#020617", "#1d4ed8", "mon", 0, "/monitor?q=180hz"],
+  ["DDR5", "RAM FEST", "Corsair · G.Skill · TeamGroup", "#1a0b2e", "#7c3aed", "ram", 0, "/ram?q=ddr5"],
+  ["LAPTOP", "CARNIVAL", "Laptop deals", "#0c0a09", "#0e7490", "lap", 0, "/laptop?sort=discount"],
+  ["UPS", "POWER DAYS", "Online UPS for your PC", "#1c1917", "#a16207", "ups", 0, "/ups?q=online"],
 ];
 
 

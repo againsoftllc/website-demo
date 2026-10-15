@@ -216,13 +216,13 @@ const NOUN: Record<string, string> = {
 /** short intro under a category title, e.g. "Buy genuine processors from AMD and Intel …" */
 export function categoryIntro(slug?: string) {
   const c = slug ? catBySlug(slug) : undefined;
-  if (!c) return `Shop ${PRODUCTS.length}+ genuine computer products — laptops, PC parts, monitors and gaming gear — with official warranty, EMI and fast delivery across Bangladesh.`;
+  if (!c) return `Shop thousands of genuine computer products — laptops, PC parts, monitors and gaming gear — with official warranty, EMI and fast delivery across Bangladesh.`;
   if (c.description) return c.description;
   const count = new Map<string, number>();
   PRODUCTS.forEach((p) => p.cat === c.slug && count.set(p.brand, (count.get(p.brand) ?? 0) + 1));
   const brands = [...count.keys()].sort((a, b) => count.get(b)! - count.get(a)!).slice(0, 4);
   const list = brands.length > 1 ? `${brands.slice(0, -1).join(", ")} and ${brands.at(-1)}` : brands[0];
-  return `Buy genuine ${NOUN[c.slug] ?? c.name.toLowerCase()} from ${list} at the best price in Bangladesh. ${BLURB[c.slug] ?? "Everyday reliability"} — with official warranty, EMI and fast delivery.`;
+  return `Buy genuine ${NOUN[c.slug] ?? c.name.toLowerCase()}${list ? ` from ${list}` : ""} at the best price in Bangladesh. ${BLURB[c.slug] ?? "Everyday reliability"} — with official warranty, EMI and fast delivery.`;
 }
 
 /** homepage picks: the best-rated in-stock product of each category, so the grid shows a spread */

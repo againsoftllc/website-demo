@@ -1,21 +1,35 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { GOES_WITH } from "@/lib/productInfo";
-import { PRODUCTS, type ProductId } from "@/lib/products";
+import type { Product, ProductId } from "@/lib/products";
+import { listProducts } from "@/lib/shop/api";
+import { remember } from "@/lib/shop/registry";
 import RailNav from "../RailNav";
 import ProductCard from "../shop/ProductCard";
 
 export default function Together({ cats, exclude }: { cats: string[]; exclude: ProductId[] }) {
-  const picks = useMemo(() => {
+  const [picks, setPicks] = useState<Product[]>([]);
+  const key = `${cats.join(",")}|${exclude.join(",")}`;
+  useEffect(() => {
     const want = [...new Set(cats.flatMap((c) => GOES_WITH[c] ?? ["keyboard-mouse", "headset", "ssd"]))].filter((c) => !cats.includes(c));
-    // two good-value in-stock picks per complementary category, discounted first
-    return want.flatMap((c) =>
-      PRODUCTS.filter((p) => p.cat === c && p.stock === "In stock" && !exclude.includes(p.id))
-        .sort((a, b) => +!!b.old - +!!a.old || a.price - b.price)
-        .slice(0, 2)
-    ).slice(0, 10);
-  }, [cats, exclude]);
+    const ctl = new AbortController();
+    // two in-stock picks per complementary category from the shop, discounted first
+    void Promise.all(
+      want.map((c) =>
+        listProducts({ category: c, inStock: true, perPage: 12 }, { signal: ctl.signal })
+          .then((r) => r.items.filter((p) => !exclude.includes(p.id)).sort((a, b) => +!!b.old - +!!a.old || a.price - b.price).slice(0, 2))
+          .catch(() => [] as Product[]),
+      ),
+    ).then((lists) => {
+      if (ctl.signal.aborted) return;
+      const items = lists.flat().slice(0, 10);
+      remember(...items);
+      setPicks(items);
+    });
+    return () => ctl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for cats + exclude
+  }, [key]);
 
   if (!picks.length) return null;
   return (
