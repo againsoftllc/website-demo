@@ -38,8 +38,8 @@ export default function AdminLogin({ next }: { next?: string }) {
     <div className="ad-login">
       <form className="ad-login-card" onSubmit={submit} noValidate>
         <span className="ad-brand">
-          <Image className="logo-dark" src="/logo-dark.png" alt="Ultra Technology" width={250} height={83} priority unoptimized />
-          <Image className="logo-light" src="/ultra-technology-header-logo-2-250x83.png.webp" alt="" width={250} height={83} priority unoptimized />
+          <Image className="logo-dark" src="/ultra-logo-dark.png" alt="Ultra Technology" width={250} height={83} priority unoptimized />
+          <Image className="logo-light" src="/ultra-logo.png" alt="" width={250} height={83} priority unoptimized />
           <em>Admin</em>
         </span>
         <div>

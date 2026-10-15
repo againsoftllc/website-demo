@@ -17,7 +17,7 @@ export const abs = (path: string) => (path.startsWith("http") ? path : path === 
 export const ORG_ID = `${SITE}/#organization`;
 export const SITE_ID = `${SITE}/#website`;
 export const STORE_ID = `${SITE}/#store`;
-const LOGO = abs("/ultra-technology-header-logo-2-250x83.png.webp");
+const LOGO = abs("/ultra-logo.png");
 
 type Node = Record<string, unknown>;
 type Crumb = [name: string, path: string];

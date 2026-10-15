@@ -75,7 +75,7 @@ export default function BuildQuote({ slots }: { slots?: SlotDef[] }) {
       <article className="quote">
         <div className="q-head">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ultra-technology-header-logo-2-250x83.png.webp" alt="Ultra Technology" className="q-logo" />
+          <img src="/ultra-logo.png" alt="Ultra Technology" className="q-logo" />
           <div className="q-shop">
             <b>Ultra Technology</b>
             {/* lines break only between the address parts / phone numbers, never inside one */}

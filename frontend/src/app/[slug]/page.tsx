@@ -43,7 +43,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[sl
       title: c.meta_title ? { absolute: c.meta_title } : `${c.name} Price in Bangladesh`,
       description,
       alternates: { canonical: listing },
-      openGraph: { title: c.meta_title || c.name, description, url: `/${slug}`, images: [{ url: "/logo.png.png", alt: c.name }] },
+      openGraph: { title: c.meta_title || c.name, description, url: `/${slug}`, images: [{ url: "/ultra-logo-og.png", alt: c.name }] },
       ...(robots ? { robots } : {}),
     });
   }

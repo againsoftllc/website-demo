@@ -34,8 +34,8 @@ export default function AboutUltratechPage() {
       <nav className="crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><b>About Ultratech</b></nav>
 
       <div className="au-logo">
-        <Image className="logo-light" src="/ultra-technology-header-logo-2-250x83.png.webp" alt="Ultra Technology" width={250} height={83} priority unoptimized />
-        <Image className="logo-dark" src="/logo-dark.png" alt="Ultra Technology" width={250} height={83} priority unoptimized />
+        <Image className="logo-light" src="/ultra-logo.png" alt="Ultra Technology" width={250} height={83} priority unoptimized />
+        <Image className="logo-dark" src="/ultra-logo-dark.png" alt="Ultra Technology" width={250} height={83} priority unoptimized />
       </div>
 
       <div className="au-body">

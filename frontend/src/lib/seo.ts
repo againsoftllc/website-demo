@@ -7,7 +7,7 @@ export const OG_DEFAULTS: NonNullable<Metadata["openGraph"]> = {
   siteName: SITE_NAME,
   type: "website",
   locale: "en_BD",
-  images: [{ url: "/logo.png.png", alt: SITE_NAME }],
+  images: [{ url: "/ultra-logo-og.png", alt: SITE_NAME }],
 };
 
 /** Cart, checkout, account and the like: kept out of search results, links still followed. */

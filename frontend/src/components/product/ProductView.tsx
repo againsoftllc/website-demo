@@ -30,7 +30,7 @@ export function productMetadata(p: Product): Metadata {
     description,
     alternates: { canonical: productHref(p) },
     // a page's openGraph replaces the site default, so the logo stands in when there is no photo yet
-    openGraph: { title: p.seoTitle || p.name, description, url: productHref(p), images: [{ url: image ?? "/logo.png.png", alt: p.name }] },
+    openGraph: { title: p.seoTitle || p.name, description, url: productHref(p), images: [{ url: image ?? "/ultra-logo-og.png", alt: p.name }] },
     twitter: { card: image ? "summary_large_image" : "summary" },
   });
 }

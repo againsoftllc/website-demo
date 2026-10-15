@@ -220,8 +220,8 @@ export default function Header({ menu: adminMenu }: { menu?: MenuItem[] | null }
           <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
         </button>
         <Link href="/" className="logo" aria-label="Ultra Technology home">
-          <Image className="logo-light" src="/ultra-technology-header-logo-2-250x83.png.webp" alt="Ultra Technology" width={250} height={83} priority unoptimized />
-          <Image className="logo-dark" src="/logo-dark.png" alt="Ultra Technology" width={250} height={83} priority unoptimized />
+          <Image className="logo-light" src="/ultra-logo.png" alt="Ultra Technology" width={250} height={83} priority unoptimized />
+          <Image className="logo-dark" src="/ultra-logo-dark.png" alt="Ultra Technology" width={250} height={83} priority unoptimized />
         </Link>
         <SearchBox />
         <div className="icons">

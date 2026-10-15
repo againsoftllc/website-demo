@@ -21,7 +21,7 @@ export function brandMetadata(b: Brand, page = 1): Metadata {
     title: `${b.name} Price in Bangladesh`,
     description,
     alternates: { canonical: page > 1 ? `/${b.slug}?page=${page}` : `/${b.slug}` },
-    openGraph: { title: `${b.name} Price in Bangladesh`, description, url: `/${b.slug}`, images: [{ url: b.logo ?? "/logo.png.png", alt: b.name }] },
+    openGraph: { title: `${b.name} Price in Bangladesh`, description, url: `/${b.slug}`, images: [{ url: b.logo ?? "/ultra-logo-og.png", alt: b.name }] },
   });
 }
 
