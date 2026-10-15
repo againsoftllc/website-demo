@@ -61,6 +61,8 @@ export type Product = {
   real?: boolean;
   /** category name when `cat` is not one of CATEGORIES (the API has 1,200+ categories) */
   catName?: string;
+  /** when the product last changed in AgainERP (ISO) */
+  updatedAt?: string;
   /** breadcrumb trail of the primary category, root first: [name, slug] */
   catPath?: [string, string][];
   sku?: string;

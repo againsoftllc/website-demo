@@ -46,6 +46,8 @@ export type ApiListProduct = {
   sku: string | null;
   rating: number | null;
   review_count: number | null;
+  /** when the product last changed (ISO) — sitemap lastmod */
+  updated_at?: string | null;
   /** filterable spec values by attribute code (socket, memory_type, …) */
   filter_attributes?: Record<string, string>;
 };
@@ -459,6 +461,7 @@ export function toProduct(a: ApiListProduct): Product {
   const points = bullets(a.short_description);
   return {
     id: a.id,
+    updatedAt: a.updated_at ?? undefined,
     slug: a.slug,
     name: a.name,
     cat: "",

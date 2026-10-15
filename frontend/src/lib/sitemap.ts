@@ -22,20 +22,22 @@ export function siteBase(req?: Request | { headers: Headers }): string {
 /** `image`: the page's main photo (image sitemap, as the previous shop's had — Google Images) */
 type Entry = { path: string; lastmod?: string; freq?: "daily" | "weekly" | "monthly" | "yearly"; priority?: number; image?: string };
 
-/** the catalogue has no per-item dates in the list API, so it's stamped with the time the list was read */
-let stamp = new Date().toISOString();
+/* Products carry their own date (updated_at); a page with no real date gets no lastmod — one that is always "now"
+   teaches search engines to ignore it. */
 const day = (d: string) => new Date(d).toISOString();
 
 /* every product page that answers — listed ones and unlisted ones such as discontinued products, whose
    old URLs stay indexed — read in parallel pages and kept for an hour (13k products = 67 API pages) */
 const HOUR = 3_600_000;
-type Page = { slug: string; image?: string };
+type Page = { slug: string; image?: string; lastmod?: string };
 let productCache: { at: number; slugs: Promise<Page[]> } | null = null;
 function productSlugs() {
   if (!productCache || Date.now() - productCache.at > HOUR) {
     const slugs = (async () => {
       const per = 200;
-      const pick = (items: { slug: string; image?: string }[]) => items.map((x) => ({ slug: x.slug, image: x.image }));
+      const pick = (items: { slug: string; image?: string; updatedAt?: string }[]) =>
+        // AgainERP's times are UTC without a zone; read them as UTC, not the server's local time
+        items.map((x) => ({ slug: x.slug, image: x.image, lastmod: x.updatedAt ? day(/[zZ]|[+-]\d\d:?\d\d$/.test(x.updatedAt) ? x.updatedAt : `${x.updatedAt}Z`) : undefined }));
       const first = await listProducts({ perPage: per, includeHidden: true });
       const pages = Math.ceil(first.total / per);
       const rest: Page[][] = [];
@@ -45,7 +47,6 @@ function productSlugs() {
         );
         rest.push(...batch);
       }
-      stamp = new Date().toISOString();
       const seen = new Set<string>();
       return [...pick(first.items), ...rest.flat()].filter((x) => !seen.has(x.slug) && !!seen.add(x.slug));
     })();
@@ -59,7 +60,7 @@ const flatten = (nodes: ApiCategory[]): ApiCategory[] => nodes.flatMap((c) => [c
 
 export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
   product: async () => [
-    ...(await productSlugs()).map(({ slug, image }) => ({ path: `/${slug}`, freq: "daily" as const, priority: 0.8, image })),
+    ...(await productSlugs()).map(({ slug, image, lastmod }) => ({ path: `/${slug}`, lastmod, freq: "daily" as const, priority: 0.8, image })),
     ...(await getBundles()).map((b) => ({ path: `/bundles/${b.slug}`, freq: "weekly" as const, priority: 0.7 })),
   ],
   category: async () => [
@@ -97,9 +98,10 @@ function xml(body: string) {
 export async function sitemapIndex(req: Request) {
   const base = siteBase(req);
   const items = await Promise.all(Object.entries(SITEMAPS).map(async ([name, list]) => {
-    const dates = (await list().catch(() => [] as Entry[])).map((e) => e.lastmod ?? stamp);
-    const lastmod = dates.reduce((m, d) => (d > m ? d : m), stamp);
-    return `  <sitemap>\n    <loc>${esc(`${base}/sitemaps/${name}-sitemap.xml`)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>`;
+    // the newest real date among the sitemap's pages; none → no lastmod
+    const dates = (await list().catch(() => [] as Entry[])).map((e) => e.lastmod).filter((d): d is string => !!d);
+    const lastmod = dates.reduce((m, d) => (d > m ? d : m), "");
+    return `  <sitemap>\n    <loc>${esc(`${base}/sitemaps/${name}-sitemap.xml`)}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ""}  </sitemap>`;
   }));
   return xml(`<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join("\n")}\n</sitemapindex>\n`);
 }
@@ -114,7 +116,8 @@ export async function urlSet(req: Request, name: keyof typeof SITEMAPS) {
   }
   const abs = (u: string) => (/^https?:\/\//.test(u) ? u : base + u);
   const urls = entries.map((e) =>
-    `  <url>\n    <loc>${esc(e.path === "/" ? base : base + e.path)}</loc>\n    <lastmod>${e.lastmod ?? stamp}</lastmod>\n` +
+    `  <url>\n    <loc>${esc(e.path === "/" ? base : base + e.path)}</loc>\n` +
+    (e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>\n` : "") +
     (e.freq ? `    <changefreq>${e.freq}</changefreq>\n` : "") +
     (e.priority != null ? `    <priority>${e.priority.toFixed(1)}</priority>\n` : "") +
     (e.image ? `    <image:image>\n      <image:loc>${esc(abs(e.image))}</image:loc>\n    </image:image>\n` : "") +
